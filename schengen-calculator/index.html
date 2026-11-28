@@ -65,7 +65,7 @@
 .t-day .n{position:absolute;left:8px;top:6px;font-size:15px;font-weight:600;line-height:1}
 .t-day.out .n{color:var(--ink-2);font-weight:500}
 .t-day.on{background:var(--cell);color:var(--cell-ink)}
-.t-day.on.out{opacity:.6}
+.t-day.on.out{background:transparent;box-shadow:inset 0 0 0 2px var(--cell);color:var(--ink)}
 .t-day .f{position:absolute;left:50%;bottom:9px;width:22px;height:22px;margin-left:-11px;display:none}
 .t-day.on .f{display:block}
 .t-day.anchor{outline:2px solid var(--teal);outline-offset:1px}
@@ -80,12 +80,15 @@
 .t-foot button{background:none;border:0;color:var(--teal);font-size:16px;padding:6px 0}
 .under{font-family:var(--sans);font-size:15px;color:var(--ink-2);text-align:center;margin:0 0 8px}
 .getapp{display:flex;gap:26px;align-items:center}
-.getapp .phone{flex:0 0 190px;margin:0}
+.getapp .phone{flex:0 0 190px;margin:0;order:-1}
+.getrow{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.qr{display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-size:14px;color:var(--ink-2)}
+.qr img{width:84px;height:84px;border-radius:8px;background:#fff;padding:4px}
 .getapp ul{margin-bottom:12px}
 .countries{list-style:none;padding:0 !important;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;font-family:var(--sans);font-size:16px}
 .countries li{margin:0;display:flex;align-items:center;gap:8px}
 .countries span{font-size:20px;line-height:1}
-@media (max-width:560px){.getapp{flex-direction:column;align-items:flex-start}.getapp .phone{flex-basis:auto;width:170px;align-self:center}.countries{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.getapp{flex-direction:column;align-items:flex-start}.getapp .phone{flex-basis:auto;width:170px;align-self:center;order:0}.qr{display:none}.countries{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:380px){.tracker{padding:18px 14px 16px}.doc .t-title{font-size:26px}.t-tiles{gap:5px}.t-tile{padding:6px 5px 8px}.t-tile[aria-pressed=true]{padding:5px 4px 7px}.t-day .n{left:6px;top:4px;font-size:13px}.t-day .f{width:16px;height:16px;margin-left:-8px;bottom:6px}}
 </style>
 </head>
@@ -102,9 +105,10 @@
 
 <main id="main" class="wrap narrow doc">
   <h1>Schengen 90/180 calculator</h1>
-  <p class="intro">Tap the days you were in the Schengen area. It counts them the way Nomentra does on your iPhone.</p>
+  <p class="intro">Tap the days you were in the Schengen area. It counts the days you mark using Nomentra’s rolling 90-in-180 rule.</p>
 
   <div class="tracker" id="calc">
+    <noscript><p class="t-hint" style="margin:0 0 12px;color:var(--ink)">This calculator needs JavaScript. Switch it on in your browser to mark your days.</p></noscript>
     <div class="t-top">
       <span>Immigration</span>
       <span class="t-date"><span id="onlabel"></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="date" id="on" aria-label="Count on this date"></span>
@@ -143,31 +147,31 @@
       <a class="store-badge" href="https://apps.apple.com/app/id6806285118"><img src="../assets/app-store-badge.svg" width="120" height="40" alt="Download on the App Store"></a>
     </div>
   </div>
-  <p class="under">Your dates stay in your browser. Nothing is sent or stored.</p>
+  <p class="under">The dates you enter are not sent to a server or saved by this calculator. Reloading clears them.</p>
 
   <section class="panel getapp" aria-labelledby="app" style="margin-top:28px">
-    <div class="phone"><img src="../assets/app-schengen-tracker.webp" width="786" height="1704" loading="lazy" alt="Nomentra's Schengen 90/180 tracker on an iPhone: 37 of 90 days, 53 days remaining, and the days in each month."></div>
     <div>
-      <h2 id="app">On your iPhone, your photos mark the days</h2>
+      <h2 id="app">Your travel history, built from your photo locations</h2>
       <ul>
-        <li>Nomentra reads the dates and locations of the photos already on your iPhone and counts your days from them. Review and fill any gaps.</li>
-        <li>Its Schengen 90/180 tracker shows your days in the last 180, with the official rule one tap away.</li>
+        <li>With your permission, Nomentra reads your photos’ dates and locations and counts your days from them. Review and fill any gaps.</li>
+        <li>Its Schengen 90/180 tracker shows your days in the last 180, with a link to the official rule.</li>
         <li>Export the days your tracker counted as a PDF.</li>
       </ul>
       <p style="font-size:15px;color:var(--ink-2)">Free to download. Trackers require Basic or Premium: 3&nbsp;months free for eligible new subscribers. Renews annually unless cancelled.</p>
-      <p><a class="store-badge" href="https://apps.apple.com/app/id6806285118"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download on the App Store"></a></p>
+      <p class="getrow"><a class="store-badge" href="https://apps.apple.com/app/id6806285118"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download on the App Store"></a><span class="qr"><img src="../assets/app-store-qr.png" width="84" height="84" alt="QR code for Nomentra on the App Store"><span>Scan with your iPhone</span></span></p>
     </div>
+    <div class="phone"><img src="../assets/app-schengen-tracker.webp" width="786" height="1704" loading="lazy" alt="Nomentra's Schengen 90/180 tracker on an iPhone: 37 of 90 days, 53 days remaining, and the days in each month."></div>
   </section>
 
   <section aria-labelledby="countries">
     <h2 id="countries">The 29 countries of the Schengen area</h2>
     <p>A day in any of these countries counts towards the 90. Croatia counts from 1&nbsp;January 2023, and Bulgaria and Romania from 31&nbsp;March 2024.</p>
     <ul class="countries">
-      <li><span>🇦🇹</span>Austria</li><li><span>🇧🇪</span>Belgium</li><li><span>🇧🇬</span>Bulgaria</li><li><span>🇭🇷</span>Croatia</li><li><span>🇨🇿</span>Czechia</li><li><span>🇩🇰</span>Denmark</li>
-      <li><span>🇪🇪</span>Estonia</li><li><span>🇫🇮</span>Finland</li><li><span>🇫🇷</span>France</li><li><span>🇩🇪</span>Germany</li><li><span>🇬🇷</span>Greece</li><li><span>🇭🇺</span>Hungary</li>
-      <li><span>🇮🇸</span>Iceland</li><li><span>🇮🇹</span>Italy</li><li><span>🇱🇻</span>Latvia</li><li><span>🇱🇮</span>Liechtenstein</li><li><span>🇱🇹</span>Lithuania</li><li><span>🇱🇺</span>Luxembourg</li>
-      <li><span>🇲🇹</span>Malta</li><li><span>🇳🇱</span>Netherlands</li><li><span>🇳🇴</span>Norway</li><li><span>🇵🇱</span>Poland</li><li><span>🇵🇹</span>Portugal</li><li><span>🇷🇴</span>Romania</li>
-      <li><span>🇸🇰</span>Slovakia</li><li><span>🇸🇮</span>Slovenia</li><li><span>🇪🇸</span>Spain</li><li><span>🇸🇪</span>Sweden</li><li><span>🇨🇭</span>Switzerland</li>
+      <li><span aria-hidden="true">🇦🇹</span>Austria</li><li><span aria-hidden="true">🇧🇪</span>Belgium</li><li><span aria-hidden="true">🇧🇬</span>Bulgaria</li><li><span aria-hidden="true">🇭🇷</span>Croatia</li><li><span aria-hidden="true">🇨🇿</span>Czechia</li><li><span aria-hidden="true">🇩🇰</span>Denmark</li>
+      <li><span aria-hidden="true">🇪🇪</span>Estonia</li><li><span aria-hidden="true">🇫🇮</span>Finland</li><li><span aria-hidden="true">🇫🇷</span>France</li><li><span aria-hidden="true">🇩🇪</span>Germany</li><li><span aria-hidden="true">🇬🇷</span>Greece</li><li><span aria-hidden="true">🇭🇺</span>Hungary</li>
+      <li><span aria-hidden="true">🇮🇸</span>Iceland</li><li><span aria-hidden="true">🇮🇹</span>Italy</li><li><span aria-hidden="true">🇱🇻</span>Latvia</li><li><span aria-hidden="true">🇱🇮</span>Liechtenstein</li><li><span aria-hidden="true">🇱🇹</span>Lithuania</li><li><span aria-hidden="true">🇱🇺</span>Luxembourg</li>
+      <li><span aria-hidden="true">🇲🇹</span>Malta</li><li><span aria-hidden="true">🇳🇱</span>Netherlands</li><li><span aria-hidden="true">🇳🇴</span>Norway</li><li><span aria-hidden="true">🇵🇱</span>Poland</li><li><span aria-hidden="true">🇵🇹</span>Portugal</li><li><span aria-hidden="true">🇷🇴</span>Romania</li>
+      <li><span aria-hidden="true">🇸🇰</span>Slovakia</li><li><span aria-hidden="true">🇸🇮</span>Slovenia</li><li><span aria-hidden="true">🇪🇸</span>Spain</li><li><span aria-hidden="true">🇸🇪</span>Sweden</li><li><span aria-hidden="true">🇨🇭</span>Switzerland</li>
     </ul>
     <p>The Canary Islands, Ceuta, Melilla and Åland count. French overseas regions, Aruba, Curaçao, Sint Maarten, the Caribbean Netherlands, Greenland, the Faroe Islands and Andorra do not.</p>
     <p>Cyprus and Ireland are in the European Union but not in the Schengen area, and the United Kingdom is outside both. Days there do not count towards the 90.</p>
@@ -188,7 +192,7 @@
 
   <section aria-labelledby="limits">
     <h2 id="limits">What this calculator does not decide</h2>
-    <p>It counts the days you mark. It does not decide visa validity, a right of entry, free-movement rights, bilateral arrangements, extensions or exceptions. It is not legal advice.</p>
+    <p>It counts the days you mark, for the date you count on. It does not decide visa validity, a right of entry, free-movement rights, bilateral arrangements, extensions or exceptions. It is not legal advice.</p>
   </section>
 </main>
 
@@ -290,7 +294,7 @@
   });
   var on = $("on");
   on.addEventListener("click", function () { if (on.showPicker) { try { on.showPicker(); } catch (e) {} } });
-  function setDay() { var d = S.toDay(on.value); if (d === null || d < FIRST) return; countDay = d; var p = S.parts(d); view = { y: p.y, m: p.m }; render(); }
+  function setDay() { var d = S.toDay(on.value); if (d === null || d < FIRST) return; countDay = d; anchor = null; var p = S.parts(d); view = { y: p.y, m: p.m }; render(); }
   on.addEventListener("change", setDay);
   on.addEventListener("input", setDay);
 
