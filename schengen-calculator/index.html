@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schengen 90/180 calculator — Nomentra</title>
+<meta name="description" content="Free Schengen 90/180 calculator. Enter your stays and see your days in the last 180 and how many of the 90 you have left. Your dates stay in your browser.">
+<link rel="canonical" href="https://nomentra.app/schengen-calculator/">
+<meta name="theme-color" content="#F3F0E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1521" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nomentra">
+<meta property="og:title" content="Schengen 90/180 calculator — Nomentra">
+<meta property="og:description" content="Enter your stays. See your days in the last 180 and how many of the 90 you have left.">
+<meta property="og:url" content="https://nomentra.app/schengen-calculator/">
+<meta property="og:image" content="https://nomentra.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nomentra. Your travel history, built from your photo locations.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+<style>
+/* This page only: the calculator's form and result. Colours come from style.css. */
+.calc{background:var(--band);border-radius:20px;padding:20px 22px;margin:0 0 8px}
+.calc h2{font-size:20px;margin-bottom:6px}
+.calc .hint{font-size:15px;color:var(--ink-2);margin:0 0 14px}
+.stay{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px}
+.calc label{display:block;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+.calc input[type=date]{width:100%;min-height:44px;font:inherit;font-family:var(--sans);font-size:16px;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.calc input[type=date]:focus-visible,.calc button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.calc button{font:inherit;font-family:var(--sans);font-size:15px;font-weight:600;min-height:44px;border-radius:12px;cursor:pointer}
+.calc .remove{background:transparent;border:1px solid var(--line);color:var(--ink-2);padding:0 12px}
+.calc .add{background:transparent;border:1px solid var(--teal);color:var(--teal);padding:0 16px;margin-top:2px}
+.calc .on{margin-top:18px;max-width:260px}
+.calc .problem{font-family:var(--sans);font-size:14px;color:var(--ink);margin:-4px 0 10px}
+.result{background:var(--page);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-top:18px}
+.result .figure{font-family:var(--sans);font-weight:700;font-size:44px;line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.result .figure small{font-size:17px;font-weight:500;color:var(--ink-2);letter-spacing:0}
+.result .bar{height:6px;border-radius:3px;background:var(--line);margin:14px 0 12px;overflow:hidden}
+.result .bar i{display:block;height:100%;background:var(--teal);border-radius:3px}
+.result p{font-family:var(--sans);font-size:16px;margin:0 0 4px}
+.result .quiet{color:var(--ink-2);font-size:15px}
+.app{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.app p{margin:0 0 10px}
+@media (max-width:480px){.stay{grid-template-columns:1fr 1fr}.stay .remove{grid-column:1 / -1}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap site-head">
+  <a class="brand" href="../"><img src="../assets/icon-96.png" width="34" height="34" alt="">Nomentra</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap narrow doc">
+  <h1>Schengen 90/180 calculator</h1>
+  <p class="intro">Enter your stays in the Schengen area. See your days in the last 180, and how many of the 90 you have left.</p>
+
+  <div class="calc" id="calc">
+    <h2 id="stays-title">Your stays</h2>
+    <p class="hint">The day you enter and the day you leave both count.</p>
+    <div id="stays" role="group" aria-labelledby="stays-title"></div>
+    <button type="button" class="add" id="add">Add a stay</button>
+    <div class="on">
+      <label for="on">Count on this date</label>
+      <input type="date" id="on">
+    </div>
+
+    <div class="result" id="result" aria-live="polite">
+      <div class="figure"><span id="used">0</span> <small>/ 90 days</small></div>
+      <div class="bar" aria-hidden="true"><i id="bar" style="width:0%"></i></div>
+      <p id="left"></p>
+      <p class="quiet" id="window"></p>
+      <p class="quiet" id="forward"></p>
+    </div>
+  </div>
+  <p class="quiet" style="font-size:15px;color:var(--ink-2)">Your dates stay in your browser. Nothing is sent or stored.</p>
+
+  <section aria-labelledby="how">
+    <h2 id="how">How the count works</h2>
+    <ul>
+      <li><strong>90 days in any 180.</strong> A short stay may total no more than 90 days in any 180-day period.</li>
+      <li><strong>The 180 days move.</strong> For each day of your stay, the count looks at the 180 days before it, that day included.</li>
+      <li><strong>Entry and exit days count.</strong> The day you enter is the first day of your stay and the day you leave is the last.</li>
+    </ul>
+    <p>This is the short-stay rule of the Schengen Borders Code. Read <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02016R0399-20251012">the official text</a>.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="app" style="margin-top:28px">
+    <h2 id="app">Let your iPhone count for you</h2>
+    <div class="app">
+      <div>
+        <p>Nomentra counts your days from the photos already on your iPhone. Its Schengen 90/180 tracker shows your days in the last 180, with the official rule one tap away.</p>
+        <p style="font-size:15px;color:var(--ink-2)">Free to download. Trackers require Basic or Premium.</p>
+        <p><a class="store-badge" href="https://apps.apple.com/app/id6806285118"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download on the App Store"></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">What this calculator does not decide</h2>
+    <p>It counts the dates you enter. It does not decide visa validity, a right of entry, free-movement rights, bilateral arrangements, extensions or exceptions. It is not legal advice.</p>
+  </section>
+</main>
+
+<footer class="wrap site-foot">
+  <nav aria-label="Footer">
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+  <span>© 2026 Ossian House Holding Ltd · Registered in Cyprus, HE 490388</span>
+  <p class="not-advice">Nomentra counts days from your records. It is not legal or tax advice.</p>
+</footer>
+
+<script src="calc.js"></script>
+<script>
+(function () {
+  var stays = document.getElementById("stays"), on = document.getElementById("on"), rows = 0;
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+  function todayText() { var d = new Date(); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
+  function addRow() {
+    rows += 1;
+    var row = document.createElement("div"); row.className = "stay";
+    row.innerHTML =
+      '<div><label for="in' + rows + '">Entry</label><input type="date" id="in' + rows + '" class="in"></div>' +
+      '<div><label for="out' + rows + '">Exit</label><input type="date" id="out' + rows + '" class="out"></div>' +
+      '<button type="button" class="remove" aria-label="Remove this stay">Remove</button>';
+    row.querySelector(".remove").addEventListener("click", function () {
+      var note = row.nextElementSibling; if (note && note.className === "problem") note.remove();
+      row.remove(); if (!stays.querySelector(".stay")) addRow(); update();
+    });
+    stays.appendChild(row);
+    return row;
+  }
+  function update() {
+    var list = [], day = Schengen.toDay(on.value);
+    Array.prototype.forEach.call(stays.querySelectorAll(".stay"), function (row) {
+      var a = Schengen.toDay(row.querySelector(".in").value), b = Schengen.toDay(row.querySelector(".out").value);
+      var note = row.nextElementSibling; if (note && note.className === "problem") note.remove();
+      if (a === null || b === null) return;
+      if (b < a) {
+        var p = document.createElement("p"); p.className = "problem"; p.textContent = "The exit date is before the entry date. This stay is not counted.";
+        row.insertAdjacentElement("afterend", p); return;
+      }
+      list.push([a, b]);
+    });
+    if (day === null) return;
+    var r = Schengen.count(list, day);
+    document.getElementById("used").textContent = r.used;
+    document.getElementById("bar").style.width = Math.min(100, Math.round(r.used / 90 * 100)) + "%";
+    document.getElementById("left").textContent = r.over > 0
+      ? r.over + (r.over === 1 ? " day" : " days") + " over 90"
+      : r.left + (r.left === 1 ? " day" : " days") + " left";
+    var sameYear = Schengen.year(r.from) === Schengen.year(r.to);
+    document.getElementById("window").textContent = "Last 180 days · " + Schengen.label(r.from, !sameYear) + " – " + Schengen.label(r.to, true);
+    document.getElementById("forward").textContent = r.day90 === null ? ""
+      : "In the Schengen area every day from " + Schengen.label(day, true) + ", day 90 falls on " + Schengen.label(r.day90, true) + ".";
+  }
+  on.value = todayText();
+  addRow();
+  document.getElementById("add").addEventListener("click", function () { addRow().querySelector(".in").focus(); });
+  document.getElementById("calc").addEventListener("input", update);
+  update();
+})();
+</script>
+</body>
+</html>
