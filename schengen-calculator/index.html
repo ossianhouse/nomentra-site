@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Schengen 90/180 calculator — Nomentra</title>
-<meta name="description" content="Free Schengen 90/180 calculator. Enter your stays and see your days in the last 180 and how many of the 90 you have left. Your dates stay in your browser.">
+<meta name="description" content="Free Schengen 90/180 calculator. Tap the days you were in the Schengen area and see your days in the last 180 and the days remaining of 90. Your dates stay in your browser.">
 <link rel="canonical" href="https://nomentra.app/schengen-calculator/">
 <meta name="theme-color" content="#F3F0E9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1521" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nomentra">
 <meta property="og:title" content="Schengen 90/180 calculator — Nomentra">
-<meta property="og:description" content="Enter your stays. See your days in the last 180 and how many of the 90 you have left.">
+<meta property="og:description" content="Tap the days you were in the Schengen area. See your days in the last 180 and the days remaining of 90.">
 <meta property="og:url" content="https://nomentra.app/schengen-calculator/">
 <meta property="og:image" content="https://nomentra.app/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -23,29 +23,63 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../style.css">
 <style>
-/* This page only: the calculator's form and result. Colours come from style.css. */
-.calc{background:var(--band);border-radius:20px;padding:20px 22px;margin:0 0 8px}
-.calc h2{font-size:20px;margin-bottom:6px}
-.calc .hint{font-size:15px;color:var(--ink-2);margin:0 0 14px}
-.stay{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-bottom:10px}
-.calc label{display:block;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
-.calc input[type=date]{width:100%;min-height:44px;font:inherit;font-family:var(--sans);font-size:16px;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
-.calc input[type=date]:focus-visible,.calc button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.calc button{font:inherit;font-family:var(--sans);font-size:15px;font-weight:600;min-height:44px;border-radius:12px;cursor:pointer}
-.calc .remove{background:transparent;border:1px solid var(--line);color:var(--ink-2);padding:0 12px}
-.calc .add{background:transparent;border:1px solid var(--teal);color:var(--teal);padding:0 16px;margin-top:2px}
-.calc .on{margin-top:18px;max-width:260px}
-.calc .problem{font-family:var(--sans);font-size:14px;color:var(--ink);margin:-4px 0 10px}
-.result{background:var(--page);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-top:18px}
-.result .figure{font-family:var(--sans);font-weight:700;font-size:44px;line-height:1;letter-spacing:-.02em;color:var(--ink)}
-.result .figure small{font-size:17px;font-weight:500;color:var(--ink-2);letter-spacing:0}
-.result .bar{height:6px;border-radius:3px;background:var(--line);margin:14px 0 12px;overflow:hidden}
-.result .bar i{display:block;height:100%;background:var(--teal);border-radius:3px}
-.result p{font-family:var(--sans);font-size:16px;margin:0 0 4px}
-.result .quiet{color:var(--ink-2);font-size:15px}
-.app{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.app p{margin:0 0 10px}
-@media (max-width:480px){.stay{grid-template-columns:1fr 1fr}.stay .remove{grid-column:1 / -1}}
+/* This page only. The calculator is laid out as the app's own Schengen tracker page and calendar:
+   label and date, serif title, the count card, "Days in the Schengen area", month tiles, month calendar. */
+:root{--cell:#A9C7C0;--cell-ink:#0B172A}
+@media (prefers-color-scheme: dark){:root{--cell:#1F4A45;--cell-ink:#F1EEE6}}
+.tracker{background:var(--band);border-radius:28px;padding:22px 20px 20px;max-width:430px;margin:0 auto 10px;font-family:var(--sans)}
+.tracker button{font:inherit;font-family:var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tracker button:focus-visible,.tracker a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.t-top{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--ink-2);margin-bottom:10px}
+.t-date{position:relative;display:inline-flex;align-items:center;gap:6px;color:var(--teal);background:none;border:0;padding:6px 0;font-size:15px}
+.t-date svg{width:12px;height:8px}
+.t-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.t-title{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.12;letter-spacing:-.01em;color:var(--ink);margin:0 0 18px}
+.t-card{background:var(--page);border:1px solid var(--line);border-radius:22px;padding:20px 20px 16px}
+.t-figure{font-weight:700;font-size:38px;line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.t-figure small{font-size:15px;font-weight:400;color:var(--ink-2);letter-spacing:0;margin-left:4px}
+.t-bar{height:5px;border-radius:3px;background:var(--line);margin:16px 0 12px;overflow:hidden}
+.t-bar i{display:block;height:100%;background:var(--teal);border-radius:3px;width:0}
+.t-card p{font-size:15px;margin:0 0 8px;color:var(--ink)}
+.t-card p.q{color:var(--ink-2)}
+.t-rule{display:block;text-align:right;font-size:15px;color:var(--teal);text-decoration:none;margin-top:26px}
+.t-sec{font-size:17px;font-weight:700;color:var(--ink);margin:26px 0 10px;padding-bottom:12px;border-bottom:1px solid var(--line);font-family:var(--sans)}
+.t-range{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;font-weight:500;color:var(--ink)}
+.t-range span:last-child{font-size:14px;font-weight:400;color:var(--ink-2)}
+.t-range b{font-size:19px;color:var(--ink);font-weight:700}
+.t-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:26px 0 6px}
+.t-tile{background:var(--page);border:1px solid var(--line);border-radius:12px;padding:7px 8px 9px;text-align:left;min-height:58px;color:var(--ink)}
+.t-tile span{display:block;font-size:13px;color:var(--ink-2);line-height:1.2}
+.t-tile b{display:block;font-size:17px;font-weight:700;line-height:1.25;min-height:21px}
+.t-tile[aria-pressed=true]{border:2px solid var(--teal);padding:6px 7px 8px}
+.t-cal{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.t-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.t-nav button{background:none;border:0;width:44px;height:44px;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.t-nav svg{width:10px;height:17px}
+.t-nav strong{font-family:var(--serif);font-weight:600;font-size:21px;color:var(--ink)}
+.t-week,.t-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.t-week{font-size:13px;color:var(--ink-2);text-align:center;margin-bottom:8px}
+.t-day{position:relative;aspect-ratio:.7;border:0;border-radius:14px;background:transparent;color:var(--ink);padding:0;min-width:0}
+.t-day .n{position:absolute;left:8px;top:6px;font-size:15px;font-weight:600;line-height:1}
+.t-day.out .n{opacity:.45}
+.t-day.on{background:var(--cell);color:var(--cell-ink)}
+.t-day.on.out{opacity:.6}
+.t-day .f{position:absolute;left:50%;bottom:9px;width:22px;height:22px;margin-left:-11px;display:none}
+.t-day.on .f{display:block}
+.t-day.anchor{outline:2px solid var(--teal);outline-offset:1px}
+@media (hover:hover){.t-day:not(.on):hover{background:var(--page)}}
+.t-hint{font-size:14px;color:var(--ink-2);margin:14px 0 0;line-height:1.4}
+.t-foot{display:flex;justify-content:space-between;margin-top:18px}
+.t-foot button{background:none;border:0;color:var(--teal);font-size:16px;padding:6px 0}
+.under{font-family:var(--sans);font-size:15px;color:var(--ink-2);text-align:center;margin:0 0 8px}
+.getapp{display:flex;gap:26px;align-items:center}
+.getapp .phone{flex:0 0 190px;margin:0}
+.getapp ul{margin-bottom:12px}
+.countries{list-style:none;padding:0 !important;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;font-family:var(--sans);font-size:16px}
+.countries li{margin:0;display:flex;align-items:center;gap:8px}
+.countries span{font-size:20px;line-height:1}
+@media (max-width:560px){.getapp{flex-direction:column;align-items:flex-start}.getapp .phone{flex-basis:auto;width:170px;align-self:center}.countries{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:380px){.tracker{padding:18px 14px 16px}.t-title{font-size:26px}.t-tiles{gap:6px}.t-day .n{left:6px;font-size:14px}.t-day .f{width:18px;height:18px;margin-left:-9px;bottom:7px}}
 </style>
 </head>
 <body>
@@ -61,30 +95,75 @@
 
 <main id="main" class="wrap narrow doc">
   <h1>Schengen 90/180 calculator</h1>
-  <p class="intro">Enter your stays in the Schengen area. See your days in the last 180, and how many of the 90 you have left.</p>
+  <p class="intro">Tap the days you were in the Schengen area. It counts them the way Nomentra does on your iPhone.</p>
 
-  <div class="calc" id="calc">
-    <h2 id="stays-title">Your stays</h2>
-    <p class="hint">The day you enter and the day you leave both count.</p>
-    <div id="stays" role="group" aria-labelledby="stays-title"></div>
-    <button type="button" class="add" id="add">Add a stay</button>
-    <div class="on">
-      <label for="on">Count on this date</label>
-      <input type="date" id="on">
+  <div class="tracker" id="calc">
+    <div class="t-top">
+      <span>Immigration</span>
+      <span class="t-date"><span id="onlabel"></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="date" id="on" aria-label="Count on this date"></span>
     </div>
+    <h2 class="t-title">Schengen 90/180 short-stay rule</h2>
 
-    <div class="result" id="result" aria-live="polite">
-      <div class="figure"><span id="used">0</span> <small>/ 90 days</small></div>
-      <div class="bar" aria-hidden="true"><i id="bar" style="width:0%"></i></div>
+    <div class="t-card" aria-live="polite">
+      <div class="t-figure"><span id="used">0</span><small>/ 90 days</small></div>
+      <div class="t-bar" aria-hidden="true"><i id="bar"></i></div>
       <p id="left"></p>
-      <p class="quiet" id="window"></p>
-      <p class="quiet" id="forward"></p>
+      <p class="q" id="window"></p>
+      <a class="t-rule" href="#how">View rule</a>
     </div>
+
+    <h3 class="t-sec">Days in the Schengen area</h3>
+    <div class="t-range"><span id="range"></span><span><b id="total">0</b> days</span></div>
+    <div class="t-bar" aria-hidden="true" style="margin:10px 0 0"><i id="bar2"></i></div>
+
+    <div class="t-tiles" id="tiles" role="group" aria-label="Months in the last 180 days"></div>
+
+    <div class="t-cal">
+      <div class="t-nav">
+        <button type="button" id="prev" aria-label="Previous month"><svg viewBox="0 0 10 17" aria-hidden="true"><path d="M8.5 1.5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <strong id="month" aria-live="polite"></strong>
+        <button type="button" id="next" aria-label="Next month"><svg viewBox="0 0 10 17" aria-hidden="true"><path d="M1.5 1.5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="t-week" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      <div class="t-grid" id="grid"></div>
+      <p class="t-hint">Tap the first and the last day of a stay. Tap a marked day to clear it.</p>
+    </div>
+
+    <div class="t-foot"><button type="button" id="clear">Clear all days</button><button type="button" id="example">Show an example</button></div>
   </div>
-  <p class="quiet" style="font-size:15px;color:var(--ink-2)">Your dates stay in your browser. Nothing is sent or stored.</p>
+  <p class="under">Your dates stay in your browser. Nothing is sent or stored.</p>
+
+  <section class="panel getapp" aria-labelledby="app" style="margin-top:28px">
+    <div class="phone"><img src="../assets/app-schengen-tracker.png" width="786" height="1708" loading="lazy" alt="Nomentra's Schengen 90/180 tracker on an iPhone: 37 of 90 days, 53 days remaining, and the days in each month."></div>
+    <div>
+      <h2 id="app">On your iPhone, the days fill in themselves</h2>
+      <ul>
+        <li>Nomentra counts your days from the photos already on your iPhone.</li>
+        <li>Its Schengen 90/180 tracker shows your days in the last 180, with the official rule one tap away.</li>
+        <li>A visa form asks for your travel dates? Export them as a PDF from your tracker.</li>
+      </ul>
+      <p style="font-size:15px;color:var(--ink-2)">Free to download. Trackers require Basic or Premium.</p>
+      <p><a class="store-badge" href="https://apps.apple.com/app/id6806285118"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download on the App Store"></a></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="countries">
+    <h2 id="countries">The 29 countries of the Schengen area</h2>
+    <p>A day in any of these countries counts towards the 90.</p>
+    <ul class="countries">
+      <li><span>🇦🇹</span>Austria</li><li><span>🇧🇪</span>Belgium</li><li><span>🇧🇬</span>Bulgaria</li><li><span>🇭🇷</span>Croatia</li><li><span>🇨🇿</span>Czechia</li><li><span>🇩🇰</span>Denmark</li>
+      <li><span>🇪🇪</span>Estonia</li><li><span>🇫🇮</span>Finland</li><li><span>🇫🇷</span>France</li><li><span>🇩🇪</span>Germany</li><li><span>🇬🇷</span>Greece</li><li><span>🇭🇺</span>Hungary</li>
+      <li><span>🇮🇸</span>Iceland</li><li><span>🇮🇹</span>Italy</li><li><span>🇱🇻</span>Latvia</li><li><span>🇱🇮</span>Liechtenstein</li><li><span>🇱🇹</span>Lithuania</li><li><span>🇱🇺</span>Luxembourg</li>
+      <li><span>🇲🇹</span>Malta</li><li><span>🇳🇱</span>Netherlands</li><li><span>🇳🇴</span>Norway</li><li><span>🇵🇱</span>Poland</li><li><span>🇵🇹</span>Portugal</li><li><span>🇷🇴</span>Romania</li>
+      <li><span>🇸🇰</span>Slovakia</li><li><span>🇸🇮</span>Slovenia</li><li><span>🇪🇸</span>Spain</li><li><span>🇸🇪</span>Sweden</li><li><span>🇨🇭</span>Switzerland</li>
+    </ul>
+    <p>Cyprus and Ireland are in the European Union but not in the Schengen area, and the United Kingdom is outside both. Days there do not count towards the 90.</p>
+    <p style="font-size:15px;color:var(--ink-2)">The list is the one published by the European Commission, as checked for Nomentra on 6 September 2026.</p>
+  </section>
 
   <section aria-labelledby="how">
-    <h2 id="how">How the count works</h2>
+    <h2 id="how">The rule</h2>
+    <p>Use this for short visits to the Schengen area when the 90-in-180-day limit applies to you. It shows the days counted and the days remaining to the limit.</p>
     <ul>
       <li><strong>90 days in any 180.</strong> A short stay may total no more than 90 days in any 180-day period.</li>
       <li><strong>The 180 days move.</strong> For each day of your stay, the count looks at the 180 days before it, that day included.</li>
@@ -93,20 +172,9 @@
     <p>This is the short-stay rule of the Schengen Borders Code. Read <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02016R0399-20251012">the official text</a>.</p>
   </section>
 
-  <section class="panel" aria-labelledby="app" style="margin-top:28px">
-    <h2 id="app">Let your iPhone count for you</h2>
-    <div class="app">
-      <div>
-        <p>Nomentra counts your days from the photos already on your iPhone. Its Schengen 90/180 tracker shows your days in the last 180, with the official rule one tap away.</p>
-        <p style="font-size:15px;color:var(--ink-2)">Free to download. Trackers require Basic or Premium.</p>
-        <p><a class="store-badge" href="https://apps.apple.com/app/id6806285118"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download on the App Store"></a></p>
-      </div>
-    </div>
-  </section>
-
   <section aria-labelledby="limits">
     <h2 id="limits">What this calculator does not decide</h2>
-    <p>It counts the dates you enter. It does not decide visa validity, a right of entry, free-movement rights, bilateral arrangements, extensions or exceptions. It is not legal advice.</p>
+    <p>It counts the days you mark. It does not decide visa validity, a right of entry, free-movement rights, bilateral arrangements, extensions or exceptions. It is not legal advice.</p>
   </section>
 </main>
 
@@ -122,52 +190,86 @@
 <script src="calc.js"></script>
 <script>
 (function () {
-  var stays = document.getElementById("stays"), on = document.getElementById("on"), rows = 0;
+  var S = Schengen, marked = {}, anchor = null, countDay, view;
+  var FLAG = '<svg class="f" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#1F3F94"/>' +
+    [0,1,2,3,4,5,6,7,8,9,10,11].map(function (i) { var a = i * Math.PI / 6; return '<circle cx="' + (11 + 6.4 * Math.sin(a)).toFixed(2) + '" cy="' + (11 - 6.4 * Math.cos(a)).toFixed(2) + '" r="1.15" fill="#F6CF3B"/>'; }).join("") + '</svg>';
+  var LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  function $(id) { return document.getElementById(id); }
   function two(n) { return (n < 10 ? "0" : "") + n; }
   function todayText() { var d = new Date(); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
-  function addRow() {
-    rows += 1;
-    var row = document.createElement("div"); row.className = "stay";
-    row.innerHTML =
-      '<div><label for="in' + rows + '">Entry</label><input type="date" id="in' + rows + '" class="in"></div>' +
-      '<div><label for="out' + rows + '">Exit</label><input type="date" id="out' + rows + '" class="out"></div>' +
-      '<button type="button" class="remove" aria-label="Remove this stay">Remove</button>';
-    row.querySelector(".remove").addEventListener("click", function () {
-      var note = row.nextElementSibling; if (note && note.className === "problem") note.remove();
-      row.remove(); if (!stays.querySelector(".stay")) addRow(); update();
-    });
-    stays.appendChild(row);
-    return row;
+  function days(n) { return n + (n === 1 ? " day" : " days"); }
+
+  function render() {
+    var r = S.countSet(marked, countDay), from = S.parts(r.from), to = S.parts(r.to);
+    $("onlabel").textContent = S.label(countDay, true);
+    $("used").textContent = r.used;
+    $("bar").style.width = $("bar2").style.width = Math.min(100, r.used / 90 * 100) + "%";
+    $("left").textContent = r.over > 0 ? days(r.over) + " over the limit of 90" : (r.used === 90 ? "Day limit reached" : days(r.left) + " remaining");
+    var range = S.label(r.from, from.y !== to.y) + " – " + S.label(r.to, true);
+    $("window").textContent = "Last 180 days · " + range;
+    $("range").textContent = range;
+    $("total").textContent = r.used;
+
+    var tiles = $("tiles"); tiles.innerHTML = "";
+    for (var y = from.y, m = from.m; y < to.y || (y === to.y && m <= to.m); m === 11 ? (m = 0, y++) : m++) {
+      var first = Math.max(S.fromParts(y, m, 1), r.from), last = Math.min(S.fromParts(y, m + 1, 0), r.to), n = 0;
+      for (var d = first; d <= last; d++) if (marked[d]) n++;
+      var b = document.createElement("button"); b.type = "button"; b.className = "t-tile";
+      b.setAttribute("aria-pressed", String(view.y === y && view.m === m));
+      b.setAttribute("aria-label", LONG[m] + " " + y + ", " + days(n) + " counted");
+      b.innerHTML = "<span>" + S.MONTHS[m] + "</span><b>" + (n || "") + "</b>";
+      (function (yy, mm) { b.addEventListener("click", function () { view = { y: yy, m: mm }; render(); }); })(y, m);
+      tiles.appendChild(b);
+    }
+
+    $("month").textContent = S.MONTHS[view.m] + " " + view.y;
+    var grid = $("grid"); grid.innerHTML = "";
+    var start = S.fromParts(view.y, view.m, 1), end = S.fromParts(view.y, view.m + 1, 0), lead = S.parts(start).w;
+    for (var i = 0; i < lead; i++) grid.appendChild(document.createElement("span"));
+    for (var day = start; day <= end; day++) {
+      var c = document.createElement("button"); c.type = "button";
+      var on = !!marked[day], out = day < r.from || day > r.to;
+      c.className = "t-day" + (on ? " on" : "") + (out ? " out" : "") + (anchor === day ? " anchor" : "");
+      c.setAttribute("data-day", day);
+      c.setAttribute("aria-pressed", String(on));
+      c.setAttribute("aria-label", S.parts(day).d + " " + LONG[view.m] + " " + view.y + (on ? ", marked" : ", not marked") + (out ? ", outside the last 180 days" : ""));
+      c.innerHTML = '<span class="n">' + S.parts(day).d + "</span>" + FLAG;
+      grid.appendChild(c);
+    }
   }
-  function update() {
-    var list = [], day = Schengen.toDay(on.value);
-    Array.prototype.forEach.call(stays.querySelectorAll(".stay"), function (row) {
-      var a = Schengen.toDay(row.querySelector(".in").value), b = Schengen.toDay(row.querySelector(".out").value);
-      var note = row.nextElementSibling; if (note && note.className === "problem") note.remove();
-      if (a === null || b === null) return;
-      if (b < a) {
-        var p = document.createElement("p"); p.className = "problem"; p.textContent = "The exit date is before the entry date. This stay is not counted.";
-        row.insertAdjacentElement("afterend", p); return;
-      }
-      list.push([a, b]);
-    });
-    if (day === null) return;
-    var r = Schengen.count(list, day);
-    document.getElementById("used").textContent = r.used;
-    document.getElementById("bar").style.width = Math.min(100, Math.round(r.used / 90 * 100)) + "%";
-    document.getElementById("left").textContent = r.over > 0
-      ? r.over + (r.over === 1 ? " day" : " days") + " over 90"
-      : r.left + (r.left === 1 ? " day" : " days") + " left";
-    var sameYear = Schengen.year(r.from) === Schengen.year(r.to);
-    document.getElementById("window").textContent = "Last 180 days · " + Schengen.label(r.from, !sameYear) + " – " + Schengen.label(r.to, true);
-    document.getElementById("forward").textContent = r.day90 === null ? ""
-      : "In the Schengen area every day from " + Schengen.label(day, true) + ", day 90 falls on " + Schengen.label(r.day90, true) + ".";
-  }
+
+  $("grid").addEventListener("click", function (e) {
+    var cell = e.target.closest ? e.target.closest(".t-day") : null; if (!cell) return;
+    var day = +cell.getAttribute("data-day");
+    if (anchor === null) {
+      if (marked[day]) { delete marked[day]; } else { marked[day] = true; anchor = day; }
+    } else if (day === anchor) {
+      anchor = null;
+    } else {
+      for (var d = Math.min(anchor, day); d <= Math.max(anchor, day); d++) marked[d] = true;
+      anchor = null;
+    }
+    render();
+    var again = $("grid").querySelector('[data-day="' + day + '"]'); if (again) again.focus();
+  });
+  function step(by) { var m = view.m + by, y = view.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } view = { y: y, m: m }; render(); }
+  $("prev").addEventListener("click", function () { step(-1); });
+  $("next").addEventListener("click", function () { step(1); });
+  $("clear").addEventListener("click", function () { marked = {}; anchor = null; render(); });
+  $("example").addEventListener("click", function () {   // two stays, 37 and 11 days, inside the last 180
+    marked = {}; anchor = null;
+    for (var d = countDay - 119; d <= countDay - 83; d++) marked[d] = true;
+    for (var e = countDay - 49; e <= countDay - 39; e++) marked[e] = true;
+    var p = S.parts(countDay - 119); view = { y: p.y, m: p.m }; render();
+  });
+  var on = $("on");
+  on.addEventListener("click", function () { if (on.showPicker) { try { on.showPicker(); } catch (e) {} } });
+  function setDay() { var d = S.toDay(on.value); if (d === null) return; countDay = d; var p = S.parts(d); view = { y: p.y, m: p.m }; render(); }
+  on.addEventListener("change", setDay);
+  on.addEventListener("input", setDay);
+
   on.value = todayText();
-  addRow();
-  document.getElementById("add").addEventListener("click", function () { addRow().querySelector(".in").focus(); });
-  document.getElementById("calc").addEventListener("input", update);
-  update();
+  setDay();
 })();
 </script>
 </body>
