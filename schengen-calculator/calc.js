@@ -15,7 +15,7 @@ var Schengen = (function () {
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function label(day, withYear) {
     var d = new Date(day * DAY);
-    return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + (withYear ? " " + d.getUTCFullYear() : "");
+    return d.getUTCDate() + "\u00a0" + MONTHS[d.getUTCMonth()] + (withYear ? "\u00a0" + d.getUTCFullYear() : "");
   }
   function year(day) { return new Date(day * DAY).getUTCFullYear(); }
   function presence(stays) {        // stays: [[entryDay, exitDay], ...] -> set of days, overlaps counted once
@@ -30,17 +30,7 @@ var Schengen = (function () {
   }
   function countSet(set, day) {   // set: { dayNumber: true, ... } of days of stay
     var n = used(set, day);
-    var result = { used: n, left: Math.max(0, 90 - n), over: Math.max(0, n - 90), from: day - 179, to: day, day90: null };
-    // Counting forward: in the Schengen area every day from `day` on. The last day that still keeps the count at 90 or under.
-    var forward = {}; for (var k in set) if (set[k]) forward[k] = true;
-    var last = null;
-    for (var d = day; d <= day + 400; d++) {
-      forward[d] = true;
-      if (used(forward, d) > 90) break;
-      last = d;
-    }
-    result.day90 = last;
-    return result;
+    return { used: n, left: Math.max(0, 90 - n), over: Math.max(0, n - 90), from: day - 179, to: day };
   }
   function count(stays, day) { return countSet(presence(stays), day); }
   function parts(day) { var d = new Date(day * DAY); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), w: (d.getUTCDay() + 6) % 7 }; }  // w: 0 = Monday
