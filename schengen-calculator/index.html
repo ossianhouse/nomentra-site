@@ -72,7 +72,9 @@
 @media (hover:hover){.t-day:not(.on):hover{background:var(--page)}}
 .t-hint{font-size:14px;color:var(--ink-2);margin:14px 0 0;line-height:1.4}
 .t-hint.wait{color:var(--ink)}
-.t-hint button{background:none;border:0;color:var(--teal);font-size:14px;padding:0 0 0 6px;text-decoration:underline}
+.t-how{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.t-how .t-hint{margin:0}
+.t-stay{flex:none;background:transparent;border:1px solid var(--teal);color:var(--teal);border-radius:12px;min-height:40px;padding:0 14px;font-size:15px;font-weight:600}
 .t-get{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .t-get p{font-size:15px;line-height:1.45;color:var(--ink);margin:0 0 10px}
 .t-get .store-badge{display:inline-block}
@@ -90,6 +92,7 @@
 .countries span{font-size:20px;line-height:1}
 @media (max-width:560px){.getapp{flex-direction:column;align-items:flex-start}.getapp .phone{flex-basis:auto;width:170px;align-self:center;order:0}.qr{display:none}.countries{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:380px){.tracker{padding:18px 14px 16px}.doc .t-title{font-size:26px}.t-tiles{gap:5px}.t-tile{padding:6px 5px 8px}.t-tile[aria-pressed=true]{padding:5px 4px 7px}.t-day .n{left:6px;top:4px;font-size:13px}.t-day .f{width:16px;height:16px;margin-left:-8px;bottom:6px}}
+@media (max-width:360px){.t-day{aspect-ratio:auto;min-height:50px}}
 </style>
 </head>
 <body>
@@ -98,6 +101,7 @@
 <header class="wrap site-head">
   <a class="brand" href="../"><img src="../assets/icon-96.png" width="34" height="34" alt="">Nomentra</a>
   <nav class="site-nav" aria-label="Site">
+    <a href="./" aria-current="page">Calculator</a>
     <a href="../privacy/">Privacy</a>
     <a href="../support/">Support</a>
   </nav>
@@ -137,7 +141,7 @@
       </div>
       <div class="t-week" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
       <div class="t-grid" id="grid"></div>
-      <p class="t-hint" id="hint" aria-live="polite"></p>
+      <div class="t-how"><p class="t-hint" id="hint" aria-live="polite"></p><button type="button" class="t-stay" id="stay">Add a stay</button></div>
       <p class="t-hint">Planning a trip? Set the date at the top to your last planned day and mark the days.</p>
     </div>
 
@@ -198,6 +202,7 @@
 
 <footer class="wrap site-foot">
   <nav aria-label="Footer">
+    <a href="./">Schengen calculator</a>
     <a href="../privacy/">Privacy</a>
     <a href="../support/">Support</a>
   </nav>
@@ -208,7 +213,9 @@
 <script src="calc.js"></script>
 <script>
 (function () {
-  var S = Schengen, marked = {}, anchor = null, countDay, view;
+  var S = Schengen, marked = {}, countDay, view;
+  var mode = null, anchor = null, anchorWasMarked = false;   // adding a stay: mode "first" waits for its first day, "last" for its last
+  function cancelStay() { if (mode === "last" && anchor !== null && !anchorWasMarked) delete marked[anchor]; mode = null; anchor = null; }
   // The mark on a counted day: a tick, as the app marks a collected country. (Not a flag: the Schengen area and the EU are not the same.)
   var FLAG = '<svg class="f" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#176B67"/><path d="M6.4 11.4l3.1 3.1 6.1-6.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var FIRST = S.toDay("2013-10-18");   // the app counts no date before this rule's start
@@ -226,15 +233,10 @@
     $("left").textContent = r.over > 0 ? days(r.over) + " over limit" : days(r.left) + " remaining";
     var any = false; for (var k in marked) { any = true; break; }
     $("example").hidden = any;
-    var hint = $("hint");
-    if (anchor === null) { hint.className = "t-hint"; hint.textContent = "Tap the first and the last day of a stay. Tap a marked day to clear it."; }
-    else {
-      hint.className = "t-hint wait";
-      hint.textContent = "Now tap the last day of this stay. Tap " + S.label(anchor, false) + " again for a one-day stay.";
-      var cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
-      cancel.addEventListener("click", function () { delete marked[anchor]; anchor = null; render(); });
-      hint.appendChild(cancel);
-    }
+    var hint = $("hint"), stay = $("stay");
+    if (mode === null) { hint.className = "t-hint"; hint.textContent = "Tap a day to mark it. Tap it again to clear it."; stay.textContent = "Add a stay"; }
+    else if (mode === "first") { hint.className = "t-hint wait"; hint.textContent = "Tap the first day of the stay."; stay.textContent = "Cancel"; }
+    else { hint.className = "t-hint wait"; hint.textContent = "First day: " + S.label(anchor, false) + ". Now tap the last day."; stay.textContent = "Cancel"; }
     var range = S.label(r.from, from.y !== to.y) + " – " + S.label(r.to, true);
     $("window").textContent = "Last 180 days · " + range;
     $("range").textContent = range;
@@ -271,13 +273,13 @@
   $("grid").addEventListener("click", function (e) {
     var cell = e.target.closest ? e.target.closest(".t-day") : null; if (!cell) return;
     var day = +cell.getAttribute("data-day");
-    if (anchor === null) {
-      if (marked[day]) { delete marked[day]; } else { marked[day] = true; anchor = day; }
-    } else if (day === anchor) {
-      anchor = null;
+    if (mode === null) {
+      if (marked[day]) delete marked[day]; else marked[day] = true;
+    } else if (mode === "first") {
+      anchor = day; anchorWasMarked = !!marked[day]; marked[day] = true; mode = "last";
     } else {
       for (var d = Math.min(anchor, day); d <= Math.max(anchor, day); d++) marked[d] = true;
-      anchor = null;
+      mode = null; anchor = null;
     }
     render();
     var again = $("grid").querySelector('[data-day="' + day + '"]'); if (again) again.focus();
@@ -285,16 +287,17 @@
   function step(by) { var m = view.m + by, y = view.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } view = { y: y, m: m }; render(); }
   $("prev").addEventListener("click", function () { step(-1); });
   $("next").addEventListener("click", function () { step(1); });
-  $("clear").addEventListener("click", function () { marked = {}; anchor = null; render(); });
+  $("clear").addEventListener("click", function () { cancelStay(); marked = {}; render(); });
+  $("stay").addEventListener("click", function () { if (mode === null) { mode = "first"; } else { cancelStay(); } render(); });
   $("example").addEventListener("click", function () {   // two stays, 37 and 11 days, inside the last 180
-    marked = {}; anchor = null;
+    cancelStay(); marked = {};
     for (var d = countDay - 119; d <= countDay - 83; d++) marked[d] = true;
     for (var e = countDay - 49; e <= countDay - 39; e++) marked[e] = true;
     var p = S.parts(countDay - 119); view = { y: p.y, m: p.m }; render();
   });
   var on = $("on");
   on.addEventListener("click", function () { if (on.showPicker) { try { on.showPicker(); } catch (e) {} } });
-  function setDay() { var d = S.toDay(on.value); if (d === null || d < FIRST) return; countDay = d; anchor = null; var p = S.parts(d); view = { y: p.y, m: p.m }; render(); }
+  function setDay() { var d = S.toDay(on.value); if (d === null || d < FIRST) return; countDay = d; cancelStay(); var p = S.parts(d); view = { y: p.y, m: p.m }; render(); }
   on.addEventListener("change", setDay);
   on.addEventListener("input", setDay);
 

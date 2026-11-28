@@ -1,6 +1,6 @@
 # nomentra.app
 
-Static website for Nomentra: plain HTML and one stylesheet. No build step, no scripts, no analytics, no third-party files.
+Static website for Nomentra: plain HTML and one stylesheet. No build step, no analytics, no third-party files. One page runs a script: the Schengen calculator (`schengen-calculator/`), which counts in the browser and sends or stores nothing.
 
 | Path | Page |
 |---|---|
