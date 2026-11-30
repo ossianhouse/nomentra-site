@@ -171,7 +171,7 @@ p:last-child{margin-bottom:0}
 /* Footer */
 .site-foot .not-advice{flex-basis:100%;margin:0;font-size:14px;color:var(--ink-2)}
 .site-foot{border-top:1px solid var(--line);padding-top:24px;padding-bottom:max(36px,env(safe-area-inset-bottom));color:var(--ink-2);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center}
-.site-foot nav{display:flex;gap:4px;margin-left:-10px}
+.site-foot nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:-10px}
 .site-foot a{color:var(--ink-2);padding:10px;border-radius:8px}
 .site-foot a:hover{color:var(--ink)}
 .site-foot span a{display:inline-block;padding:12px 0}

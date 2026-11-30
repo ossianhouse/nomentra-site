@@ -55,6 +55,7 @@ for c in order:
       <p>%s</p>
       <p class="src">Official source: %s</p>%s
     </article>''' % (slug(r), e(r["chip"]), e(r["title"]), e(r["purpose"]), e(r["description"]), src, extra))
+    body.append('    <p class="track"><a href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8">%s on your iPhone</a></p>' % ("Track these rules" if len(items) > 1 else "Track this rule"))
     body.append("  </section>\n")
 tpl = open(sys.argv[2], encoding="utf-8").read()
 out = tpl.replace("{{JUMP}}", "\n      ".join(jump)).replace("{{RULES}}", "\n".join(body)).replace("{{N}}", str(n_rules)).replace("{{C}}", str(n_countries))

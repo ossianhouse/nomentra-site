@@ -72,6 +72,8 @@
 @media (hover:hover){.t-day:not(.on):hover{background:var(--page)}}
 .t-hint{font-size:14px;color:var(--ink-2);margin:14px 0 0;line-height:1.4}
 .t-hint.wait{color:var(--ink)}
+#dateerr{margin:0 0 12px}
+.tracker.nodate>:not(.t-top):not(#dateerr):not(.t-title):not(.t-get){display:none}
 .t-how{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
 .t-how .t-hint{margin:0}
 .t-stay{flex:none;background:transparent;border:1px solid var(--teal);color:var(--teal);border-radius:12px;min-height:40px;padding:0 14px;font-size:15px;font-weight:600}
@@ -85,7 +87,7 @@
 .getapp .phone{flex:0 0 190px;margin:0;order:-1}
 .getrow{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .qr{display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-size:14px;color:var(--ink-2)}
-.qr img{width:84px;height:84px;border-radius:8px;background:#fff;padding:4px}
+.qr img{width:84px;height:84px;border-radius:8px;background:#fff;padding:8px}
 .getapp ul{margin-bottom:12px}
 .countries{list-style:none;padding:0 !important;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;font-family:var(--sans);font-size:16px}
 .countries li{margin:0;display:flex;align-items:center;gap:8px}
@@ -118,6 +120,7 @@
       <span>Immigration</span>
       <span class="t-date"><span id="onlabel"></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="date" id="on" aria-label="Count on this date"></span>
     </div>
+    <p class="t-hint wait" id="dateerr" role="alert" hidden>Choose a date on or after 18 October 2013.</p>
     <h2 class="t-title">Schengen 90/180 short-stay rule</h2>
 
     <div class="t-card" aria-live="polite">
@@ -148,8 +151,8 @@
 
     <div class="t-foot"><button type="button" id="clear">Clear all days</button><button type="button" id="example">Show an example</button></div>
     <div class="t-get">
-      <p>On your iPhone, Nomentra counts these days for you from your photo locations.</p>
-      <a class="store-badge" href="https://apps.apple.com/app/id6806285118"><img src="../assets/app-store-badge.svg" width="120" height="40" alt="Download on the App Store"></a>
+      <p>On your iPhone, Nomentra builds your travel history from your photo locations and counts your days in the Schengen area.</p>
+      <a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="120" height="40" alt="Download on the App Store"></a>
     </div>
   </div>
   <p class="under">The dates you enter are not sent to a server or saved by this calculator. Reloading clears them.</p>
@@ -163,7 +166,7 @@
         <li>Export the days your tracker counted as a PDF.</li>
       </ul>
       <p style="font-size:15px;color:var(--ink-2)">Free to download. Trackers require Basic or Premium: 3&nbsp;months free for eligible new subscribers. Renews annually unless cancelled.</p>
-      <p class="getrow"><a class="store-badge" href="https://apps.apple.com/app/id6806285118"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download on the App Store"></a><span class="qr"><img src="../assets/app-store-qr.png" width="84" height="84" alt="QR code for Nomentra on the App Store"><span>Scan with your iPhone</span></span></p>
+      <p class="getrow"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download on the App Store"></a><span class="qr"><img src="../assets/app-store-qr.png" width="84" height="84" alt="QR code for Nomentra on the App Store"><span>Scan with your iPhone</span></span></p>
     </div>
     <div class="phone"><img src="../assets/app-schengen-tracker.webp" width="786" height="1704" loading="lazy" alt="Nomentra's Schengen 90/180 tracker on an iPhone: 37 of 90 days, 53 days remaining, and the days in each month."></div>
   </section>
@@ -198,6 +201,7 @@
   <section aria-labelledby="limits">
     <h2 id="limits">What this calculator does not decide</h2>
     <p>It counts the days you mark, for the date you count on. It does not decide visa validity, a right of entry, free-movement rights, bilateral arrangements, extensions or exceptions. It is not legal advice.</p>
+    <p>Nomentra’s Schengen tracker counts every day you are in the Schengen area. It does not identify periods authorised under a residence permit or long-stay visa.</p>
   </section>
 </main>
 
@@ -299,7 +303,11 @@
   });
   var on = $("on");
   on.addEventListener("click", function () { if (on.showPicker) { try { on.showPicker(); } catch (e) {} } });
-  function setDay() { var d = S.toDay(on.value); if (d === null || d < FIRST) return; countDay = d; cancelStay(); var p = S.parts(d); view = { y: p.y, m: p.m }; render(); }
+  function setDay() {
+    var d = S.toDay(on.value), bad = d === null || d < FIRST;   // no result is shown for an empty or too-early date
+    $("dateerr").hidden = !bad; $("calc").classList.toggle("nodate", bad);
+    if (bad) { $("onlabel").textContent = "Choose a date"; return; }
+    countDay = d; cancelStay(); var p = S.parts(d); view = { y: p.y, m: p.m }; render(); }
   on.addEventListener("change", setDay);
   on.addEventListener("input", setDay);
 
