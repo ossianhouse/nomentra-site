@@ -222,6 +222,18 @@ p:last-child{margin-bottom:0}
   .phones-row{gap:10px}
   .phone:nth-child(2){margin-top:24px}
 }
+/* Four links in the header (Rules, Calculator, Privacy, Support): on a phone they drop under the name instead of running over it. */
+@media (max-width:560px){
+  .site-head{flex-wrap:wrap;row-gap:4px}
+  .site-nav{flex-wrap:wrap;margin-left:-10px}
+  .home .site-head{row-gap:10px}
+  .home .site-head .site-nav{margin-left:0;gap:6px;flex-wrap:nowrap}
+  .home .site-head .site-nav a{min-height:38px;padding:0 11px;font-size:14px}
+}
+@media (max-width:359px){
+  .home .site-head .site-nav{gap:4px}
+  .home .site-head .site-nav a{padding:0 8px;font-size:13px}
+}
 @media print{
   .site-nav,.skip{display:none}
   body{background:#fff;color:#000}
