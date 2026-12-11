@@ -4,8 +4,9 @@
    - "N years ending on the application date" runs from the day after the application date moved N years
      earlier (29 February in a common year is 1 March) to the application date, both included;
    - settlement (ILR): the most whole days away in any 12 months that lie inside the 5 years, at most 180.
-     The 12 months ending on a day E are the 1-year period ending on E; the 12 months from 29 February to the
-     next 28 February are read too. A tie keeps the earlier 12 months;
+     For each end day E inside the 5 years, the 12 months are the 1-year period ending on E (as above); when
+     that period starts on a 1 March that follows a 29 February, the 12 months from that 29 February to E are
+     read too. A tie keeps the earlier 12 months;
    - citizenship: whole days away in the 5 years (spouse or civil partner: 3) at most 450 (270), in the last
      12 months at most 90, and in the UK on the first day of the 5 (3) years. */
 var UK = (function () {
