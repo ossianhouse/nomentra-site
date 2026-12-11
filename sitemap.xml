@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://nomentra.app/</loc></url>
-  <url><loc>https://nomentra.app/rules/</loc></url>
-  <url><loc>https://nomentra.app/calculators/</loc></url>
-  <url><loc>https://nomentra.app/schengen-calculator/</loc></url>
-  <url><loc>https://nomentra.app/uk-ilr-citizenship-calculator/</loc></url>
-  <url><loc>https://nomentra.app/privacy/</loc></url>
-  <url><loc>https://nomentra.app/support/</loc></url>
+  <url><loc>https://nomentra.app/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://nomentra.app/rules/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://nomentra.app/calculators/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://nomentra.app/schengen-calculator/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://nomentra.app/uk-ilr-citizenship-calculator/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://nomentra.app/privacy/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://nomentra.app/support/</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>
