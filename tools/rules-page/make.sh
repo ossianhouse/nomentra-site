@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Re-makes rules/index.html from the app's source. Usage: tools/rules-page/make.sh "<path to the app repository>"
-# The app repository is only read. Check the printed list (38 rules on 30 November 2026) before committing.
+# The app repository is only read. Build it from the code of the version on the App Store. Check the printed list
+# (60 rules in 24 countries and the Schengen area on 11 December 2026, app 1.0.3, build 136) before committing.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; site="$(cd "$here/../.." && pwd)"; app="$1"
 tmp="$(mktemp -d)"

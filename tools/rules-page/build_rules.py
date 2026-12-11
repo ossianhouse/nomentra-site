@@ -15,7 +15,9 @@ fill = {
 for k, (d, b, u) in fill.items():
     assert by[k]["url"] is None, k
     by[k]["doc"], by[k]["body"], by[k]["url"] = d, b, u
-places = {"ca": ("Canada", "🇨🇦"), "cy": ("Cyprus", "🇨🇾"), "cz": ("Czechia", "🇨🇿"), "hu": ("Hungary", "🇭🇺"),
+places = {"ar": ("Argentina", "🇦🇷"), "au": ("Australia", "🇦🇺"), "co": ("Colombia", "🇨🇴"), "de": ("Germany", "🇩🇪"),
+          "id": ("Indonesia", "🇮🇩"), "jp": ("Japan", "🇯🇵"), "my": ("Malaysia", "🇲🇾"), "ph": ("Philippines", "🇵🇭"),
+          "th": ("Thailand", "🇹🇭"), "vn": ("Vietnam", "🇻🇳"), "ca": ("Canada", "🇨🇦"), "cy": ("Cyprus", "🇨🇾"), "cz": ("Czechia", "🇨🇿"), "hu": ("Hungary", "🇭🇺"),
           "ie": ("Ireland", "🇮🇪"), "it": ("Italy", "🇮🇹"), "mx": ("Mexico", "🇲🇽"), "pl": ("Poland", "🇵🇱"),
           "schengen": ("Schengen area", ""), "sg": ("Singapore", "🇸🇬"), "za": ("South Africa", "🇿🇦"),
           "es": ("Spain", "🇪🇸"), "ae": ("United Arab Emirates", "🇦🇪"), "gb": ("United Kingdom", "🇬🇧"),
@@ -32,7 +34,7 @@ for r in rules:
     groups.setdefault(c, []).append(r)
 order = sorted(groups, key=lambda c: places[c][0].lower())
 n_rules = sum(len(v) for v in groups.values()); n_countries = len(order) - 1
-assert n_rules == 38 and n_countries == 14, (n_rules, n_countries)
+assert n_rules == 60 and n_countries == 24, (n_rules, n_countries)   # app 1.0.3 (build 136): RuleTrackerOffer.offered.count == 60
 def slug(r): return re.sub(r"[^a-z0-9]+", "-", r["id"].replace("preset:", "")).strip("-")
 jump, body = [], []
 for c in order:
