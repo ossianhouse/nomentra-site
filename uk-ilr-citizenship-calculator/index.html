@@ -76,7 +76,8 @@
 .t-hint.wait{color:var(--ink)}
 #dateerr{margin:8px 0 0}
 .tracker.nodate .needs-date{display:none}
-.t-how{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 12px;margin-top:14px;position:sticky;bottom:0;z-index:2;background:var(--band);padding:12px 0;border-top:1px solid var(--line)}
+.t-how{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 12px;margin-top:14px}
+.t-how.live{position:sticky;bottom:0;z-index:2;background:var(--band);padding:12px 0;border-top:1px solid var(--line)}
 .t-how .t-hint{margin:0;flex:1 1 220px}
 .t-stay{flex:none;background:transparent;border:1px solid var(--teal);color:var(--teal);border-radius:12px;min-height:40px;padding:0 14px;font-size:15px;font-weight:600}
 .t-get{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
@@ -121,26 +122,19 @@
 .t-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:0 0 16px;font-size:13px;line-height:1.3;color:var(--ink-2)}
 .t-key span{display:flex;align-items:center;gap:8px}
 .t-key i.on{background:var(--cell)}
-.t-key i.y{width:22px;height:22px;border-radius:6px}
-.t-key i.lft,.tracker .t-yd.lft{background:linear-gradient(135deg,transparent 50%,var(--cell) 50%)}
-.t-key i.bck,.tracker .t-yd.bck{background:linear-gradient(135deg,var(--cell) 50%,transparent 50%)}
-.t-key i.x,.tracker .t-yd.x{background:linear-gradient(135deg,var(--cell) 30%,transparent 30%,transparent 70%,var(--cell) 70%)}
+.t-key i.y{width:22px;height:22px;border-radius:50%}
+.t-key i.lft,.tracker .t-yd.lft{background:linear-gradient(135deg,transparent 50%,var(--cell) 50%);box-shadow:inset 0 0 0 1px var(--cell)}
+.t-key i.bck,.tracker .t-yd.bck{background:linear-gradient(135deg,var(--cell) 50%,transparent 50%);box-shadow:inset 0 0 0 1px var(--cell)}
 .t-year{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
 .t-mini b{display:block;font-size:14px;color:var(--ink);margin:0 0 5px}
 .t-mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.tracker .t-yd{aspect-ratio:1;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:11px;font-weight:500;padding:0;min-width:0;line-height:1}
+.tracker .t-yd{aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:var(--ink);font-size:11px;font-weight:500;padding:0;min-width:0;line-height:1}
 .tracker .t-yd.on{background:var(--cell);color:var(--cell-ink);font-weight:700}
 .tracker .t-yd.out{opacity:.45}
 .tracker .t-yd.anchor{outline:2px solid var(--teal);outline-offset:0}
 @media (max-width:380px){.t-key{grid-template-columns:1fr}}
-.t-key i{display:inline-block;width:22px;height:22px;border-radius:6px;flex:none}
-/* a day in the UK, and the UK part of a departure or arrival day: a faint Union Jack */
-.tracker .t-yd.uk,.tracker .t-yd.lft,.tracker .t-yd.bck,.tracker .t-yd.x,.t-key i{position:relative;isolation:isolate}
-.tracker .t-yd.uk::before,.tracker .t-yd.lft::before,.tracker .t-yd.bck::before,.tracker .t-yd.x::before,.t-key i.no::before,.t-key i.lft::before,.t-key i.bck::before,.t-key i.x::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='15 0 30 30'%3E%3CclipPath id='t'%3E%3Cpath d='M30,15h30v15zv15h-30zh-30v-15zv-15h30z'/%3E%3C/clipPath%3E%3Cpath d='M0,0v30h60v-30z' fill='%23012169'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/svg%3E") center/cover;opacity:.2;z-index:-1}
-.tracker .t-yd.uk::before,.t-key i.no::before{inset:1px;border-radius:50%;opacity:.24}
-.tracker .t-yd.lft::before,.t-key i.lft::before{clip-path:polygon(0 0,100% 0,0 100%)}
-.tracker .t-yd.bck::before,.t-key i.bck::before{clip-path:polygon(100% 0,100% 100%,0 100%)}
-.tracker .t-yd.x::before,.t-key i.x::before{clip-path:polygon(60% 0,100% 0,100% 40%,40% 100%,0 100%,0 60%)}
+.t-key i{display:inline-block;width:22px;height:22px;border-radius:50%;flex:none}
+.t-key .kf{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:0 0 0 1px rgba(11,23,42,.12)}
 .t-fold > summary{list-style:none;display:flex;gap:12px;justify-content:space-between;align-items:center;cursor:pointer;font-size:17px;font-weight:700;color:var(--ink);padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .t-fold > summary::-webkit-details-marker{display:none}
 .t-fold > summary::after{content:"Hide";font-size:15px;font-weight:600;color:var(--teal)}
@@ -266,13 +260,13 @@
   <section aria-labelledby="which-days">
     <h2 id="which-days">Which days count</h2>
     <h3>Do the days I leave and come back count?</h3>
-    <p>No. Only whole days outside the UK count. The day you leave and the day you come back are travel days, and they are not counted, for settlement or for citizenship.</p>
+    <p>No. Only whole days outside the UK count. The day you leave and the day you come back are travel days, and they are not counted, for settlement or for citizenship. If you came back and left again on the same day, the calculator joins the two trips and counts that day as away, so its count is never lower than the rule’s.</p>
     <h3>What does “any 12 months” mean for ILR?</h3>
     <p>Every 12-month period inside the 5 years ending on your application date, not only calendar years. Nomentra finds the 12 months with your most whole days outside the UK.</p>
     <h3>What is the citizenship start day?</h3>
     <p>The first day of the 5 years (3 years for a spouse or civil partner) ending on your application date. The rule asks that you were in the UK that day. This calculator counts it as met unless you mark that day as a whole day away; if you arrived in the UK after it, it is not met.</p>
     <h3>Do the Channel Islands and the Isle of Man count as the UK?</h3>
-    <p>For citizenship, Nomentra counts days outside the UK and Islands, so days there are not absences. For settlement, it counts days outside the United Kingdom, so days there count as days away.</p>
+    <p>For citizenship, Nomentra counts days outside the UK and Islands, so days there are not absences. For settlement, it counts days outside the United Kingdom, so days there count as days away. The Immigration Rules treat lawful time there on an equivalent route as time in the UK when your most recent permission was granted in the UK (CR 3.5). If that applies to you, do not mark those days.</p>
   </section>
 
   <section aria-labelledby="rules">
@@ -281,7 +275,7 @@
     <p>Use this if you are working towards settlement (ILR) in the UK. It finds your most days outside the UK in any 12 months, against the rule’s 180-day limit.</p>
     <p>Finds the 12 months with your most whole days outside the UK, in the 5 years ending on your application date. Travel days are not counted. Other route lengths and permitted absences are not assessed.</p>
     <blockquote>“To meet the continuous residence requirement, the applicant must not have been outside the UK for more than 180 days in any 12- month period (unless CR 3.2., CR 3.3., CR 5.1. or CR 5.2. applies, and subject to CR 3.4.).”</blockquote>
-    <p class="checked">Immigration Rules, Appendix Continuous Residence, CR 3.1. Read <a href="https://www.gov.uk/government/publications/continuous-residence-caseworker-guidance/continuous-residence-guidance-accessible-version">Continuous residence</a> on GOV.UK. Checked for Nomentra on 6&nbsp;October 2026.</p>
+    <p class="checked">Immigration Rules, Appendix Continuous Residence, CR 3.1. Read <a href="https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-continuous-residence">Appendix Continuous Residence</a> on GOV.UK. Checked for Nomentra on 11&nbsp;December 2026.</p>
 
     <h3>UK citizenship progress — ordinary route</h3>
     <p>Use this if you plan to apply for British citizenship after five years in the UK. It counts your days abroad against the route’s absence limits.</p>
@@ -293,12 +287,13 @@
     <p>Use this if you are married to, or the civil partner of, a British citizen and plan to apply for citizenship after three years in the UK.</p>
     <p>Counts whole days outside the UK and Islands in the 3 years and 12 months ending on your application date, travel days excluded. Time in custody or exempt from immigration control is absence in law but is not added.</p>
     <blockquote>“that he was in the United Kingdom at the beginning of the period of three years ending with the date of the application, and that the number of days on which he was absent from the United Kingdom in that period does not exceed 270”</blockquote>
-    <p class="checked">British Nationality Act 1981, Schedule 1. Read <a href="https://www.gov.uk/government/publications/form-an-guidance/form-an-guidance-accessible">Form AN: guidance</a> on GOV.UK. Checked for Nomentra on 3&nbsp;October 2026.</p>
+    <p class="checked">British Nationality Act 1981, Schedule 1. Read <a href="https://www.legislation.gov.uk/ukpga/1981/61/schedule/1">Schedule 1</a> on legislation.gov.uk and <a href="https://www.gov.uk/government/publications/form-an-guidance/form-an-guidance-accessible">Form AN: guidance</a> on GOV.UK. Checked for Nomentra on 11&nbsp;December 2026.</p>
   </section>
 
   <section aria-labelledby="limits">
     <h2 id="limits">What this calculator does not decide</h2>
     <p>It counts the days you mark, for the application date you choose. It does not decide your route, your eligibility, permitted absences or exceptions. It is not legal advice.</p>
+<p>For absences under permission granted before 11 January 2018, the Immigration Rules use 12-month periods ending on the same date as your application (CR 3.2). The calculator checks every 12 months, so its figure is never lower.</p>
     <p>See all <a href="../rules/">38 rules Nomentra tracks</a>, including UK tax residence.</p>
   </section>
 </main>
@@ -319,8 +314,8 @@
 <script>
 (function () {
   var U = UK, trips = [], appDay, viewYear, route = "ilr";
-  // trips: [{ dep, arr }], the departure day and the arrival day of each trip, dep < arr, sorted, never overlapping
-  // (one trip's arrival day may be the next one's departure day). The days between are whole days outside the UK
+  // trips: [{ dep, arr }], the departure day and the arrival day of each trip, dep < arr, sorted, never meeting:
+  // trips that overlap or share a day are joined into one. The days between are whole days outside the UK
   // (counted); departure and arrival days are not counted. A day in no trip is a day in the UK. A same-day trip
   // has no whole day away and is not kept.
   var anchor = null;                                   // the departure day, while the arrival day is awaited
@@ -343,9 +338,9 @@
   function isToday() { return appDay === U.toDay(todayText()); }
   function iso(day) { var p = U.parts(day); return p.y + "-" + two(p.m + 1) + "-" + two(p.d); }
 
-  function addTrip(dep, arr) {                         // dep < arr. Trips that overlap it are joined with it into one trip;
-    var keep = [], joined = 0;                         // a trip that only touches it (same arrival/departure day) stays apart.
-    trips.forEach(function (t) { if (dep < t.arr && t.dep < arr) { dep = Math.min(dep, t.dep); arr = Math.max(arr, t.arr); joined++; } else keep.push(t); });
+  function addTrip(dep, arr) {                         // dep < arr. Trips that overlap it or share a day with it
+    var keep = [], joined = 0;                         // are joined with it into one trip.
+    trips.forEach(function (t) { if (dep <= t.arr && t.dep <= arr) { dep = Math.min(dep, t.dep); arr = Math.max(arr, t.arr); joined++; } else keep.push(t); });
     keep.push({ dep: dep, arr: arr });
     trips = keep.sort(function (p, q) { return p.dep - q.dep; });
     return joined;                                     // how many trips already in the list it was joined with
@@ -360,10 +355,8 @@
       if (day !== a) addTrip(Math.min(a, day), Math.max(a, day));   // the departure day tapped again: no trip
       return;
     }
-    var on = tripsOn(day);                             // a trip's day: select the trip; tapped again, unselect it. A day
-    if (on.length) {                                   // shared by two trips selects the first, then the second, then none.
-      var i = on.indexOf(picked); picked = i === -1 ? on[0] : i + 1 < on.length ? on[i + 1] : null; return;
-    }
+    var on = tripsOn(day)[0];                          // a trip's day: select the trip; tapped again, unselect it
+    if (on) { picked = picked === on ? null : on; return; }
     picked = null; anchor = day;
   }
   function cancelPick() { anchor = null; picked = null; }
@@ -471,6 +464,7 @@
       ? "No trips yet. Add one above, paste a list, or tap your departure and arrival days in the calendar below."
       : list.length + (list.length === 1 ? " trip. " : " trips. ") + days(inPeriod) + " outside the UK in the " + r.years + " years ending on " + U.label(appDay, true) + ".";
     $("download").hidden = list.length === 0;
+    $("yearshead").hidden = $("years").hidden = $("clear").hidden = list.length === 0;
     save();
     $("example").hidden = trips.length > 0;
 
@@ -479,18 +473,15 @@
     hint.textContent = anchor !== null ? "Departure: " + U.label(anchor, true) + ". Now tap your arrival day."
       : picked !== null ? "Trip " + U.label(picked.dep, true) + " → " + U.label(picked.arr, true) + ", " + days(awayDays(picked)) + " away."
       : "Tap your departure day, then your arrival day. Tap a trip to remove it.";
-    var look = {};                                     // what each day is: "a" away, "l" departure, "b" arrival, "x" both
-    trips.forEach(function (t) {
-      for (var d = t.dep + 1; d < t.arr; d++) look[d] = "a";
-      look[t.dep] = look[t.dep] === "b" ? "x" : "l"; look[t.arr] = look[t.arr] === "l" ? "x" : "b";
-    });
-    var both = false; for (var k in look) if (look[k] === "x") { both = true; break; }
+    var look = {};                                     // what each day is: "a" away, "l" departure, "b" arrival
+    trips.forEach(function (t) { for (var d = t.dep + 1; d < t.arr; d++) look[d] = "a"; look[t.dep] = "l"; look[t.arr] = "b"; });
     $("cancel").hidden = anchor === null && picked === null;
+    document.querySelector(".t-how").classList.toggle("live", anchor !== null || picked !== null);
     $("remove").hidden = picked === null;
-    $("key").innerHTML = '<span><i class="on y"></i>Away: counted</span><span><i class="no"></i>In the UK</span>' +
-      '<span><i class="y lft"></i>Departure: not counted</span><span><i class="y bck"></i>Arrival: not counted</span>' +
-      (both ? '<span><i class="y x"></i>Arrival and departure: not counted</span>' : "");
+    $("key").innerHTML = '<span><i class="on y"></i>Away: counted</span><span><svg class="kf" aria-hidden="true"><use href="#ukflag"/></svg>In the UK</span>' +
+      '<span><i class="y lft"></i>Departure: not counted</span><span><i class="y bck"></i>Arrival: not counted</span>';
     $("month").textContent = String(viewYear);
+    $("prev").disabled = viewYear <= 1900; $("next").disabled = viewYear >= 2200;
     var out = '<div class="t-year">';
     for (var m = 0; m < 12; m++) {
       var start = U.fromParts(viewYear, m, 1), end = U.fromParts(viewYear, m + 1, 0), lead = U.parts(start).w;
@@ -498,8 +489,8 @@
       for (var i = 0; i < lead; i++) out += "<span></span>";
       for (var day = start; day <= end; day++) {
         var st = look[day] || (day === anchor ? "l" : undefined), dd = U.parts(day).d, outside = day < period[0] || day > period[1];
-        var cls = "t-yd" + (st === "a" ? " on" : st === "l" ? " lft" : st === "b" ? " bck" : st === "x" ? " x" : outside ? "" : " uk") + (outside ? " out" : "") + (anchor === day ? " anchor" : "") + (picked && day >= picked.dep && day <= picked.arr ? " picked" : "");
-        var what = st === "a" ? ", whole day away" : st === "l" ? ", departure day" : st === "b" ? ", arrival day" : st === "x" ? ", arrival and departure day" : "";
+        var cls = "t-yd" + (st === "a" ? " on" : st === "l" ? " lft" : st === "b" ? " bck" : outside ? "" : " uk") + (outside ? " out" : "") + (anchor === day ? " anchor" : "") + (picked && day >= picked.dep && day <= picked.arr ? " picked" : "");
+        var what = st === "a" ? ", whole day away" : st === "l" ? ", departure day" : st === "b" ? ", arrival day" : "";
         out += '<button type="button" class="' + cls + '" data-day="' + day + '" aria-label="' + dd + " " + LONG[m] + " " + viewYear + what + '">' + dd + "</button>";
       }
       out += "</div></div>";
@@ -521,8 +512,8 @@
     var b = e.target.closest ? e.target.closest("[data-route]") : null; if (!b) return;
     route = b.getAttribute("data-route"); setDay();
   });
-  $("prev").addEventListener("click", function () { viewYear--; render(); });
-  $("next").addEventListener("click", function () { viewYear++; render(); });
+  $("prev").addEventListener("click", function () { if (viewYear > 1900) { viewYear--; render(); } });
+  $("next").addEventListener("click", function () { if (viewYear < 2200) { viewYear++; render(); } });
   function removeTrip(dep, arr) { trips = trips.filter(function (t) { return !(t.dep === dep && t.arr === arr); }); }
   $("cancel").addEventListener("click", function () { cancelPick(); render(); });
   $("remove").addEventListener("click", function () { if (picked) removeTrip(picked.dep, picked.arr); quiet(); cancelPick(); render(); });
@@ -541,14 +532,14 @@
     if (z < a) { err.textContent = "The arrival is before the departure."; err.hidden = false; return; }
     if (z === a) { err.textContent = "A trip that leaves and comes back on the same day has no whole day away, so there is nothing to add."; err.hidden = false; return; }
     quiet(); cancelPick(); var joined = addTrip(a, z); $("leftOn").value = $("backOn").value = "";
-    if (joined) { err.textContent = "This trip overlapped " + (joined === 1 ? "a trip already in your list" : joined + " trips already in your list") + ", so they are now one trip."; err.hidden = false; }
+    if (joined) { err.textContent = "This trip meets " + (joined === 1 ? "a trip already in your list" : joined + " trips already in your list") + ", so they are now one trip."; err.hidden = false; }
     viewYear = U.parts(a).y; render();
   });
   function pasted(text) {
     quiet(); cancelPick(); var before = trips.length, r = addText(text), msg = "Read " + trips_(r.read) + ".";
-    if (r.read && trips.length !== before + r.read) msg += " Overlapping or repeated trips were joined: your list now has " + trips_(trips.length) + ".";
+    if (r.read && trips.length !== before + r.read) msg += " Trips that overlap or meet were joined: your list now has " + trips_(trips.length) + ".";
     if (r.same.length) msg += " Same-day trips are not added, as they have no whole day away: " + lines(r.same) + ".";
-    if (r.bad.length) msg += " Not read: " + lines(r.bad) + ". Each line needs one departure date, then one arrival date.";
+    if (r.bad.length) msg += " Not read: " + lines(r.bad) + ". Each line needs one departure date, then one arrival date, between 1900 and 2200.";
     $("pastemsg").textContent = msg; render();
     return r;
   }
@@ -578,9 +569,9 @@
   var on = $("on");
   on.addEventListener("click", function () { if (on.showPicker) { try { on.showPicker(); } catch (e) {} } });
   function setDay() {
-    var r = ROUTES[route], d = U.toDay(on.value), bad = d === null || d < U.toDay(r.first);
-    on.min = r.first;
-    $("dateerr").hidden = !bad; $("dateerr").textContent = "Choose an application date on or after " + r.firstText + ".";
+    var r = ROUTES[route], d = U.toDay(on.value), bad = d === null || d < U.toDay(r.first) || d > LAST;
+    on.min = r.first; on.max = "2200-12-31";
+    $("dateerr").hidden = !bad; $("dateerr").textContent = "Choose an application date between " + r.firstText + " and 31 December 2200.";
     $("calc").classList.toggle("nodate", bad);
     if (bad) { $("onlabel").textContent = "Not set"; tabs(); save(); return; }
     var changed = appDay !== d; appDay = d;
