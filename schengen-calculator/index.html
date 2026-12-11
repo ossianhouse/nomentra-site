@@ -95,6 +95,9 @@
 @media (max-width:560px){.getapp{flex-direction:column;align-items:flex-start}.getapp .phone{flex-basis:auto;width:170px;align-self:center;order:0}.qr{display:none}.countries{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:380px){.tracker{padding:18px 14px 16px}.doc .t-title{font-size:26px}.t-tiles{gap:5px}.t-tile{padding:6px 5px 8px}.t-tile[aria-pressed=true]{padding:5px 4px 7px}.t-day .n{left:6px;top:4px;font-size:13px}.t-day .f{width:16px;height:16px;margin-left:-8px;bottom:6px}}
 @media (max-width:360px){.t-day{aspect-ratio:auto;min-height:50px}}
+.get-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:-12px 0 26px}
+.get-top .store-badge{display:inline-flex}
+.get-top p{margin:0;font-size:15px;color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -113,6 +116,7 @@
 <main id="main" class="wrap narrow doc">
   <h1>Schengen 90/180 calculator</h1>
   <p class="intro">Tap the days you were in the Schengen area. It counts the days you mark using Nomentra’s rolling 90-in-180 rule.</p>
+  <div class="get-top"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="135" height="45" alt="Download on the App Store"></a><p>For iPhone · Free to download</p></div>
 
   <div class="tracker" id="calc">
     <noscript><p class="t-hint" style="margin:0 0 12px;color:var(--ink)">This calculator needs JavaScript. Switch it on in your browser to mark your days.</p></noscript>
