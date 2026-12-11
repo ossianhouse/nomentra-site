@@ -101,6 +101,28 @@
 .t-get .store-badge{display:inline-block}
 .t-foot{display:flex;justify-content:space-between;margin-top:18px}
 .t-foot button{background:none;border:0;color:var(--teal);font-size:16px;padding:6px 0}
+.t-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.t-add label{min-width:0}
+.t-add label,.t-keep{font-size:14px;color:var(--ink-2)}
+.t-add input{display:block;width:100%;min-width:0;box-sizing:border-box;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:6px 8px}
+.t-paste{margin-top:14px;font-size:15px}
+.t-paste summary{color:var(--teal);cursor:pointer;padding:6px 0;font-weight:600}
+.t-paste textarea{display:block;width:100%;box-sizing:border-box;margin-top:8px;font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:12px;padding:10px}
+.t-row2{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.t-file{position:relative;color:var(--teal);font-size:15px;font-weight:600;cursor:pointer;padding:8px 0}
+.t-file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.t-list{list-style:none;margin:14px 0 0;padding:0 !important;max-height:260px;overflow:auto;border-top:1px solid var(--line)}
+.t-list li{display:flex;align-items:center;gap:10px;margin:0;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}
+.t-list li span:first-child{flex:1}
+.t-list li span:nth-child(2){color:var(--ink-2);white-space:nowrap}
+.t-list button{background:none;border:0;color:var(--ink-2);width:36px;height:36px;font-size:20px;line-height:1;border-radius:8px}
+.t-keep{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--ink);font-size:15px}
+.t-keep input{width:20px;height:20px;accent-color:var(--teal)}
+.t-keep + .t-hint{margin-top:4px}
+.t-links{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+.t-links button{background:none;border:0;color:var(--teal);font-size:15px;padding:6px 0}
+@media (max-width:420px){.t-add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.t-add button{grid-column:1/-1}}
+@media (max-width:350px){.t-add{grid-template-columns:minmax(0,1fr)}}
 .under{font-family:var(--sans);font-size:15px;color:var(--ink-2);text-align:center;margin:0 0 8px}
 .getapp{display:flex;gap:26px;align-items:center}
 .getapp .phone{flex:0 0 190px;margin:0;order:-1}
@@ -163,6 +185,26 @@
     <p class="t-hint wait" id="dateerr" role="alert" hidden></p>
 
     <div class="needs-date">
+      <h3 class="t-sec">Your trips outside the UK</h3>
+      <div class="t-add">
+        <label>Left the UK<input type="date" id="leftOn"></label>
+        <label>Came back<input type="date" id="backOn"></label>
+        <button type="button" class="t-stay" id="addtrip">Add</button>
+      </div>
+      <p class="t-hint wait" id="adderr" role="alert" hidden></p>
+      <details class="t-paste">
+        <summary>Paste a list of trips</summary>
+        <p class="t-hint">One trip per line: the day you left, then the day you came back, for example <b>3/3/2024 – 17/3/2024</b> or <b>2024-03-03, 2024-03-17</b>. Dates are read day first. Two date columns copied from a spreadsheet work too.</p>
+        <textarea id="pastebox" rows="5" spellcheck="false" aria-label="Trips, one per line"></textarea>
+        <div class="t-row2"><button type="button" class="t-stay" id="pasteadd">Add these trips</button><label class="t-file">Open a file<input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"></label></div>
+        <p class="t-hint" id="pastemsg" aria-live="polite"></p>
+      </details>
+      <ul class="t-list" id="triplist" aria-label="Your trips"></ul>
+      <p class="t-hint" id="tripsum"></p>
+      <label class="t-keep"><input type="checkbox" id="keep">Keep my trips on this device</label>
+      <p class="t-hint">Saved only in this browser. Nothing is sent to Nomentra.</p>
+      <div class="t-links"><button type="button" id="download">Download my trips</button></div>
+
       <div id="worst"></div>
       <h3 class="t-sec" id="yearshead"></h3>
       <div id="years"></div>
@@ -187,7 +229,7 @@
       <a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="120" height="40" alt="Download on the App Store"></a>
     </div>
   </div>
-  <p class="under">The dates you enter are not sent to a server or saved by this calculator. Reloading clears them.</p>
+  <p class="under">The dates you enter are not sent to a server. They stay in this browser only if you tick “Keep my trips on this device”.</p>
 
   <section class="panel getapp" aria-labelledby="app" style="margin-top:28px">
     <div>
@@ -276,6 +318,48 @@
   function bar(n, scale) { return '<div class="t-bar' + (n > scale ? " over" : "") + '" aria-hidden="true"><i style="width:' + Math.min(100, n / scale * 100) + '%"></i></div>'; }
   function range(w) { return U.label(w[0], true) + " – " + U.label(w[1], true); }
   function cancelTrip() { if (mode === "last" && anchor !== null) { if (anchorWas === undefined) delete state[anchor]; else state[anchor] = anchorWas; } mode = null; anchor = null; }
+  var KEY = "nomentra-uk-trips-v1";
+  function addTrip(a, z) {                             // a: the day you left, z: the day you came back
+    for (var d = a + 1; d < z; d++) state[d] = 1;
+    [a, z].forEach(function (t) { if (state[t] !== 1) state[t] = 2; });
+  }
+  function trips() {                                   // runs of marked days, shown as the day you left and the day you came back
+    var days = Object.keys(state).map(Number).sort(function (x, y) { return x - y; }), out = [];
+    days.forEach(function (d) { var last = out[out.length - 1]; if (last && d === last.to + 1) last.to = d; else out.push({ from: d, to: d }); });
+    return out.map(function (g) { return { from: g.from, to: g.to, left: state[g.from] === 1 ? g.from - 1 : g.from,
+      back: state[g.to] === 1 ? g.to + 1 : g.to, away: U.countIn(state, g.from, g.to) }; });
+  }
+  function iso(day) { var p = U.parts(day); return p.y + "-" + two(p.m + 1) + "-" + two(p.d); }
+  var MON = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec";
+  var DATE = new RegExp("\\b(\\d{4})-(\\d{1,2})-(\\d{1,2})\\b|\\b(\\d{1,2})[\\/.\\-](\\d{1,2})[\\/.\\-](\\d{4}|\\d{2})\\b|\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(" + MON + ")[a-z]*\\.?,?\\s+(\\d{4})\\b|\\b(" + MON + ")[a-z]*\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})\\b", "gi");
+  function made(y, m, d) { var day = U.fromParts(y, m - 1, d), p = U.parts(day); return p.y === y && p.m === m - 1 && p.d === d ? day : null; }
+  function datesIn(line) {
+    var found = [], m; DATE.lastIndex = 0;
+    while ((m = DATE.exec(line))) {
+      var day = null, mi;
+      if (m[1]) day = made(+m[1], +m[2], +m[3]);
+      else if (m[4]) day = made(m[6].length === 2 ? 2000 + +m[6] : +m[6], +m[5], +m[4]);
+      else if (m[7]) { mi = MON.split("|").indexOf(m[8].slice(0, 3).toLowerCase()); day = made(+m[9], mi + 1, +m[7]); }
+      else { mi = MON.split("|").indexOf(m[10].slice(0, 3).toLowerCase()); day = made(+m[12], mi + 1, +m[11]); }
+      found.push(day);
+    }
+    return found;
+  }
+  function addText(text) {
+    var added = 0, bad = [];
+    text.split(/\r?\n/).forEach(function (line, i) {
+      if (!/\d/.test(line)) return;                     // headings and empty lines
+      var ds = datesIn(line);
+      if (ds.length < 2 || ds[0] === null || ds[1] === null || ds[1] < ds[0]) { bad.push(i + 1); return; }
+      addTrip(ds[0], ds[1]); added++;
+    });
+    return { added: added, bad: bad };
+  }
+  function save() {
+    try {
+      if ($("keep").checked) localStorage.setItem(KEY, JSON.stringify({ route: route, days: Object.keys(state).map(function (d) { return [+d, state[d]]; }) }));
+    } catch (e) {}
+  }
   function isToday() { return appDay === U.toDay(todayText()); }
 
   function tiles(w) {                                  // 12 month tiles; the first also holds the days of its month a year later
@@ -325,6 +409,18 @@
     });
     $("years").innerHTML = html;
 
+    var list = trips().reverse(), ul = $("triplist"), total = 0; ul.innerHTML = "";
+    list.forEach(function (tr) {
+      total += tr.away;
+      var li = document.createElement("li"), text = U.label(tr.left, true) + " – " + U.label(tr.back, true);
+      li.innerHTML = "<span>" + text + "</span><span>" + days(tr.away) + '</span><button type="button" data-from="' + tr.from + '" data-to="' + tr.to + '" aria-label="Remove the trip ' + text + '">×</button>';
+      ul.appendChild(li);
+    });
+    ul.hidden = list.length === 0;
+    $("tripsum").textContent = list.length === 0 ? "No trips yet. Add them above, paste a list, or tap the days in the calendar below." :
+      list.length + (list.length === 1 ? " trip, " : " trips, ") + days(total) + " away in all.";
+    $("download").hidden = list.length === 0;
+    save();
     var any = false; for (var k in state) { any = true; break; }
     $("example").hidden = any;
     var hint = $("hint"), trip = $("trip");
@@ -386,6 +482,37 @@
     });
     var p = U.parts(appDay - 40); view = { y: p.y, m: p.m }; render();
   });
+  $("triplist").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button") : null; if (!b) return;
+    cancelTrip(); for (var d = +b.getAttribute("data-from"); d <= +b.getAttribute("data-to"); d++) delete state[d]; render();
+  });
+  $("addtrip").addEventListener("click", function () {
+    var a = U.toDay($("leftOn").value), z = U.toDay($("backOn").value), err = $("adderr");
+    if (a === null || z === null) { err.textContent = "Choose the day you left and the day you came back."; err.hidden = false; return; }
+    if (z < a) { err.textContent = "The day you came back is before the day you left."; err.hidden = false; return; }
+    err.hidden = true; cancelTrip(); addTrip(a, z); $("leftOn").value = $("backOn").value = "";
+    var p = U.parts(a); view = { y: p.y, m: p.m }; render();
+  });
+  function pasted(text) {
+    cancelTrip(); var r = addText(text), msg = r.added === 1 ? "1 trip added." : r.added + " trips added.";
+    if (r.bad.length) msg += " Not read: line" + (r.bad.length === 1 ? " " : "s ") + r.bad.join(", ") + ". Each line needs the day you left, then the day you came back.";
+    $("pastemsg").textContent = msg; render();
+  }
+  $("pasteadd").addEventListener("click", function () { pasted($("pastebox").value); if ($("pastemsg").textContent.indexOf("Not read") < 0) $("pastebox").value = ""; });
+  $("file").addEventListener("change", function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var r = new FileReader(); r.onload = function () { pasted(String(r.result)); }; r.readAsText(f); this.value = "";
+  });
+  $("keep").addEventListener("change", function () { if (this.checked) save(); else { try { localStorage.removeItem(KEY); } catch (e) {} } });
+  $("download").addEventListener("click", function () {
+    var csv = "left,came_back,whole_days_away\n" + trips().map(function (tr) { return iso(tr.left) + "," + iso(tr.back) + "," + tr.away; }).join("\n") + "\n";
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "uk-trips.csv"; document.body.appendChild(a); a.click(); a.remove();
+  });
+  try {                                                // trips kept on this device from an earlier visit
+    var kept = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (kept && kept.days) { kept.days.forEach(function (p) { if (p[1] === 1 || p[1] === 2) state[p[0]] = p[1]; }); if (ROUTES[kept.route]) route = kept.route; $("keep").checked = true; }
+  } catch (e) {}
   var on = $("on");
   on.addEventListener("click", function () { if (on.showPicker) { try { on.showPicker(); } catch (e) {} } });
   function setDay() {
