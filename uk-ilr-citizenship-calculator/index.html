@@ -372,7 +372,8 @@
     if (text.length === 4) return +text;
     var y = 2000 + +text; return y > new Date().getFullYear() + 10 ? y - 100 : y;
   }
-  function made(y, m, d) { var day = U.fromParts(y, m - 1, d), p = U.parts(day); return p.y === y && p.m === m - 1 && p.d === d ? day : null; }
+  var FIRST = U.toDay("1900-01-01"), LAST = U.toDay("2200-12-31");   // the dates the page reads, keeps and saves
+  function made(y, m, d) { var day = U.fromParts(y, m - 1, d), p = U.parts(day); return p.y === y && p.m === m - 1 && p.d === d && day >= FIRST && day <= LAST ? day : null; }
   function datesIn(line) {
     var found = [], m; DATE.lastIndex = 0;
     while ((m = DATE.exec(line))) {
@@ -437,7 +438,8 @@
         card += '<div class="t-row"><span>' + row[0] + "</span><span><b>" + row[1] + "</b><small>" + unit(row[2]) + "</small></span></div>" + bar(row[1], row[2]);
         if (i < 2 && row[1] > row[2] && line === null) { card += "<p>" + status(row[1], row[2]) + "</p>"; line = i; }
       });
-      if (line === null) card += c.inUKOnStart ? "<p>1 day reached</p>" : "<p>Not in the UK on the start day</p>";
+      if (!c.inUKOnStart) card += "<p>Not in the UK on the start day</p>";
+      else if (line === null) card += "<p>1 day reached</p>";
       card += '<p class="q">Start day · ' + U.label(c.startDay, true) + '</p><div class="t-end"><span>' +
               (isToday() ? "If you applied today" : "Ending " + U.label(appDay, true)) + '</span><a href="#rules">View rule</a></div>';
       $("worst").innerHTML = "";
@@ -531,6 +533,7 @@
   $("addtrip").addEventListener("click", function () {
     var a = U.toDay($("leftOn").value), z = U.toDay($("backOn").value), err = $("adderr");
     if (a === null || z === null) { err.textContent = "Choose your departure and arrival dates."; err.hidden = false; return; }
+    if (a < FIRST || z > LAST) { err.textContent = "Choose dates between 1900 and 2200."; err.hidden = false; return; }
     if (z < a) { err.textContent = "The arrival is before the departure."; err.hidden = false; return; }
     if (z === a) { err.textContent = "A trip that leaves and comes back on the same day has no whole day away, so there is nothing to add."; err.hidden = false; return; }
     quiet(); cancelPick(); var joined = addTrip(a, z); $("leftOn").value = $("backOn").value = "";
@@ -562,7 +565,7 @@
     viewYear = U.parts(appDay - 40).y; render();
   });
   try {                                                // trips kept on this device from an earlier visit
-    var kept = JSON.parse(localStorage.getItem(KEY) || "null"), lo = U.toDay("1900-01-01"), hi = U.toDay("2200-12-31");
+    var kept = JSON.parse(localStorage.getItem(KEY) || "null"), lo = FIRST, hi = LAST;
     if (kept && Array.isArray(kept.trips)) {           // entries that are not two whole day numbers in order are left out
       kept.trips.forEach(function (p) { if (Array.isArray(p) && Number.isInteger(p[0]) && Number.isInteger(p[1]) && p[0] >= lo && p[1] <= hi && p[1] > p[0]) addTrip(p[0], p[1]); });
       if (ROUTES[kept.route]) route = kept.route; $("keep").checked = true;

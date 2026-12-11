@@ -1,8 +1,9 @@
 /* UK settlement (ILR) and British citizenship absence counts. Runs in the browser only: nothing is sent or stored.
    Same definitions as the app's trackers (Nomentra 1.0.3, RulePresetCatalog.ukSettlementAbsences and .ukCitizenship):
    - a counted day is a whole day outside the UK: the day you leave and the day you come back are not counted;
-   - "N years ending on the application date" runs from the day after the application date moved N years
-     earlier (29 February in a common year is 1 March) to the application date, both included;
+   - "N years ending on the application date" runs from the day after the application date, moved N years
+     earlier, to the application date, both included. When that day is 29 February and N years earlier is
+     a common year, the period starts on 1 March;
    - settlement (ILR): the most whole days away in any 12 months that lie inside the 5 years, at most 180.
      For each end day E inside the 5 years, the 12 months are the 1-year period ending on E (as above); when
      that period starts on a 1 March that follows a 29 February, the 12 months from that 29 February to E are
