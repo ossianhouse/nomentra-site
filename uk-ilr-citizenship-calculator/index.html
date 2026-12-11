@@ -76,7 +76,7 @@
 .t-hint.wait{color:var(--ink)}
 #dateerr{margin:8px 0 0}
 .tracker.nodate .needs-date{display:none}
-.t-how{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 12px;margin-top:14px}
+.t-how{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 12px;margin-top:14px;position:sticky;bottom:0;z-index:2;background:var(--band);padding:12px 0;border-top:1px solid var(--line)}
 .t-how .t-hint{margin:0;flex:1 1 220px}
 .t-stay{flex:none;background:transparent;border:1px solid var(--teal);color:var(--teal);border-radius:12px;min-height:40px;padding:0 14px;font-size:15px;font-weight:600}
 .t-get{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
@@ -118,7 +118,7 @@
 .checked{font-size:15px;color:var(--ink-2)}
 @media (max-width:560px){.getapp{flex-direction:column;align-items:flex-start}.getapp .phone{flex-basis:auto;width:170px;align-self:center;order:0}.qr{display:none}}
 @media (max-width:380px){.tracker{padding:18px 14px 16px}.doc .t-title{font-size:26px}.t-seg button{font-size:13px}.t-tiles{gap:5px}.t-tile{padding:6px 5px 8px}.t-tile[aria-pressed=true]{padding:5px 4px 7px}.t-range{font-size:15px}}
-.t-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:14px 0 0;font-size:13px;line-height:1.3;color:var(--ink-2)}
+.t-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:0 0 16px;font-size:13px;line-height:1.3;color:var(--ink-2)}
 .t-key span{display:flex;align-items:center;gap:8px}
 .t-key i.on{background:var(--cell)}
 .t-key i.y{width:22px;height:22px;border-radius:6px}
@@ -227,15 +227,14 @@
           <strong id="month" aria-live="polite"></strong>
           <button type="button" id="next" aria-label="Next year"><svg viewBox="0 0 10 17" aria-hidden="true"><path d="M1.5 1.5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
+        <div class="t-key" id="key"></div>
         <div id="caldays"></div>
         <div class="t-how"><p class="t-hint" id="hint" aria-live="polite"></p><span class="t-acts"><button type="button" class="t-stay" id="remove" hidden>Remove trip</button><button type="button" class="t-stay" id="cancel" hidden>Cancel</button></span></div>
-        <div class="t-key" id="key"></div>
       </details>
 
       <div id="worst"></div>
       <h3 class="t-sec" id="yearshead"></h3>
       <div id="years"></div>
-      <p class="t-hint">Tap a month to show its year in the calendar.</p>
 
       <div class="t-foot"><button type="button" id="clear">Clear all trips</button><button type="button" id="example">Show an example</button></div>
     </div>
@@ -449,7 +448,7 @@
     var html = "";
     U.yearRows(appDay, r.years).forEach(function (w) {
       var n = U.countIn(away, w[0], w[1]);
-      html += '<div class="t-range"><span>' + range(w) + "</span><span><b>" + n + "</b> days</span></div>" + bar(n, w[1] - w[0] + 1) + tiles(w, away);
+      html += '<div class="t-range"><span>' + range(w) + "</span><span><b>" + n + "</b> days</span></div>" + bar(n, w[1] - w[0] + 1);
     });
     $("years").innerHTML = html;
 
@@ -482,9 +481,9 @@
     var both = false; for (var k in look) if (look[k] === "x") { both = true; break; }
     $("cancel").hidden = anchor === null && picked === null;
     $("remove").hidden = picked === null;
-    $("key").innerHTML = '<span><i class="on y"></i>Whole day away: counted</span><span><i class="no"></i>Not marked: in the UK</span>' +
-      '<span><i class="y lft"></i>Departure day: not counted</span><span><i class="y bck"></i>Arrival day: not counted</span>' +
-      (both ? '<span><i class="y x"></i>Arrival and departure the same day: not counted</span>' : "");
+    $("key").innerHTML = '<span><i class="on y"></i>Away: counted</span><span><i class="no"></i>In the UK</span>' +
+      '<span><i class="y lft"></i>Departure: not counted</span><span><i class="y bck"></i>Arrival: not counted</span>' +
+      (both ? '<span><i class="y x"></i>Arrival and departure: not counted</span>' : "");
     $("month").textContent = String(viewYear);
     var out = '<div class="t-year">';
     for (var m = 0; m < 12; m++) {
