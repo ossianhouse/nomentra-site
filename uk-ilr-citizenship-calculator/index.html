@@ -123,13 +123,17 @@
 .t-key span{display:flex;align-items:center;gap:8px}
 .t-key i.on{background:var(--cell)}
 .t-key i.y{width:22px;height:22px;border-radius:50%}
-.t-key i.lft,.tracker .t-yd.lft{background:linear-gradient(135deg,var(--page) 50%,var(--cell) 50%)}
-.t-key i.bck,.tracker .t-yd.bck{background:linear-gradient(135deg,var(--cell) 50%,var(--page) 50%)}
-.t-key i.no,.tracker .t-yd.uk{background:var(--page);position:relative}
-.tracker .t-yd.uk{padding-bottom:10px}
-.tracker .t-yd.uk::after,.t-key i.no::after{content:"";position:absolute;left:50%;bottom:5px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='15 0 30 30'%3E%3CclipPath id='t'%3E%3Cpath d='M30,15h30v15zv15h-30zh-30v-15zv-15h30z'/%3E%3C/clipPath%3E%3Cpath d='M0,0v30h60v-30z' fill='%23012169'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/svg%3E") center/cover}
-.t-key i.no::after{bottom:auto;top:50%;margin-top:-4.5px}
-@media (max-width:380px){.tracker .t-yd{font-size:13px}.tracker .t-yd.uk{padding-bottom:8px}.tracker .t-yd.uk::after{width:7px;height:7px;margin-left:-3.5px;bottom:3px}.t-mgrid{gap:4px}}
+.t-key i.lft,.tracker .t-yd.lft{background:linear-gradient(135deg,transparent 50%,var(--cell) 50%)}
+.t-key i.bck,.tracker .t-yd.bck{background:linear-gradient(135deg,var(--cell) 50%,transparent 50%)}
+/* a day in the UK: a faint round Union Jack, the day number on a clear centre; the UK part of a travel day: the same flag */
+.tracker .t-yd.uk,.tracker .t-yd.lft:not(.out),.tracker .t-yd.bck:not(.out),.t-key i.no,.t-key i.lft,.t-key i.bck{position:relative;isolation:isolate}
+.tracker .t-yd.uk{font-weight:600}
+.tracker .t-yd.uk::before,.t-key i.no::before{content:"";position:absolute;inset:1px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='15 0 30 30'%3E%3CclipPath id='t'%3E%3Cpath d='M30,15h30v15zv15h-30zh-30v-15zv-15h30z'/%3E%3C/clipPath%3E%3Cpath d='M0,0v30h60v-30z' fill='%23012169'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/svg%3E") center/cover;opacity:.45;z-index:-1}
+.tracker .t-yd.uk::after,.t-key i.no::after{content:"";position:absolute;inset:20%;border-radius:50%;background:var(--page);z-index:-1}
+.tracker .t-yd.lft:not(.out)::before,.tracker .t-yd.bck:not(.out)::before,.t-key i.lft::before,.t-key i.bck::before{content:"";position:absolute;inset:0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='15 0 30 30'%3E%3CclipPath id='t'%3E%3Cpath d='M30,15h30v15zv15h-30zh-30v-15zv-15h30z'/%3E%3C/clipPath%3E%3Cpath d='M0,0v30h60v-30z' fill='%23012169'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/svg%3E") center/cover;opacity:.45;z-index:-1}
+.tracker .t-yd.lft:not(.out)::before,.t-key i.lft::before{clip-path:polygon(0 0,100% 0,0 100%)}
+.tracker .t-yd.bck:not(.out)::before,.t-key i.bck::before{clip-path:polygon(100% 0,100% 100%,0 100%)}
+@media (max-width:380px){.tracker .t-yd{font-size:13px}.tracker .t-yd.uk::after{inset:14%}.t-mgrid{gap:4px}}
 .t-year{display:grid;grid-template-columns:1fr;gap:22px}
 .t-mini b{display:block;font-size:16px;color:var(--ink);margin:0 0 8px}
 .t-mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:350px}
@@ -179,7 +183,7 @@
   <a class="brand" href="../"><img src="../assets/icon-96.png" width="34" height="34" alt="">Nomentra</a>
   <nav class="site-nav" aria-label="Site">
     <a href="../rules/">Rules</a>
-    <a href="../schengen-calculator/">Calculator</a>
+    <a href="../calculators/" aria-current="true">Calculators</a>
     <a href="../privacy/">Privacy</a>
     <a href="../support/">Support</a>
   </nav>

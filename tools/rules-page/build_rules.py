@@ -47,6 +47,8 @@ for c in order:
         extra = ""
         if r["offer"] == "schengen90In180":
             extra = '\n      <p class="try"><a href="../schengen-calculator/">Try the free Schengen 90/180 calculator</a></p>'
+        elif slug(r) in ("gb-citizenship-ordinary", "gb-citizenship-spouse", "gb-immigration-settlement-absences"):
+            extra = '\n      <p class="try"><a href="../uk-ilr-citizenship-calculator/">Try the free UK ILR and citizenship calculator</a></p>'
         body.append('''    <article class="rule" id="%s">
       <p class="chip">%s</p>
       <h3>%s</h3>
