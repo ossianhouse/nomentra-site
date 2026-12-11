@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UK ILR and British citizenship absence calculator — Nomentra</title>
+<meta name="description" content="Free UK absence calculator. Mark your trips outside the UK once and see your settlement (ILR) 180-day count and your British citizenship 450-day and 90-day counts.">
+<meta name="apple-itunes-app" content="app-id=6806285118">
+<link rel="canonical" href="https://nomentra.app/uk-ilr-citizenship-calculator/">
+<meta name="theme-color" content="#F3F0E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1521" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nomentra">
+<meta property="og:title" content="UK ILR and British citizenship absence calculator — Nomentra">
+<meta property="og:description" content="Mark your trips outside the UK once. See your ILR 180-day count and your citizenship 450-day and 90-day counts.">
+<meta property="og:url" content="https://nomentra.app/uk-ilr-citizenship-calculator/">
+<meta property="og:image" content="https://nomentra.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nomentra. Your travel history, built from your photo locations.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+<style>
+/* This page only. The calculator is laid out as the app's own UK tracker pages: label, serif title, the count card,
+   "Application date · Today  Change", the 12-month periods with their month tiles, then the month calendar.
+   The round UK flag is drawn once (#ukflag) and reused. */
+:root{--cell:#A9C7C0;--cell-ink:#0B172A;--over:#9E3B3B}
+@media (prefers-color-scheme: dark){:root{--cell:#1F4A45;--cell-ink:#F1EEE6;--over:#D9766F}}
+.flag{display:inline-block;width:1em;height:1em;vertical-align:-.12em;border-radius:50%;box-shadow:0 0 0 1px rgba(11,23,42,.12)}
+.doc h1 .flag{width:.82em;height:.82em;margin-right:.28em;vertical-align:-.04em}
+.tracker{background:var(--band);border-radius:28px;padding:22px 20px 20px;max-width:430px;margin:0 auto 10px;font-family:var(--sans)}
+.tracker button{font:inherit;font-family:var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tracker button:focus-visible,.tracker a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.t-top{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink-2);margin-bottom:12px}
+.t-top .flag{font-size:20px}
+.t-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--page);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 16px}
+.t-seg button{background:none;border:0;border-radius:10px;min-height:40px;padding:4px 6px;font-size:14px;line-height:1.2;color:var(--ink-2)}
+.t-seg button[aria-selected=true]{background:var(--band);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(11,23,42,.12)}
+.doc .t-title{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.12;letter-spacing:-.01em;color:var(--ink);margin:0 0 18px}
+.t-card{background:var(--page);border:1px solid var(--line);border-radius:22px;padding:20px 20px 16px}
+.t-figure{font-weight:700;font-size:38px;line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.t-figure small,.t-row small{font-size:15px;font-weight:400;color:var(--ink-2);letter-spacing:0;margin-left:4px}
+.t-bar{height:5px;border-radius:3px;background:var(--line);margin:16px 0 12px;overflow:hidden}
+.t-bar i{display:block;height:100%;background:var(--teal);border-radius:3px;width:0}
+.t-bar.over i{background:var(--over)}
+.t-card p{font-size:15px;margin:0 0 8px;color:var(--ink)}
+.t-card p.q{color:var(--ink-2)}
+.t-row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--ink-2);margin-top:6px}
+.t-row b{font-size:22px;color:var(--ink);font-weight:700}
+.t-row + .t-bar{margin:8px 0 10px}
+.t-end{display:flex;justify-content:space-between;align-items:baseline;margin-top:26px;font-size:15px;color:var(--ink-2)}
+.t-end a{color:var(--teal);text-decoration:none}
+.t-appdate{font-size:15px;color:var(--ink-2);margin:18px 0 0}
+.t-date{position:relative;display:inline-block;color:var(--teal);font-size:19px;margin-left:8px}
+.t-date:focus-within{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}
+.t-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;font-size:16px}
+.doc .t-sec{font-size:17px;font-weight:700;color:var(--ink);margin:26px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line);font-family:var(--sans)}
+.t-range{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:500;color:var(--ink);margin-top:18px}
+.t-range span:last-child{font-size:14px;font-weight:400;color:var(--ink-2);white-space:nowrap}
+.t-range b{font-size:19px;color:var(--ink);font-weight:700}
+.t-range + .t-bar{margin:8px 0 0}
+.t-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0 6px}
+.t-tile{background:var(--page);border:1px solid var(--line);border-radius:12px;padding:7px 8px 9px;text-align:left;min-height:58px;min-width:0;color:var(--ink)}
+.t-tile span{display:block;font-size:13px;color:var(--ink-2);line-height:1.2}
+.t-tile b{display:block;font-size:17px;font-weight:700;line-height:1.25;min-height:21px}
+.t-tile[aria-pressed=true]{border:2px solid var(--teal);padding:6px 7px 8px}
+.t-cal{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);scroll-margin-top:12px}
+.t-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.t-nav button{background:none;border:0;width:44px;height:44px;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.t-nav svg{width:10px;height:17px}
+.t-nav strong{font-family:var(--serif);font-weight:600;font-size:21px;color:var(--ink)}
+.t-week,.t-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.t-week{font-size:13px;color:var(--ink-2);text-align:center;margin-bottom:8px}
+.t-day{position:relative;aspect-ratio:.7;border:0;border-radius:14px;background:transparent;color:var(--ink);padding:0;min-width:0}
+.t-day .n{position:absolute;left:8px;top:6px;font-size:15px;font-weight:600;line-height:1}
+.t-day.out .n{color:var(--ink-2);font-weight:500}
+.t-day.on{background:var(--cell);color:var(--cell-ink)}
+.t-day.trav{box-shadow:inset 0 0 0 2px var(--cell)}
+.t-day .flag{position:absolute;left:50%;bottom:9px;width:22px;height:22px;margin-left:-11px;display:none}
+.t-day.trav .flag{display:block}
+.t-day.anchor{outline:2px solid var(--teal);outline-offset:1px}
+@media (hover:hover){.t-day:not(.on):not(.trav):hover{background:var(--page)}}
+.t-hint{font-size:14px;color:var(--ink-2);margin:14px 0 0;line-height:1.4}
+.t-hint.wait{color:var(--ink)}
+#dateerr{margin:8px 0 0}
+.tracker.nodate .needs-date{display:none}
+.t-how{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.t-how .t-hint{margin:0}
+.t-stay{flex:none;background:transparent;border:1px solid var(--teal);color:var(--teal);border-radius:12px;min-height:40px;padding:0 14px;font-size:15px;font-weight:600}
+.t-key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;font-size:14px;color:var(--ink-2)}
+.t-key span{display:inline-flex;align-items:center;gap:8px}
+.t-key i{display:inline-block;width:18px;height:24px;border-radius:7px;flex:none;position:relative}
+.t-key i.on{background:var(--cell)}
+.t-key i.trav{box-shadow:inset 0 0 0 2px var(--cell)}
+.t-key i.trav .flag{position:absolute;left:3px;bottom:3px;width:12px;height:12px}
+.t-get{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.t-get p{font-size:15px;line-height:1.45;color:var(--ink);margin:0 0 10px}
+.t-get .store-badge{display:inline-block}
+.t-foot{display:flex;justify-content:space-between;margin-top:18px}
+.t-foot button{background:none;border:0;color:var(--teal);font-size:16px;padding:6px 0}
+.under{font-family:var(--sans);font-size:15px;color:var(--ink-2);text-align:center;margin:0 0 8px}
+.getapp{display:flex;gap:26px;align-items:center}
+.getapp .phone{flex:0 0 190px;margin:0;order:-1}
+.getapp .phone img{aspect-ratio:786/1707}
+.getrow{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.qr{display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-size:14px;color:var(--ink-2)}
+.qr img{width:84px;height:84px;border-radius:8px;background:#fff;padding:8px}
+.getapp ul{margin-bottom:12px}
+.doc blockquote{margin:0 0 12px;padding:2px 0 2px 16px;border-left:3px solid var(--line);color:var(--ink-2);font-size:16px}
+.checked{font-size:15px;color:var(--ink-2)}
+@media (max-width:560px){.getapp{flex-direction:column;align-items:flex-start}.getapp .phone{flex-basis:auto;width:170px;align-self:center;order:0}.qr{display:none}}
+@media (max-width:380px){.tracker{padding:18px 14px 16px}.doc .t-title{font-size:26px}.t-seg button{font-size:13px}.t-tiles{gap:5px}.t-tile{padding:6px 5px 8px}.t-tile[aria-pressed=true]{padding:5px 4px 7px}.t-day .n{left:6px;top:4px;font-size:13px}.t-day .flag{width:16px;height:16px;margin-left:-8px;bottom:6px}.t-range{font-size:15px}}
+@media (max-width:360px){.t-day{aspect-ratio:auto;min-height:50px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="uk-round"><circle cx="30" cy="15" r="15"/></clipPath>
+    <clipPath id="uk-diag"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+  </defs>
+  <symbol id="ukflag" viewBox="15 0 30 30">
+    <g clip-path="url(#uk-round)">
+      <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+      <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+      <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk-diag)" stroke="#C8102E" stroke-width="4"/>
+      <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+      <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+    </g>
+  </symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap site-head">
+  <a class="brand" href="../"><img src="../assets/icon-96.png" width="34" height="34" alt="">Nomentra</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../rules/">Rules</a>
+    <a href="../schengen-calculator/">Calculator</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap narrow doc">
+  <h1><svg class="flag" aria-hidden="true"><use href="#ukflag"/></svg>UK ILR and British citizenship calculator</h1>
+  <p class="intro">Mark your trips outside the UK once. See your settlement (ILR) absences and your citizenship absences, counted the way Nomentra counts them.</p>
+
+  <div class="tracker" id="calc">
+    <noscript><p class="t-hint" style="margin:0 0 12px;color:var(--ink)">This calculator needs JavaScript. Switch it on in your browser to mark your days.</p></noscript>
+    <div class="t-top"><svg class="flag" aria-hidden="true"><use href="#ukflag"/></svg><span>Immigration</span></div>
+    <div class="t-seg" role="tablist" aria-label="Rule">
+      <button type="button" role="tab" id="r-ilr" data-route="ilr">Settlement (ILR)</button>
+      <button type="button" role="tab" id="r-cit" data-route="cit">Citizenship</button>
+      <button type="button" role="tab" id="r-sp" data-route="sp">Spouse or civil partner</button>
+    </div>
+    <h2 class="t-title" id="title"></h2>
+
+    <div class="t-card needs-date" id="card" aria-live="polite"></div>
+    <p class="t-appdate">Application date · <span id="onlabel"></span><span class="t-date">Change<input type="date" id="on" aria-label="Application date"></span></p>
+    <p class="t-hint wait" id="dateerr" role="alert" hidden></p>
+
+    <div class="needs-date">
+      <div id="worst"></div>
+      <h3 class="t-sec" id="yearshead"></h3>
+      <div id="years"></div>
+
+      <div class="t-cal" id="cal">
+        <div class="t-nav">
+          <button type="button" id="prev" aria-label="Previous month"><svg viewBox="0 0 10 17" aria-hidden="true"><path d="M8.5 1.5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <strong id="month" aria-live="polite"></strong>
+          <button type="button" id="next" aria-label="Next month"><svg viewBox="0 0 10 17" aria-hidden="true"><path d="M1.5 1.5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="t-week" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+        <div class="t-grid" id="grid"></div>
+        <div class="t-how"><p class="t-hint" id="hint" aria-live="polite"></p><button type="button" class="t-stay" id="trip">Add a trip</button></div>
+        <p class="t-key"><span><i class="on"></i>Whole day outside the UK: counted</span><span><i class="trav"><svg class="flag" aria-hidden="true"><use href="#ukflag"/></svg></i>Day you left or came back: not counted</span></p>
+        <p class="t-hint">Tap a month above to open it here.</p>
+      </div>
+
+      <div class="t-foot"><button type="button" id="clear">Clear all days</button><button type="button" id="example">Show an example</button></div>
+    </div>
+    <div class="t-get">
+      <p>On your iPhone, Nomentra builds your travel history from your photo locations and counts your days outside the UK.</p>
+      <a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="120" height="40" alt="Download on the App Store"></a>
+    </div>
+  </div>
+  <p class="under">The dates you enter are not sent to a server or saved by this calculator. Reloading clears them.</p>
+
+  <section class="panel getapp" aria-labelledby="app" style="margin-top:28px">
+    <div>
+      <h2 id="app">Your travel history, built from your photo locations</h2>
+      <ul>
+        <li>With your permission, Nomentra reads your photos’ dates and locations and counts your days from them. Review and fill any gaps.</li>
+        <li>Its UK settlement and citizenship trackers show your days outside the UK against each limit, with a link to the official rule.</li>
+        <li>Export the days your tracker counted as a PDF.</li>
+      </ul>
+      <p style="font-size:15px;color:var(--ink-2)">Free to download. Trackers require Basic or Premium: 3&nbsp;months free for eligible new subscribers. Renews annually unless cancelled.</p>
+      <p class="getrow"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download on the App Store"></a><span class="qr"><img src="../assets/app-store-qr.png" width="84" height="84" alt="QR code for Nomentra on the App Store"><span>Scan with your iPhone</span></span></p>
+    </div>
+    <div class="phone"><img src="../assets/app-uk-citizenship-tracker.jpg" width="786" height="1707" loading="lazy" alt="Nomentra's UK citizenship tracker on an iPhone: 144 of 450 days in 5 years, 35 of 90 days in the last 12 months, and the days away in each month."></div>
+  </section>
+
+  <section aria-labelledby="days">
+    <h2 id="days">Which days count</h2>
+    <h3>Do the days I leave and come back count?</h3>
+    <p>No. Only whole days outside the UK count. The day you leave and the day you come back are travel days, and they are not counted, for settlement or for citizenship.</p>
+    <h3>What does “any 12 months” mean for ILR?</h3>
+    <p>Every 12-month period inside the 5 years ending on your application date, not only calendar years. Nomentra finds the 12 months with your most whole days outside the UK.</p>
+    <h3>What is the citizenship start day?</h3>
+    <p>The first day of the 5 years (3 years for a spouse or civil partner) ending on your application date. The rule asks that you were in the UK that day. This calculator counts it as met unless you mark that day as a whole day away; if you arrived in the UK after it, it is not met.</p>
+    <h3>Do the Channel Islands and the Isle of Man count as the UK?</h3>
+    <p>For citizenship, Nomentra counts days outside the UK and Islands, so days there are not absences. For settlement, it counts days outside the United Kingdom, so days there count as days away.</p>
+  </section>
+
+  <section aria-labelledby="rules">
+    <h2 id="rules">The rules</h2>
+    <h3>UK settlement (ILR) absences</h3>
+    <p>Use this if you are working towards settlement (ILR) in the UK. It finds your most days outside the UK in any 12 months, against the rule’s 180-day limit.</p>
+    <p>Finds the 12 months with your most whole days outside the UK, in the 5 years ending on your application date. Travel days are not counted. Other route lengths and permitted absences are not assessed.</p>
+    <blockquote>“To meet the continuous residence requirement, the applicant must not have been outside the UK for more than 180 days in any 12- month period (unless CR 3.2., CR 3.3., CR 5.1. or CR 5.2. applies, and subject to CR 3.4.).”</blockquote>
+    <p class="checked">Immigration Rules, Appendix Continuous Residence, CR 3.1. Read <a href="https://www.gov.uk/government/publications/continuous-residence-caseworker-guidance/continuous-residence-guidance-accessible-version">Continuous residence</a> on GOV.UK. Checked for Nomentra on 6&nbsp;October 2026.</p>
+
+    <h3>UK citizenship progress — ordinary route</h3>
+    <p>Use this if you plan to apply for British citizenship after five years in the UK. It counts your days abroad against the route’s absence limits.</p>
+    <p>Counts whole days outside the UK and Islands in the 5 years and 12 months ending on your application date, travel days excluded. Time in custody or exempt from immigration control is absence in law but is not added.</p>
+    <blockquote>“that the applicant was in the United Kingdom at the beginning of the period of five years ending with the date of the application, and that the number of days on which he was absent from the United Kingdom in that period does not exceed 450”</blockquote>
+    <p>In the last 12 months, the limit Nomentra counts is 90 days.</p>
+
+    <h3>UK citizenship progress — spouse or civil partner</h3>
+    <p>Use this if you are married to, or the civil partner of, a British citizen and plan to apply for citizenship after three years in the UK.</p>
+    <p>Counts whole days outside the UK and Islands in the 3 years and 12 months ending on your application date, travel days excluded. Time in custody or exempt from immigration control is absence in law but is not added.</p>
+    <blockquote>“that he was in the United Kingdom at the beginning of the period of three years ending with the date of the application, and that the number of days on which he was absent from the United Kingdom in that period does not exceed 270”</blockquote>
+    <p class="checked">British Nationality Act 1981, Schedule 1. Read <a href="https://www.gov.uk/government/publications/form-an-guidance/form-an-guidance-accessible">Form AN: guidance</a> on GOV.UK. Checked for Nomentra on 3&nbsp;October 2026.</p>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">What this calculator does not decide</h2>
+    <p>It counts the days you mark, for the application date you choose. It does not decide your route, your eligibility, permitted absences or exceptions. It is not legal advice.</p>
+    <p>See all <a href="../rules/">38 rules Nomentra tracks</a>, including UK tax residence.</p>
+  </section>
+</main>
+
+<footer class="wrap site-foot">
+  <nav aria-label="Footer">
+    <a href="../rules/">Rules Nomentra tracks</a>
+    <a href="../schengen-calculator/">Schengen calculator</a>
+    <a href="./">UK ILR and citizenship calculator</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+  <span>© 2026 Ossian House Holding Ltd · Registered in Cyprus, HE 490388</span>
+  <p class="not-advice">Nomentra counts days from your records. It is not legal or tax advice.</p>
+</footer>
+
+<script src="calc.js"></script>
+<script>
+(function () {
+  var U = UK, state = {}, appDay, view, route = "ilr";
+  var mode = null, anchor = null, anchorWas;           // adding a trip: mode "first" waits for the day you left, "last" for the day you came back
+  var ROUTES = {
+    ilr: { title: "UK settlement (ILR) absences", years: 5, first: "2018-01-11", firstText: "11 January 2018" },
+    cit: { title: "UK citizenship progress — ordinary route", years: 5, first: "1983-01-01", firstText: "1 January 1983" },
+    sp:  { title: "UK citizenship progress — spouse or civil partner", years: 3, first: "1983-01-01", firstText: "1 January 1983" }
+  };
+  var LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var FLAG = '<svg class="flag" aria-hidden="true"><use href="#ukflag"/></svg>';
+  function $(id) { return document.getElementById(id); }
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+  function todayText() { var d = new Date(); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
+  function days(n) { return n + (n === 1 ? " day" : " days"); }
+  function unit(limit) { return limit === 1 ? "/ 1 day" : "/ " + limit + " days"; }
+  function status(n, limit) { return n > limit ? days(n - limit) + " over limit" : days(limit - n) + " remaining"; }
+  function bar(n, scale) { return '<div class="t-bar' + (n > scale ? " over" : "") + '" aria-hidden="true"><i style="width:' + Math.min(100, n / scale * 100) + '%"></i></div>'; }
+  function range(w) { return U.label(w[0], true) + " – " + U.label(w[1], true); }
+  function cancelTrip() { if (mode === "last" && anchor !== null) { if (anchorWas === undefined) delete state[anchor]; else state[anchor] = anchorWas; } mode = null; anchor = null; }
+  function isToday() { return appDay === U.toDay(todayText()); }
+
+  function tiles(w) {                                  // 12 month tiles; the first also holds the days of its month a year later
+    var lo = U.parts(w[0]), html = "";
+    for (var i = 0; i < 12; i++) {
+      var y = lo.y + Math.floor((lo.m + i) / 12), m = (lo.m + i) % 12, n = 0;
+      var spans = [[U.fromParts(y, m, 1), U.fromParts(y, m + 1, 0)]];
+      if (i === 0) spans.push([U.fromParts(y + 1, m, 1), U.fromParts(y + 1, m + 1, 0)]);
+      spans.forEach(function (s) { n += U.countIn(state, Math.max(s[0], w[0]), Math.min(s[1], w[1])); });
+      var pressed = (view.y === y && view.m === m) || (i === 0 && view.y === y + 1 && view.m === m);
+      html += '<button type="button" class="t-tile" data-y="' + y + '" data-m="' + m + '" aria-pressed="' + pressed + '" aria-label="' + LONG[m] + " " + y + ", " + days(n) + ' away"><span>' + U.MONTHS[m] + "</span><b>" + (n || "") + "</b></button>";
+    }
+    return '<div class="t-tiles">' + html + "</div>";
+  }
+
+  function render() {
+    var r = ROUTES[route], card = "", period;
+    ["ilr", "cit", "sp"].forEach(function (k) { $("r-" + k).setAttribute("aria-selected", String(k === route)); });
+    $("title").textContent = r.title;
+    $("onlabel").textContent = isToday() ? "Today" : U.label(appDay, true);
+    if (route === "ilr") {
+      var s = U.settlement(state, appDay); period = s.period;
+      card = '<div class="t-figure">' + s.days + "<small>" + unit(180) + "</small></div>" + bar(s.days, 180) +
+             "<p>" + status(s.days, 180) + '</p><div class="t-end"><span>Ending ' + U.label(appDay, true) + '</span><a href="#rules">View rule</a></div>';
+      $("worst").innerHTML = s.days === 0 ? "" : '<h3 class="t-sec">Most days away in 12 months</h3><div class="t-range"><span>' + range([s.from, s.to]) +
+             "</span><span><b>" + s.days + "</b> days</span></div>" + bar(s.days, 180) + tiles([s.from, s.to]);
+    } else {
+      var c = U.citizenship(state, appDay, r.years), line = null; period = c.period;
+      var rows = [[r.years + " years", c.total, c.limit], ["Last 12 months", c.last12, 90], ["Start day", c.inUKOnStart ? 1 : 0, 1]];
+      rows.forEach(function (row, i) {
+        card += '<div class="t-row"><span>' + row[0] + "</span><span><b>" + row[1] + "</b><small>" + unit(row[2]) + "</small></span></div>" +
+                bar(row[1], row[2]);
+        if (i < 2 && row[1] > row[2] && line === null) card += "<p>" + status(row[1], row[2]) + "</p>", line = i;
+      });
+      if (line === null && c.inUKOnStart) card += "<p>1 day reached</p>";
+      card += '<p class="q">Start day · ' + U.label(c.startDay, true) + '</p><div class="t-end"><span>' +
+              (isToday() ? "If you applied today" : "Ending " + U.label(appDay, true)) + '</span><a href="#rules">View rule</a></div>';
+      $("worst").innerHTML = "";
+    }
+    $("card").innerHTML = card;
+
+    $("yearshead").textContent = r.years + " years";
+    var html = "";
+    U.yearRows(appDay, r.years).forEach(function (w) {
+      var n = U.countIn(state, w[0], w[1]);
+      html += '<div class="t-range"><span>' + range(w) + "</span><span><b>" + n + "</b> days</span></div>" + bar(n, w[1] - w[0] + 1) + tiles(w);
+    });
+    $("years").innerHTML = html;
+
+    var any = false; for (var k in state) { any = true; break; }
+    $("example").hidden = any;
+    var hint = $("hint"), trip = $("trip");
+    if (mode === null) { hint.className = "t-hint"; hint.textContent = "Tap a day you spent wholly outside the UK. Tap it again to clear it."; trip.textContent = "Add a trip"; }
+    else if (mode === "first") { hint.className = "t-hint wait"; hint.textContent = "Tap the day you left the UK."; trip.textContent = "Cancel"; }
+    else { hint.className = "t-hint wait"; hint.textContent = "Left on " + U.label(anchor, false) + ". Now tap the day you came back."; trip.textContent = "Cancel"; }
+
+    $("month").textContent = LONG[view.m] + " " + view.y;
+    var grid = $("grid"); grid.innerHTML = "";
+    var start = U.fromParts(view.y, view.m, 1), end = U.fromParts(view.y, view.m + 1, 0), lead = U.parts(start).w;
+    for (var i = 0; i < lead; i++) grid.appendChild(document.createElement("span"));
+    for (var day = start; day <= end; day++) {
+      var b = document.createElement("button"); b.type = "button";
+      var st = state[day], out = day < period[0] || day > period[1], d = U.parts(day).d;
+      b.className = "t-day" + (st === 1 ? " on" : "") + (st === 2 ? " trav" : "") + (out ? " out" : "") + (anchor === day ? " anchor" : "");
+      b.setAttribute("data-day", day);
+      b.setAttribute("aria-pressed", String(st === 1));
+      b.setAttribute("aria-label", d + " " + LONG[view.m] + " " + view.y + (st === 1 ? ", whole day outside the UK" : st === 2 ? ", travel day, not counted" : "") + (out ? ", outside the " + r.years + " years" : ""));
+      b.innerHTML = '<span class="n">' + d + "</span>" + FLAG;
+      grid.appendChild(b);
+    }
+  }
+
+  $("calc").addEventListener("click", function (e) {
+    var tile = e.target.closest ? e.target.closest(".t-tile") : null; if (!tile) return;
+    view = { y: +tile.getAttribute("data-y"), m: +tile.getAttribute("data-m") }; render();
+    $("cal").scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+  $("grid").addEventListener("click", function (e) {
+    var cell = e.target.closest ? e.target.closest(".t-day") : null; if (!cell) return;
+    var day = +cell.getAttribute("data-day");
+    if (mode === null) {
+      if (state[day] === undefined) state[day] = 1; else delete state[day];
+    } else if (mode === "first") {
+      anchor = day; anchorWas = state[day]; if (state[day] !== 1) state[day] = 2; mode = "last";
+    } else {
+      var a = Math.min(anchor, day), z = Math.max(anchor, day);
+      for (var d = a + 1; d < z; d++) state[d] = 1;
+      [a, z].forEach(function (t) { if (state[t] !== 1) state[t] = 2; });
+      mode = null; anchor = null;
+    }
+    render();
+    var again = $("grid").querySelector('[data-day="' + day + '"]'); if (again) again.focus();
+  });
+  document.querySelector(".t-seg").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-route]") : null; if (!b) return;
+    route = b.getAttribute("data-route"); setDay();
+  });
+  function step(by) { var m = view.m + by, y = view.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } view = { y: y, m: m }; render(); }
+  $("prev").addEventListener("click", function () { step(-1); });
+  $("next").addEventListener("click", function () { step(1); });
+  $("clear").addEventListener("click", function () { cancelTrip(); state = {}; render(); });
+  $("trip").addEventListener("click", function () { if (mode === null) mode = "first"; else cancelTrip(); render(); });
+  $("example").addEventListener("click", function () {   // eight trips over the 5 years before the application date
+    cancelTrip(); state = {};
+    [[40, 30], [200, 186], [420, 395], [700, 640], [760, 745], [1100, 1060], [1500, 1470], [1700, 1690]].forEach(function (t) {
+      state[appDay - t[0]] = 2; state[appDay - t[1]] = 2;
+      for (var d = appDay - t[0] + 1; d < appDay - t[1]; d++) state[d] = 1;
+    });
+    var p = U.parts(appDay - 40); view = { y: p.y, m: p.m }; render();
+  });
+  var on = $("on");
+  on.addEventListener("click", function () { if (on.showPicker) { try { on.showPicker(); } catch (e) {} } });
+  function setDay() {
+    var r = ROUTES[route], d = U.toDay(on.value), bad = d === null || d < U.toDay(r.first);
+    on.min = r.first;
+    $("dateerr").hidden = !bad; $("dateerr").textContent = "Choose an application date on or after " + r.firstText + ".";
+    $("calc").classList.toggle("nodate", bad);
+    if (bad) { $("onlabel").textContent = "Not set"; $("title").textContent = r.title; return; }
+    var changed = appDay !== d; appDay = d; cancelTrip();
+    if (changed || !view) { var p = U.parts(d); view = { y: p.y, m: p.m }; }
+    render();
+  }
+  on.addEventListener("change", setDay);
+  on.addEventListener("input", setDay);
+  on.value = todayText();
+  setDay();
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "aa8c3af5af454097ade4d5692a07d11d"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
