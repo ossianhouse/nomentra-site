@@ -136,11 +136,12 @@
 :root{--uk:#E3E8F1}
 .t-key i{display:inline-block;width:22px;height:22px;border-radius:6px;flex:none}
 .t-key i.no{box-shadow:inset 0 0 0 1px var(--line)}
-.t-cal > summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:17px;font-weight:700;color:var(--ink);padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
-.t-cal > summary::-webkit-details-marker{display:none}
-.t-cal > summary::after{content:"Hide";font-size:15px;font-weight:600;color:var(--teal)}
-.t-cal:not([open]) > summary::after{content:"Show"}
-.t-cal:not([open]) > summary{margin-bottom:0}
+.t-fold > summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:17px;font-weight:700;color:var(--ink);padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.t-fold > summary::-webkit-details-marker{display:none}
+.t-fold > summary::after{content:"Hide";font-size:15px;font-weight:600;color:var(--teal)}
+.t-fold:not([open]) > summary::after{content:"Show"}
+.t-fold:not([open]) > summary{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.t-fold{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -190,7 +191,8 @@
     <p class="t-hint wait" id="dateerr" role="alert" hidden></p>
 
     <div class="needs-date">
-      <h3 class="t-sec">Your trips outside the UK</h3>
+      <details class="t-fold" id="tripsbox" open>
+        <summary>Your trips outside the UK</summary>
       <div class="t-add">
         <label>Departure<input type="date" id="leftOn"></label>
         <label>Arrival<input type="date" id="backOn"></label>
@@ -209,8 +211,9 @@
       <label class="t-keep"><input type="checkbox" id="keep">Keep my trips on this device</label>
       <p class="t-hint">Saved only in this browser. Nothing is sent to Nomentra.</p>
       <div class="t-links"><button type="button" id="download">Download my trips</button></div>
+      </details>
 
-      <details class="t-cal" id="cal" open>
+      <details class="t-fold t-cal" id="cal" open>
         <summary>Calendar</summary>
         <div class="t-nav">
           <button type="button" id="prev" aria-label="Previous year"><svg viewBox="0 0 10 17" aria-hidden="true"><path d="M8.5 1.5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
