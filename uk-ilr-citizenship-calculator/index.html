@@ -136,7 +136,8 @@
 :root{--uk:#E3E8F1}
 @media (prefers-color-scheme: dark){:root{--uk:#1D2739}}
 .t-key i{display:inline-block;width:22px;height:22px;border-radius:6px;flex:none}
-.t-key i.no{box-shadow:inset 0 0 0 1px var(--line)}
+.t-key .kf{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:0 0 0 1px rgba(11,23,42,.12)}
+.tracker .t-yd.uk{background:var(--uk)}
 .t-fold > summary{list-style:none;display:flex;gap:12px;justify-content:space-between;align-items:center;cursor:pointer;font-size:17px;font-weight:700;color:var(--ink);padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .t-fold > summary::-webkit-details-marker{display:none}
 .t-fold > summary::after{content:"Hide";font-size:15px;font-weight:600;color:var(--teal)}
@@ -483,7 +484,7 @@
     var both = false; for (var k in look) if (look[k] === "x") { both = true; break; }
     $("cancel").hidden = anchor === null && picked === null;
     $("remove").hidden = picked === null;
-    $("key").innerHTML = '<span><i class="on y"></i>Away: counted</span><span><i class="no"></i>In the UK</span>' +
+    $("key").innerHTML = '<span><i class="on y"></i>Away: counted</span><span><svg class="kf" aria-hidden="true"><use href="#ukflag"/></svg>In the UK</span>' +
       '<span><i class="y lft"></i>Departure: not counted</span><span><i class="y bck"></i>Arrival: not counted</span>' +
       (both ? '<span><i class="y x"></i>Arrival and departure: not counted</span>' : "");
     $("month").textContent = String(viewYear);
@@ -494,7 +495,7 @@
       for (var i = 0; i < lead; i++) out += "<span></span>";
       for (var day = start; day <= end; day++) {
         var st = look[day] || (day === anchor ? "l" : undefined), dd = U.parts(day).d, outside = day < period[0] || day > period[1];
-        var cls = "t-yd" + (st === "a" ? " on" : st === "l" ? " lft" : st === "b" ? " bck" : st === "x" ? " x" : "") + (outside ? " out" : "") + (anchor === day ? " anchor" : "") + (picked && day >= picked.dep && day <= picked.arr ? " picked" : "");
+        var cls = "t-yd" + (st === "a" ? " on" : st === "l" ? " lft" : st === "b" ? " bck" : st === "x" ? " x" : outside ? "" : " uk") + (outside ? " out" : "") + (anchor === day ? " anchor" : "") + (picked && day >= picked.dep && day <= picked.arr ? " picked" : "");
         var what = st === "a" ? ", whole day away" : st === "l" ? ", departure day" : st === "b" ? ", arrival day" : st === "x" ? ", arrival and departure day" : "";
         out += '<button type="button" class="' + cls + '" data-day="' + day + '" aria-label="' + dd + " " + LONG[m] + " " + viewYear + what + '">' + dd + "</button>";
       }
