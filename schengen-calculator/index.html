@@ -49,16 +49,13 @@
 .t-range{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;font-weight:500;color:var(--ink)}
 .t-range span:last-child{font-size:14px;font-weight:400;color:var(--ink-2)}
 .t-range b{font-size:19px;color:var(--ink);font-weight:700}
-.t-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:26px 0 6px}
+.t-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:26px 0 6px}
 .t-tile{background:var(--page);border:1px solid var(--line);border-radius:12px;padding:7px 8px 9px;text-align:left;min-height:58px;min-width:0;color:var(--ink)}
 .t-tile span{display:block;font-size:13px;color:var(--ink-2);line-height:1.2}
 .t-tile b{display:block;font-size:17px;font-weight:700;line-height:1.25;min-height:21px}
-.t-tile[aria-pressed=true]{border:2px solid var(--teal);padding:6px 7px 8px}
 .t-cal{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
-.t-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.t-nav button{background:none;border:0;width:44px;height:44px;color:var(--ink);display:flex;align-items:center;justify-content:center}
-.t-nav svg{width:10px;height:17px}
-.t-nav strong{font-family:var(--serif);font-weight:600;font-size:21px;color:var(--ink)}
+.t-months{display:grid;gap:22px}
+.t-mon > b{display:block;font-size:16px;color:var(--ink);margin:0 0 8px;scroll-margin-top:12px}
 .t-week,.t-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .t-week{font-size:13px;color:var(--ink-2);text-align:center;margin-bottom:8px}
 .t-day{position:relative;aspect-ratio:.7;border:0;border-radius:14px;background:transparent;color:var(--ink);padding:0;min-width:0}
@@ -94,7 +91,7 @@
 .countries li{margin:0;display:flex;align-items:center;gap:8px}
 .countries span{font-size:20px;line-height:1}
 @media (max-width:560px){.getapp{flex-direction:column;align-items:flex-start}.getapp .phone{flex-basis:auto;width:170px;align-self:center;order:0}.qr{display:none}.countries{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:380px){.tracker{padding:18px 14px 16px}.doc .t-title{font-size:26px}.t-tiles{gap:5px}.t-tile{padding:6px 5px 8px}.t-tile[aria-pressed=true]{padding:5px 4px 7px}.t-day .n{left:6px;top:4px;font-size:13px}.t-day .f{width:16px;height:16px;margin-left:-8px;bottom:6px}}
+@media (max-width:380px){.tracker{padding:18px 14px 16px}.doc .t-title{font-size:26px}.t-tiles{gap:4px}.t-tile{padding:6px 2px 8px;text-align:center}.t-day .n{left:6px;top:4px;font-size:13px}.t-day .f{width:16px;height:16px;margin-left:-8px;bottom:6px}}
 @media (max-width:360px){.t-day{aspect-ratio:auto;min-height:50px}}
 .get-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:-12px 0 26px}
 .get-top .store-badge{display:inline-flex}
@@ -143,13 +140,7 @@
     <div class="t-tiles" id="tiles" role="group" aria-label="Months in the last 180 days"></div>
 
     <div class="t-cal">
-      <div class="t-nav">
-        <button type="button" id="prev" aria-label="Previous month"><svg viewBox="0 0 10 17" aria-hidden="true"><path d="M8.5 1.5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <strong id="month" aria-live="polite"></strong>
-        <button type="button" id="next" aria-label="Next month"><svg viewBox="0 0 10 17" aria-hidden="true"><path d="M1.5 1.5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
-      <div class="t-week" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-      <div class="t-grid" id="grid"></div>
+      <div class="t-months" id="grid"></div>
       <div class="t-how"><p class="t-hint" id="hint" aria-live="polite"></p><button type="button" class="t-stay" id="stay">Add a stay</button></div>
       <p class="t-hint">Planning a trip? Set the date at the top to your last planned day and mark the days.</p>
     </div>
@@ -225,12 +216,13 @@
 <script src="calc.js"></script>
 <script>
 (function () {
-  var S = Schengen, marked = {}, countDay, view;
+  var S = Schengen, marked = {}, countDay;
   var mode = null, anchor = null, anchorWasMarked = false;   // adding a stay: mode "first" waits for its first day, "last" for its last
   function cancelStay() { if (mode === "last" && anchor !== null && !anchorWasMarked) delete marked[anchor]; mode = null; anchor = null; }
   // The mark on a counted day: the app's round EU flag, drawn by the .t-day .f style.
   var FLAG = '<i class="f" aria-hidden="true"></i>';
   var FIRST = S.toDay("2013-10-18");   // the app counts no date before this rule's start
+  var WEEK = '<div class="t-week" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>';
   var LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   function $(id) { return document.getElementById(id); }
   function two(n) { return (n < 10 ? "0" : "") + n; }
@@ -254,32 +246,26 @@
     $("range").textContent = range;
     $("total").textContent = r.used;
 
-    var tiles = $("tiles"); tiles.innerHTML = "";
+    // The months of the last 180 days, one under another; days outside the 180 are faded
+    var tiles = $("tiles"), html = ""; tiles.innerHTML = "";
     for (var y = from.y, m = from.m; y < to.y || (y === to.y && m <= to.m); m === 11 ? (m = 0, y++) : m++) {
-      var first = Math.max(S.fromParts(y, m, 1), r.from), last = Math.min(S.fromParts(y, m + 1, 0), r.to), n = 0;
-      for (var d = first; d <= last; d++) if (marked[d]) n++;
+      var start = S.fromParts(y, m, 1), end = S.fromParts(y, m + 1, 0), n = 0;
+      for (var d = Math.max(start, r.from); d <= Math.min(end, r.to); d++) if (marked[d]) n++;
       var b = document.createElement("button"); b.type = "button"; b.className = "t-tile";
-      b.setAttribute("aria-pressed", String(view.y === y && view.m === m));
       b.setAttribute("aria-label", LONG[m] + " " + y + ", " + days(n) + " counted");
       b.innerHTML = "<span>" + S.MONTHS[m] + "</span><b>" + (n || "") + "</b>";
-      (function (yy, mm) { b.addEventListener("click", function () { view = { y: yy, m: mm }; render(); var now = $("tiles").querySelector('[aria-pressed="true"]'); if (now) now.focus(); }); })(y, m);
+      (function (id) { b.addEventListener("click", function () { var to = $(id); if (to) to.scrollIntoView({ block: "start", behavior: "smooth" }); }); })("m" + y + "-" + m);
       tiles.appendChild(b);
+      html += '<div class="t-mon"><b id="m' + y + "-" + m + '">' + LONG[m] + " " + y + "</b>" + WEEK + '<div class="t-grid">';
+      for (var i = 0, lead = S.parts(start).w; i < lead; i++) html += "<span></span>";
+      for (var day = start; day <= end; day++) {
+        var on = !!marked[day], out = day < r.from || day > r.to;
+        html += '<button type="button" class="t-day' + (on ? " on" : "") + (out ? " out" : "") + (anchor === day ? " anchor" : "") + '" data-day="' + day + '" aria-pressed="' + on + '" aria-label="' +
+          S.parts(day).d + " " + LONG[m] + " " + y + (on ? ", marked" : ", not marked") + (out ? ", outside the last 180 days" : "") + '"><span class="n">' + S.parts(day).d + "</span>" + FLAG + "</button>";
+      }
+      html += "</div></div>";
     }
-
-    $("month").textContent = S.MONTHS[view.m] + " " + view.y;
-    var grid = $("grid"); grid.innerHTML = "";
-    var start = S.fromParts(view.y, view.m, 1), end = S.fromParts(view.y, view.m + 1, 0), lead = S.parts(start).w;
-    for (var i = 0; i < lead; i++) grid.appendChild(document.createElement("span"));
-    for (var day = start; day <= end; day++) {
-      var c = document.createElement("button"); c.type = "button";
-      var on = !!marked[day], out = day < r.from || day > r.to;
-      c.className = "t-day" + (on ? " on" : "") + (out ? " out" : "") + (anchor === day ? " anchor" : "");
-      c.setAttribute("data-day", day);
-      c.setAttribute("aria-pressed", String(on));
-      c.setAttribute("aria-label", S.parts(day).d + " " + LONG[view.m] + " " + view.y + (on ? ", marked" : ", not marked") + (out ? ", outside the last 180 days" : ""));
-      c.innerHTML = '<span class="n">' + S.parts(day).d + "</span>" + FLAG;
-      grid.appendChild(c);
-    }
+    $("grid").innerHTML = html;
   }
 
   $("grid").addEventListener("click", function (e) {
@@ -294,18 +280,15 @@
       mode = null; anchor = null;
     }
     render();
-    var again = $("grid").querySelector('[data-day="' + day + '"]'); if (again) again.focus();
+    var again = $("grid").querySelector('[data-day="' + day + '"]'); if (again) again.focus({ preventScroll: true });
   });
-  function step(by) { var m = view.m + by, y = view.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } view = { y: y, m: m }; render(); }
-  $("prev").addEventListener("click", function () { step(-1); });
-  $("next").addEventListener("click", function () { step(1); });
   $("clear").addEventListener("click", function () { cancelStay(); marked = {}; render(); });
   $("stay").addEventListener("click", function () { if (mode === null) { mode = "first"; } else { cancelStay(); } render(); });
   $("example").addEventListener("click", function () {   // two stays, 37 and 11 days, inside the last 180
     cancelStay(); marked = {};
     for (var d = countDay - 119; d <= countDay - 83; d++) marked[d] = true;
     for (var e = countDay - 49; e <= countDay - 39; e++) marked[e] = true;
-    var p = S.parts(countDay - 119); view = { y: p.y, m: p.m }; render();
+    render();
   });
   var on = $("on");
   on.addEventListener("click", function () { if (on.showPicker) { try { on.showPicker(); } catch (e) {} } });
@@ -313,7 +296,7 @@
     var d = S.toDay(on.value), bad = d === null || d < FIRST;   // no result is shown for an empty or too-early date
     $("dateerr").hidden = !bad; $("calc").classList.toggle("nodate", bad);
     if (bad) { $("onlabel").textContent = "Choose a date"; return; }
-    countDay = d; cancelStay(); var p = S.parts(d); view = { y: p.y, m: p.m }; render(); }
+    countDay = d; cancelStay(); render(); }
   on.addEventListener("change", setDay);
   on.addEventListener("input", setDay);
 
