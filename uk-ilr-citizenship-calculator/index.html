@@ -122,9 +122,9 @@
 .t-key span{display:flex;align-items:center;gap:8px}
 .t-key i.on{background:var(--cell)}
 .t-key i.y{width:22px;height:22px;border-radius:6px}
-.t-key i.lft,.tracker .t-yd.lft{background:linear-gradient(135deg,var(--uk) 50%,var(--cell) 50%)}
-.t-key i.bck,.tracker .t-yd.bck{background:linear-gradient(135deg,var(--cell) 50%,var(--uk) 50%)}
-.t-key i.x,.tracker .t-yd.x{background:linear-gradient(135deg,var(--cell) 30%,var(--uk) 30%,var(--uk) 70%,var(--cell) 70%)}
+.t-key i.lft,.tracker .t-yd.lft{background:linear-gradient(135deg,transparent 50%,var(--cell) 50%)}
+.t-key i.bck,.tracker .t-yd.bck{background:linear-gradient(135deg,var(--cell) 50%,transparent 50%)}
+.t-key i.x,.tracker .t-yd.x{background:linear-gradient(135deg,var(--cell) 30%,transparent 30%,transparent 70%,var(--cell) 70%)}
 .t-year{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
 .t-mini b{display:block;font-size:14px;color:var(--ink);margin:0 0 5px}
 .t-mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
@@ -133,11 +133,14 @@
 .tracker .t-yd.out{opacity:.45}
 .tracker .t-yd.anchor{outline:2px solid var(--teal);outline-offset:0}
 @media (max-width:380px){.t-key{grid-template-columns:1fr}}
-:root{--uk:#E3E8F1}
-@media (prefers-color-scheme: dark){:root{--uk:#1D2739}}
 .t-key i{display:inline-block;width:22px;height:22px;border-radius:6px;flex:none}
-.t-key .kf{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:0 0 0 1px rgba(11,23,42,.12)}
-.tracker .t-yd.uk{background:var(--uk)}
+/* a day in the UK, and the UK part of a departure or arrival day: a faint Union Jack */
+.tracker .t-yd.uk,.tracker .t-yd.lft,.tracker .t-yd.bck,.tracker .t-yd.x,.t-key i{position:relative;isolation:isolate}
+.tracker .t-yd.uk::before,.tracker .t-yd.lft::before,.tracker .t-yd.bck::before,.tracker .t-yd.x::before,.t-key i.no::before,.t-key i.lft::before,.t-key i.bck::before,.t-key i.x::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='15 0 30 30'%3E%3CclipPath id='t'%3E%3Cpath d='M30,15h30v15zv15h-30zh-30v-15zv-15h30z'/%3E%3C/clipPath%3E%3Cpath d='M0,0v30h60v-30z' fill='%23012169'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0L60,30M60,0L0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0v30M0,15h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/svg%3E") center/cover;opacity:.2;z-index:-1}
+.tracker .t-yd.uk::before,.t-key i.no::before{inset:1px;border-radius:50%;opacity:.24}
+.tracker .t-yd.lft::before,.t-key i.lft::before{clip-path:polygon(0 0,100% 0,0 100%)}
+.tracker .t-yd.bck::before,.t-key i.bck::before{clip-path:polygon(100% 0,100% 100%,0 100%)}
+.tracker .t-yd.x::before,.t-key i.x::before{clip-path:polygon(60% 0,100% 0,100% 40%,40% 100%,0 100%,0 60%)}
 .t-fold > summary{list-style:none;display:flex;gap:12px;justify-content:space-between;align-items:center;cursor:pointer;font-size:17px;font-weight:700;color:var(--ink);padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .t-fold > summary::-webkit-details-marker{display:none}
 .t-fold > summary::after{content:"Hide";font-size:15px;font-weight:600;color:var(--teal)}
@@ -484,7 +487,7 @@
     var both = false; for (var k in look) if (look[k] === "x") { both = true; break; }
     $("cancel").hidden = anchor === null && picked === null;
     $("remove").hidden = picked === null;
-    $("key").innerHTML = '<span><i class="on y"></i>Away: counted</span><span><svg class="kf" aria-hidden="true"><use href="#ukflag"/></svg>In the UK</span>' +
+    $("key").innerHTML = '<span><i class="on y"></i>Away: counted</span><span><i class="no"></i>In the UK</span>' +
       '<span><i class="y lft"></i>Departure: not counted</span><span><i class="y bck"></i>Arrival: not counted</span>' +
       (both ? '<span><i class="y x"></i>Arrival and departure: not counted</span>' : "");
     $("month").textContent = String(viewYear);
