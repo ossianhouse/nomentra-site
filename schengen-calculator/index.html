@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Schengen 90/180 calculator — Nomentra</title>
-<meta name="description" content="Free Schengen 90/180 calculator. Tap the days you were in the Schengen area and see your days in the last 180 and the days remaining of 90.">
-<meta name="apple-itunes-app" content="app-id=6806285118">
+<title>Free Schengen Calculator – How Many Days Do I Have Left?</title>
+<meta name="description" content="Enter your travel dates to see how many Schengen days you have left under the rolling 90/180 rule. Check a planned trip for free, with no sign-up.">
+<meta name="apple-itunes-app" content="app-id=6806285118, affiliate-data=pt=129376137&amp;ct=website&amp;mt=8">
 <link rel="canonical" href="https://nomentra.app/schengen-calculator/">
 <meta name="theme-color" content="#F3F0E9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1521" media="(prefers-color-scheme: dark)">
@@ -14,8 +14,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nomentra">
-<meta property="og:title" content="Schengen 90/180 calculator — Nomentra">
-<meta property="og:description" content="Tap the days you were in the Schengen area. See your days in the last 180 and the days remaining of 90.">
+<meta property="og:title" content="Free Schengen Calculator – How Many Days Do I Have Left?">
+<meta property="og:description" content="Enter your travel dates to see how many Schengen days you have left under the rolling 90/180 rule. Check a planned trip for free, with no sign-up.">
 <meta property="og:url" content="https://nomentra.app/schengen-calculator/">
 <meta property="og:image" content="https://nomentra.app/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -46,7 +46,7 @@
 .t-card p.q{color:var(--ink-2)}
 .t-rule{display:block;text-align:right;font-size:15px;color:var(--teal);text-decoration:none;margin-top:26px}
 .doc .t-sec{font-size:17px;font-weight:700;color:var(--ink);margin:26px 0 10px;padding-bottom:12px;border-bottom:1px solid var(--line);font-family:var(--sans)}
-.t-range{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;font-weight:500;color:var(--ink)}
+.t-range{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;font-size:18px;font-weight:500;color:var(--ink)}
 .t-range span:last-child{font-size:14px;font-weight:400;color:var(--ink-2)}
 .t-range b{font-size:19px;color:var(--ink);font-weight:700}
 .t-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:26px 0 6px}
@@ -71,33 +71,28 @@
 .t-hint{font-size:14px;color:var(--ink-2);margin:14px 0 0;line-height:1.4}
 .t-hint.wait{color:var(--ink)}
 #dateerr{margin:0 0 12px}
-.tracker.nodate>:not(.t-top):not(#dateerr):not(.t-title):not(.t-get){display:none}
+.tracker.nodate>:not(.t-top):not(#dateerr):not(.t-title){display:none}
 .t-how{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
 .t-how .t-hint{margin:0}
 .t-stay{flex:none;background:transparent;border:1px solid var(--teal);color:var(--teal);border-radius:12px;min-height:40px;padding:0 14px;font-size:15px;font-weight:600}
-.t-get{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.t-get p{font-size:15px;line-height:1.45;color:var(--ink);margin:0 0 10px}
-.t-get .store-badge{display:inline-block}
-.t-foot{display:flex;justify-content:space-between;margin-top:18px}
+.t-foot{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;justify-content:space-between;margin-top:18px;font-size:16px}
 .t-foot button{background:none;border:0;color:var(--teal);font-size:16px;padding:6px 0}
 .under{font-family:var(--sans);font-size:15px;color:var(--ink-2);text-align:center;margin:0 0 8px}
 .getapp{display:flex;gap:26px;align-items:center}
 .getapp .phone{flex:0 0 190px;margin:0;order:-1}
 .getrow{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.qr{display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-size:14px;color:var(--ink-2)}
-.qr img{width:84px;height:84px;border-radius:8px;background:#fff;padding:8px}
 .getapp ul{margin-bottom:12px}
 .countries{list-style:none;padding:0 !important;display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;font-family:var(--sans);font-size:16px}
 .countries li{margin:0;display:flex;align-items:center;gap:8px}
 .countries span{font-size:20px;line-height:1}
-@media (max-width:560px){.getapp{flex-direction:column;align-items:flex-start}.getapp .phone{flex-basis:auto;width:170px;align-self:center;order:0}.qr{display:none}.countries{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.getapp{flex-direction:column;align-items:flex-start}.getapp .phone{flex-basis:auto;width:170px;align-self:center;order:0}.countries{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:380px){.tracker{padding:18px 14px 16px}.doc .t-title{font-size:26px}.t-tiles{gap:4px}.t-tile{padding:6px 2px 8px;text-align:center}.t-day .n{left:6px;top:4px;font-size:13px}.t-day .f{width:16px;height:16px;margin-left:-8px;bottom:6px}}
 @media (max-width:360px){.t-day{aspect-ratio:auto;min-height:50px}}
 .get-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:-12px 0 26px}
 .get-top .store-badge{display:inline-flex}
 .get-top p{margin:0;font-size:15px;color:var(--ink-2)}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Schengen 90/180 calculator","url":"https://nomentra.app/schengen-calculator/","description":"Free Schengen 90/180 calculator. Tap the days you were in the Schengen area and see your days in the last 180 and the days remaining of 90.","applicationCategory":"TravelApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Ossian House Holding Ltd"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nomentra","item":"https://nomentra.app/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://nomentra.app/calculators/"},{"@type":"ListItem","position":3,"name":"Schengen 90/180 calculator","item":"https://nomentra.app/schengen-calculator/"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Free Schengen 90/180 calculator","url":"https://nomentra.app/schengen-calculator/","description":"Enter your travel dates to see how many Schengen days you have left under the rolling 90/180 rule. Check a planned trip for free, with no sign-up.","applicationCategory":"TravelApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Ossian House Holding Ltd"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nomentra","item":"https://nomentra.app/"},{"@type":"ListItem","position":2,"name":"Calculators","item":"https://nomentra.app/calculators/"},{"@type":"ListItem","position":3,"name":"Free Schengen 90/180 calculator","item":"https://nomentra.app/schengen-calculator/"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -113,9 +108,9 @@
 </header>
 
 <main id="main" class="wrap narrow doc">
-  <h1>Schengen 90/180 calculator</h1>
-  <p class="intro">Tap the days you were in the Schengen area. It counts the days you mark using Nomentra’s rolling 90-in-180 rule.</p>
-  <div class="get-top"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="135" height="45" alt="Download on the App Store"></a><p>For iPhone · Free to download</p></div>
+  <h1>Free Schengen 90/180 calculator</h1>
+  <p class="intro">How many Schengen days do you have left? Choose a date and mark your stays. See how many of your 90 days you’ve used in the 180 days ending on that date. Free, with no sign-up.</p>
+  <div class="get-top"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8&amp;ppid=f27db09a-10cf-42a1-a48a-122de4db2a86"><img src="../assets/app-store-badge.svg" width="135" height="45" alt="Download on the App Store"></a><p>Free to download · Trackers free for 3 months for eligible new subscribers</p></div>
 
   <div class="tracker" id="calc">
     <noscript><p class="t-hint" style="margin:0 0 12px;color:var(--ink)">This calculator needs JavaScript. Switch it on in your browser to mark your days.</p></noscript>
@@ -134,6 +129,8 @@
       <a class="t-rule" href="#how">View rule</a>
     </div>
 
+    <div class="t-foot"><button type="button" id="example">Show an example</button><a href="../schengen-return-date/">Plan my return</a></div>
+
     <h3 class="t-sec">Days in the Schengen area</h3>
     <div class="t-range"><span id="range"></span><span><b id="total">0</b> days</span></div>
     <div class="t-bar" aria-hidden="true" style="margin:10px 0 0"><i id="bar2"></i></div>
@@ -143,16 +140,20 @@
     <div class="t-cal">
       <div class="t-months" id="grid"></div>
       <div class="t-how"><p class="t-hint" id="hint" aria-live="polite"></p><button type="button" class="t-stay" id="stay">Add a stay</button></div>
-      <p class="t-hint">Planning a trip? Set the date at the top to your last planned day and mark the days.</p>
+      <p class="t-hint">Planning a trip? Include your planned dates and check the rolling count for each day.</p>
     </div>
 
-    <div class="t-foot"><button type="button" id="clear">Clear all days</button><button type="button" id="example">Show an example</button></div>
-    <div class="t-get">
-      <p>Nomentra counts your days in the Schengen area for you, from the photos on your iPhone.</p>
-      <a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="120" height="40" alt="Download on the App Store"></a>
-    </div>
+    <div class="t-foot"><button type="button" id="clear">Clear all days</button></div>
+    <aside class="result-link" id="photo-prompt" hidden>
+      <strong>Tired of entering every trip by hand?</strong>
+      <p>With your permission, Nomentra finds past trips from the dates and locations in your iPhone photos. Review missing dates before relying on a count.</p>
+      <a href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8&amp;ppid=f27db09a-10cf-42a1-a48a-122de4db2a86">Download Nomentra for iPhone</a>
+      <small>Free travel history. Trackers require Basic or Premium.</small>
+    </aside>
   </div>
   <p class="under">The dates you enter are not sent to a server or saved by this calculator. Reloading clears them.</p>
+
+  <p class="read-more"><a href="../travel-history-from-iphone-photos/">How to reconstruct your travel history from iPhone photos</a></p>
 
   <section class="panel getapp" aria-labelledby="app" style="margin-top:28px">
     <div>
@@ -164,9 +165,16 @@
         <li>Export the days your tracker counted as a PDF.</li>
       </ul>
       <p style="font-size:15px;color:var(--ink-2)">Free to download. Trackers require Basic or Premium: 3&nbsp;months free for eligible new subscribers. Renews annually unless cancelled.</p>
-      <p class="getrow"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download on the App Store"></a><span class="qr"><img src="../assets/app-store-qr.png" width="84" height="84" alt="QR code for Nomentra on the App Store"><span>Scan with your iPhone</span></span></p>
+      <p class="getrow"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8&amp;ppid=f27db09a-10cf-42a1-a48a-122de4db2a86"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download on the App Store"></a><span class="scan-app"><img src="../assets/web_schengen.png" width="141" height="141" alt="QR code to download Nomentra on the App Store">Scan with your iPhone</span></p>
     </div>
     <div class="phone"><img src="../assets/app-schengen-tracker.webp" width="786" height="1704" loading="lazy" alt="Nomentra's Schengen 90/180 tracker on an iPhone: 37 of 90 days, 53 days remaining, and the days in each month."></div>
+  </section>
+
+  <section aria-labelledby="examples">
+    <h2 id="examples">Do France and Spain count together?</h2>
+    <p>Yes. Try “Show an example” above. Imagine the first stay was 37 days in France and the second was 11 days in Spain. That uses 48 days in the same 180-day window, leaving 42 on the date shown.</p>
+    <p>For a planned trip, include your new dates and check each day of the stay. A day drops out of the count once it falls outside the rolling window.</p>
+    <p><a href="../schengen-return-date/">When can I return after 90 days?</a> · <a href="../schengen-for-british-passport-holders/">Schengen trips on a British passport</a></p>
   </section>
 
   <section aria-labelledby="countries">
@@ -185,7 +193,7 @@
   </section>
 
   <section aria-labelledby="how">
-    <h2 id="how">The rule</h2>
+    <h2 id="how">How does the rolling 90/180 rule work?</h2>
     <p>Use this for short visits to the Schengen area when the 90-in-180-day limit applies to you. It shows the days counted and the days remaining to the limit.</p>
     <p>This rule is for third-country nationals making short stays. The 90-day limit is the same whether or not a short-stay visa is required.</p>
     <ul>
@@ -200,6 +208,7 @@
     <h2 id="limits">What this calculator does not decide</h2>
     <p>It counts the days you mark, for the date you count on. It does not decide visa validity, a right of entry, free-movement rights, bilateral arrangements, extensions or exceptions. It is not legal advice.</p>
     <p>Nomentra’s Schengen tracker counts every day you are in the Schengen area. It does not identify periods authorised under a residence permit or long-stay visa.</p>
+    <p>The EU’s <a href="https://travel-europe.europa.eu/ees/check-how-long-you-can-stay">Check how long you can stay</a> tool asks for your passport number and other travel document details. It leaves out stays that began before 10 April 2026, even if they ended later. Keep your own entry and exit dates so you can check the full 180-day window and spot missing trips. You only need dates for this calculator.</p>
   </section>
 </main>
 
@@ -239,6 +248,7 @@
     $("left").textContent = r.over > 0 ? days(r.over) + " over limit" : days(r.left) + " remaining";
     var any = false; for (var k in marked) { any = true; break; }
     $("example").hidden = any;
+    $("photo-prompt").hidden = !any;
     var hint = $("hint"), stay = $("stay");
     if (mode === null) { hint.className = "t-hint"; hint.textContent = "Tap a day to mark it. Tap it again to clear it."; stay.textContent = "Add a stay"; }
     else if (mode === "first") { hint.className = "t-hint wait"; hint.textContent = "Tap the first day of the stay."; stay.textContent = "Cancel"; }

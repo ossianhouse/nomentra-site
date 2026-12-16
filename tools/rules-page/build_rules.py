@@ -36,6 +36,11 @@ order = sorted(groups, key=lambda c: places[c][0].lower())
 n_rules = sum(len(v) for v in groups.values()); n_countries = len(order) - 1
 assert n_rules == 60 and n_countries == 24, (n_rules, n_countries)   # app 1.0.3 (build 136): RuleTrackerOffer.offered.count == 60
 def slug(r): return re.sub(r"[^a-z0-9]+", "-", r["id"].replace("preset:", "")).strip("-")
+store_url = "https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&ct=website&mt=8"
+product_pages = {
+    "gb": "730c2898-b231-433c-b997-b32a4fab4d97",
+    "schengen": "f27db09a-10cf-42a1-a48a-122de4db2a86",
+}
 jump, body = [], []
 for c in order:
     name, flag = places[c]
@@ -51,6 +56,10 @@ for c in order:
             extra = '\n      <p class="try"><a href="../schengen-calculator/">Try the free Schengen 90/180 calculator</a></p>'
         elif slug(r) in ("gb-citizenship-ordinary", "gb-citizenship-spouse", "gb-immigration-settlement-absences"):
             extra = '\n      <p class="try"><a href="../uk-ilr-citizenship-calculator/">Try the free UK ILR and citizenship calculator</a></p>'
+        elif slug(r) == "cy-tax-residence-60-day-rule":
+            extra = '\n      <p class="try"><a href="../cyprus-60-day-calculator/">Count your Cyprus days towards 60</a></p>'
+        elif slug(r) == "gb-tax-residence-srt-day-count":
+            extra = '\n      <p class="try"><a href="../uk-183-day-calculator/">Count UK midnights towards 183 days</a></p>'
         body.append('''    <article class="rule" id="%s">
       <p class="chip">%s</p>
       <h3>%s</h3>
@@ -59,9 +68,12 @@ for c in order:
       <p>%s</p>
       <p class="src">Official source: %s</p>%s
     </article>''' % (slug(r), e(r["chip"]), e(r["title"]), e(r["purpose"]), e(r["description"]), src, extra))
-    body.append('    <p class="track"><a href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8">%s on your iPhone</a></p>' % ("Track these rules" if len(items) > 1 else "Track this rule"))
+    store = store_url + ("&ppid=" + product_pages[c] if c in product_pages else "")
+    action = "Track these rules" if len(items) > 1 else "Track this rule"
+    body.append('    <p class="track"><a href="%s">%s on your iPhone</a></p>' % (e(store), action))
     body.append("  </section>\n")
 tpl = open(sys.argv[2], encoding="utf-8").read()
+tpl = tpl.replace("{{STORE_URL}}", e(store_url))
 out = tpl.replace("{{JUMP}}", "\n      ".join(jump)).replace("{{RULES}}", "\n".join(body)).replace("{{N}}", str(n_rules)).replace("{{C}}", str(n_countries))
 assert "{{" not in out
 open(sys.argv[3], "w", encoding="utf-8").write(out)

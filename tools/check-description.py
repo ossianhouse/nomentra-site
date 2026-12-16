@@ -12,6 +12,7 @@ the site, then run this check.
 """
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -24,6 +25,13 @@ LINE = ('Visa, tax and citizenship rules all depend on your days abroad. '
 # The site's own headline, used on the sharing image.
 HEADLINE = 'How many days were you abroad this year?'
 SHARE_ALT = 'Nomentra. ' + HEADLINE
+MAP_TITLES = {
+    'how-many-countries-have-i-visited/index.html': 'Countries Visited Map: Free Travel Map Maker | Nomentra',
+    'countries-visited-map/index.html': 'Make a Travel Map from Your iPhone Photos | Nomentra',
+}
+MAP_IMAGE = 'assets/og-travel-map.png'
+MAP_ALT = ('Nomentra’s “My world, so far.” map with 18 sample countries highlighted in teal '
+           'across six continents and their flags below.')
 # Old wording that must not come back.
 RETIRED = [
     'Your travel history, built from your photo locations',
@@ -60,6 +68,12 @@ app = next((n for n in json.loads(ld.group(1))['@graph'] if n.get('@type') == 'M
 if app.get('description') != LINE or app.get('alternateName') != NAME:
     problems.append('index.html: structured data does not carry the App Store name and line')
 
+# Include every new calculator and guide with a download panel.
+for page in ROOT.glob('*/index.html'):
+    rel = page.relative_to(ROOT).as_posix()
+    if 'class="panel download-block"' in read(rel) and rel not in APP_SECTION_PAGES:
+        APP_SECTION_PAGES.append(rel)
+
 for rel in APP_SECTION_PAGES:
     if f'<h2 id="app">{NAME}</h2>\n      <p>{LINE}</p>' not in read(rel):
         problems.append(f'{rel}: the app section does not open with the name and the line')
@@ -67,13 +81,27 @@ for rel in APP_SECTION_PAGES:
 if f'<h1>{HEADLINE}</h1>' not in read('tools/og.html'):
     problems.append('tools/og.html: the sharing image does not show the headline (redraw assets/og.png after fixing)')
 
+header = (ROOT / MAP_IMAGE).read_bytes()[:24]
+if not header.startswith(b'\x89PNG\r\n\x1a\n') or header[16:24] != struct.pack('>II', 1200, 630):
+    problems.append(f'{MAP_IMAGE}: expected a 1200 × 630 PNG')
+for rel, title in MAP_TITLES.items():
+    text = read(rel)
+    if f'<title>{title}</title>' not in text:
+        problems.append(f'{rel}: expected the title "{title}"')
+    for attr, prefix in [('property', 'og'), ('name', 'twitter')]:
+        for tag, value in [('title', title), ('image', 'https://nomentra.app/' + MAP_IMAGE), ('image:alt', MAP_ALT)]:
+            if meta(text, attr, f'{prefix}:{tag}') != value:
+                problems.append(f'{rel}: incorrect {prefix}:{tag}')
+    if (meta(text, 'property', 'og:image:width'), meta(text, 'property', 'og:image:height')) != ('1200', '630'):
+        problems.append(f'{rel}: incorrect sharing image dimensions')
+
 for path in sorted(ROOT.rglob('*.html')):
     rel = path.relative_to(ROOT).as_posix()
     if rel.startswith('.git/') or path.name.startswith('_'):
         continue
     text = path.read_text(encoding='utf-8')
     alt = meta(text, 'property', 'og:image:alt')
-    if alt is not None and alt != SHARE_ALT:
+    if rel not in MAP_TITLES and alt is not None and alt != SHARE_ALT:
         problems.append(f'{rel}: og:image:alt is not "{SHARE_ALT}"')
     for old in RETIRED:
         if old in text:

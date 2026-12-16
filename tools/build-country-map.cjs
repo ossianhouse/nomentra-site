@@ -1,0 +1,102 @@
+// One-time asset preparation, run from the website root. No runtime dependencies.
+// node tools/build-country-map.cjs <app checkout>   (requires sharp)
+'use strict';
+const fs = require('node:fs');
+const {execFileSync} = require('node:child_process');
+const assert = require('node:assert/strict');
+const sharp = require('sharp');
+const repo = process.argv[2];
+assert(repo, 'Supply the Nomentra app checkout');
+const source = 'cf19acedc291d81a5e32d8ff1ad162b6a8724376'; // assembly/136
+const read = file => execFileSync('git', ['-C',repo,'show',source+':'+file], {maxBuffer:4_000_000});
+const catalogue = JSON.parse(read('Resources/Geography/country-collections-v1.json')).rows;
+const countries = catalogue.filter(r => r.tier === 'country').map(r => r.code).sort();
+const accepted = new Set(catalogue.map(r => r.code));
+const html = fs.readFileSync('how-many-countries-have-i-visited/index.html','utf8');
+assert.equal(countries.length,197);
+assert.deepEqual(Array.from(html.matchAll(/type="checkbox" value="([A-Z]{2})"/g), m=>m[1]).sort(), countries);
+const table = read('Nomentra/Domain/ContinentTable.swift').toString();
+const areas = {};
+for (const [,name,codes] of table.matchAll(/continent: \.(\w+),\s*codes: "([A-Z ]+)"/g)) {
+  for (const code of codes.split(' ')) areas[code] = name;
+}
+
+// WorldMapGeometry.swift, including the two detached territory polygons.
+// Never infer a country from postal abbreviations. Unassigned land stays neutral.
+const width=1080, height=width/1.82;
+const project = ([x,y]) => [(x+180)*width/360, (84-Math.min(84,Math.max(-58,y)))*height/142];
+const round = v => Math.round(v*10)/10;
+const paths = {};
+const dots = {};
+const features = JSON.parse(read('Resources/Geography/ne_110m_admin_0_countries.geojson')).features;
+for (const {properties:p,geometry:g} of features) {
+  const code = [p.ISO_A2,p.ISO_A2_EH].find(c => accepted.has(c));
+  if (code === 'AQ') continue;
+  const polygons = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+  for (const polygon of polygons) {
+    let key = code;
+    if (code==='FR' && polygon.flat().every(([x,y])=>x>=-55 && x<=-51 && y>=2 && y<=6)) key='GF';
+    if (code==='NO' && polygon.flat().every(([,y])=>y>74)) key='SJ';
+    if (!countries.includes(key)) key='_';
+    for (const ring of polygon) {
+      let part = [];
+      function close() {
+        if (part.length >= 3) paths[key]=(paths[key] || '')+'M'+part.join(' ')+'Z';
+        part=[];
+      }
+      ring.forEach((point,i) => {
+        if (i && Math.abs(point[0]-ring[i-1][0])>180) close();
+        part.push(project(point).map(round).join(','));
+      });
+      close();
+    }
+  }
+  // Preserve the land shape. Add a locator when the whole country would
+  // otherwise occupy just a few screen pixels.
+  if (countries.includes(code)) {
+    const pts=polygons.flat(2).map(project);
+    const span=i=>Math.max(...pts.map(pt=>pt[i]))-Math.min(...pts.map(pt=>pt[i]));
+    if (Math.max(span(0),span(1)) < 8) dots[code]=project([p.LABEL_X,p.LABEL_Y]).map(round);
+  }
+}
+// For islands and microstates missing at 1:110m use the app's primary
+// display location. Read the NSPO0001 file in the order its generator writes.
+const small = read('Nomentra/Resources/Map/small-place-outlines-v1.bin');
+assert.equal(small.toString('ascii',0,8),'NSPO0001');
+let pos=8;
+function u16(){pos+=2;return small.readUInt16LE(pos-2);}
+const n=u16();
+for(let i=0;i<n;i++){
+  const code=small.toString('ascii',pos,pos+2);
+  pos+=2;
+  const groups=u16();
+  for(let j=0;j<groups;j++){
+    const main=small[pos], x=small.readFloatLE(pos+1), y=small.readFloatLE(pos+5);
+    pos+=13;
+    if(main && countries.includes(code) && !paths[code]) dots[code]=[round(x*width),round(y*height)];
+    const rings=u16();
+    for(let k=0;k<rings;k++){const points=u16();pos+=points*4;}
+  }
+}
+assert.equal(pos,small.length);
+for(const c of countries) assert(areas[c] && (paths[c] || dots[c]),c);
+const continents = countries.map(c=>areas[c]);
+const size=64, columns=16;
+async function generate() {
+  const sprites=[];
+  for(const [i,c] of countries.entries()){
+    const slug=c.toLowerCase();
+    const svg=read('Nomentra/CircleFlags.xcassets/flag-'+slug+'.imageset/'+slug+'.svg');
+    const input=await sharp(svg).resize(size,size).png().toBuffer();
+    sprites.push({left:i%columns*size,top:Math.floor(i/columns)*size,input});
+  }
+  const flags=await sharp({create:{width:size*columns,height:size*Math.ceil(countries.length/columns),
+    channels:4,background:'#00000000'}}).composite(sprites).png({palette:true,colours:256,dither:0}).toBuffer();
+  const png=buf=>'data:image/png;base64,'+buf.toString('base64');
+  const data={width,height,paths,dots,countries,continents,size,columns,flags:png(flags),icon:png(fs.readFileSync('assets/icon-96.png'))};
+  const notices=read('Resources/Licences/ThirdPartyNotices.txt').toString().split('\n').slice(0,43).join('\n');
+  assert(notices.includes('MIT License') && notices.includes('Natural Earth'));
+  fs.writeFileSync('calculators/world.js','/* Generated by tools/build-country-map.cjs at '+source+'\n'+notices+'\n*/\nconst countryAtlas = '+JSON.stringify(data)+';\n');
+  console.log(countries.length,'flags,',Object.keys(paths).length-1,'country shapes,',Object.keys(dots).length,'locators');
+}
+generate().catch(error=>{console.error(error);process.exitCode=1;});

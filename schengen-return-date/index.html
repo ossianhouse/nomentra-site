@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schengen Return Date Calculator – When Can I Go Back?</title>
+<meta name="description" content="Enter your previous trips and the length of your next stay. Find the first start date that fits the rolling Schengen 90/180 day count, free in your browser.">
+<link rel="canonical" href="https://nomentra.app/schengen-return-date/">
+<meta name="theme-color" content="#F3F0E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1521" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nomentra">
+<meta property="og:title" content="Schengen Return Date Calculator – When Can I Go Back?">
+<meta property="og:description" content="Enter your previous trips and the length of your next stay. Find the first start date that fits the rolling Schengen 90/180 day count, free in your browser.">
+<meta property="og:url" content="https://nomentra.app/schengen-return-date/">
+<meta property="og:image" content="https://nomentra.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nomentra. How many days were you abroad this year?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+<meta name="apple-itunes-app" content="app-id=6806285118, affiliate-data=pt=129376137&amp;ct=website&amp;mt=8">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nomentra","item":"https://nomentra.app/"},{"@type":"ListItem","position":2,"name":"Calculators and guides","item":"https://nomentra.app/calculators/"},{"@type":"ListItem","position":3,"name":"When can I return to the Schengen area?","item":"https://nomentra.app/schengen-return-date/"}]},{"@type":"WebApplication","name":"When can I return to the Schengen area?","url":"https://nomentra.app/schengen-return-date/","description":"Enter your previous trips and the length of your next stay. Find the first start date that fits the rolling Schengen 90/180 day count, free in your browser.","applicationCategory":"TravelApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Ossian House Holding Ltd"}}]}</script>
+<script defer src="../calculators/day-counts.js"></script>
+<script defer src="../calculators/stays.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap site-head">
+  <a class="brand" href="../"><img src="../assets/icon-96.png" width="34" height="34" alt="">Nomentra</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../rules/">Rules</a>
+    <a href="../calculators/">Calculators</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap narrow doc">
+  <p class="guide-path"><a href="../calculators/">Calculators and guides</a> / Free tool</p>
+  <h1>When can I return to the Schengen area?</h1>
+  <p class="intro">Enter past stays and the length of your next trip. Find the first start date that fits the rolling 90/180 day count.</p>
+  <section class="day-tool calendar-tool" id="day-tool" data-rule="return" aria-labelledby="tool-title">
+    <div class="calendar-layout">
+      <div class="calendar-info">
+        <h2 id="tool-title">Schengen stays</h2>
+        <noscript>Turn on JavaScript to calculate dates in your browser.</noscript>
+        <div class="dates">
+          <label>Return on or after<input type="date" id="earliest" min="2013-10-18" max="2199-12-31" autocomplete="off"></label>
+          <label>Trip length in days<input type="number" min="1" max="90" step="1" id="duration" inputmode="numeric" autocomplete="off"></label>
+        </div>
+        <output id="answer" class="tally" aria-live="polite"></output>
+        <button type="button" id="see-plan" class="quiet" hidden>Show next trip</button>
+        <button type="button" id="sample" class="quiet">Try the example</button>
+        <small>Include both travel days and every relevant stay in the preceding 179 days.</small>
+      </div>
+      <div class="month-panel">
+        <div class="month-nav">
+          <button type="button" id="previous" aria-label="Previous month">‹</button>
+          <select id="month" aria-label="Month" autocomplete="off"></select>
+          <select id="year" aria-label="Year shown" autocomplete="off"></select>
+          <button type="button" id="next-month" aria-label="Next month">›</button>
+        </div>
+        <div class="week" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+        <div class="days" role="group" id="days" aria-label="Calendar"></div>
+        <p id="month-summary" aria-live="polite"></p>
+        <div class="calendar-key">
+          <span><i class="counted"></i>Past stay</span>
+          <span><i class="plan"></i>Next trip</span>
+        </div>
+        <div class="pick-actions">
+          <p id="hint" aria-live="polite">Tap arrival, then departure for each past stay. Tap twice for a day trip.</p>
+          <button type="button" id="cancel" class="quiet" hidden>Cancel</button>
+        </div>
+      </div>
+    </div>
+    <p id="entry-error" role="alert" hidden></p>
+    <details id="manual">
+      <summary>Enter dates manually</summary>
+      <div class="dates">
+        <label>Arrival<input type="date" id="arrival" min="2013-01-01" max="2200-12-31" autocomplete="off"></label>
+        <label>Departure<input type="date" id="departure" min="2013-01-01" max="2200-12-31" autocomplete="off"></label>
+      </div>
+      <div class="tool-actions">
+        <button type="button" id="add">Add stay</button>
+        <button type="button" id="stop-edit" class="quiet" hidden>Cancel edit</button>
+      </div>
+      <small>Stay dates from 2013 to 2200. Dates stay in this tab.</small>
+    </details>
+    <div id="itinerary" hidden>
+      <div class="stay-heading"><h3>Your stays</h3><button type="button" id="clear" class="quiet">Clear all</button></div>
+      <ul id="rows" class="trip-rows" aria-label="Stays included"></ul>
+    </div>
+    <small>Only stays on your list count. Reloading clears the list.</small>
+  </section>
+  <section aria-labelledby="back">
+    <h2 id="back">What happens after 90 consecutive days?</h2>
+    <p>Imagine you stayed from 1 January to 31 March 2026, including both dates. That’s 90 days. If you then stay outside Schengen, the first day of that trip drops out of the 180-day window on 30 June. The next day, 2 January drops out too.</p>
+    <div class="worked"><strong>Try the example above</strong><p>Ask for 14 days starting no earlier than 1 June. The first fit is 30 June to 13 July, including both dates. Split trips give different results, so use your own dates before booking.</p></div>
+    <h2>What the date tells you</h2>
+    <p>Each date includes that day and the 179 days before it. Overlapping stays count once. The tool assumes no extra visits before your next trip. It only checks the days you enter.</p>
+    <p>Use this for ordinary short stays subject to the rolling limit. Leave out stays covered by a long-stay visa or residence permit. If your visa allows fewer than 90 days, check the dates and allowance on the visa instead. This date gives no permission to enter.</p>
+    <p>Check your circumstances with the <a href="https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/short-stay-calculator_en">European Commission short-stay calculator</a> and your destination’s authorities.</p>
+    <p>The EU’s <a href="https://travel-europe.europa.eu/ees/check-how-long-you-can-stay">Check how long you can stay</a> tool asks for your passport number and other travel document details. It leaves out stays that began before 10 April 2026, even if they ended later. The January to March stay in this example would be missing. Keep your own entry and exit dates so you can check a planned return against your full travel history.</p>
+  </section>
+
+  <section class="panel download-block" aria-labelledby="app">
+    <div>
+      <h2 id="app">Nomentra: Days Abroad Tracker</h2>
+      <p>Visa, tax and citizenship rules all depend on your days abroad. Nomentra counts them for you, from the photos on your iPhone.</p>
+      <small>Free to download. Trackers: 3 months free for eligible new subscribers. Renews annually unless cancelled. Requires iOS&nbsp;26 or later.</small>
+      <div class="store-line"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8&amp;ppid=f27db09a-10cf-42a1-a48a-122de4db2a86"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download Nomentra on the App Store"></a><span class="scan-app"><img src="../assets/web_return.png" width="141" height="141" alt="QR code to download Nomentra on the App Store">Scan with your iPhone</span></div>
+    </div>
+  </section>
+  <section aria-labelledby="next">
+    <h2 id="next">Related tools and guides</h2>
+    <ul class="guide-links">
+      <li><a href="../schengen-calculator/">Schengen calculator · Days left today</a></li>
+      <li><a href="../schengen-for-british-passport-holders/">Schengen travel on a British passport</a></li>
+      <li><a href="../travel-history-from-iphone-photos/">Rebuild your travel history from iPhone photos</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap site-foot">
+  <nav aria-label="Footer">
+    <a href="../rules/">Rules Nomentra tracks</a>
+    <a href="../schengen-calculator/">Schengen calculator</a>
+    <a href="../uk-ilr-citizenship-calculator/">UK ILR and citizenship calculator</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+  <span>© 2026 Ossian House Holding Ltd · Registered in Cyprus, HE 490388</span>
+  <p class="not-advice">Nomentra counts days from your records. It is not legal or tax advice.</p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "aa8c3af5af454097ade4d5692a07d11d"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

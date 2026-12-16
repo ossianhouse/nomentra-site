@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Countries Visited Map: Free Travel Map Maker | Nomentra</title>
+<meta name="description" content="Make your own travel map for free. Pick the countries you’ve visited, see your flags and download your map for an Instagram post or Story. No sign-up.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://nomentra.app/how-many-countries-have-i-visited/">
+<meta name="theme-color" content="#F3F0E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1521" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nomentra">
+<meta property="og:title" content="Countries Visited Map: Free Travel Map Maker | Nomentra">
+<meta property="og:description" content="Make your own travel map for free. Pick the countries you’ve visited, see your flags and download your map for an Instagram post or Story. No sign-up.">
+<meta property="og:url" content="https://nomentra.app/how-many-countries-have-i-visited/">
+<meta property="og:image" content="https://nomentra.app/assets/og-travel-map.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nomentra’s “My world, so far.” map with 18 sample countries highlighted in teal across six continents and their flags below.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Countries Visited Map: Free Travel Map Maker | Nomentra">
+<meta name="twitter:description" content="Make your own travel map for free. Pick the countries you’ve visited, see your flags and download your map for an Instagram post or Story. No sign-up.">
+<meta name="twitter:image" content="https://nomentra.app/assets/og-travel-map.png">
+<meta name="twitter:image:alt" content="Nomentra’s “My world, so far.” map with 18 sample countries highlighted in teal across six continents and their flags below.">
+<link rel="stylesheet" href="../style.css">
+<meta name="apple-itunes-app" content="app-id=6806285118, affiliate-data=pt=129376137&amp;ct=website&amp;mt=8">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nomentra","item":"https://nomentra.app/"},{"@type":"ListItem","position":2,"name":"Calculators and guides","item":"https://nomentra.app/calculators/"},{"@type":"ListItem","position":3,"name":"How many countries have I visited?","item":"https://nomentra.app/how-many-countries-have-i-visited/"}]},{"@type":"WebApplication","name":"How many countries have I visited?","url":"https://nomentra.app/how-many-countries-have-i-visited/","description":"Make your own travel map for free. Pick the countries you’ve visited, see your flags and download your map for an Instagram post or Story. No sign-up.","applicationCategory":"TravelApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Ossian House Holding Ltd"},"image":"https://nomentra.app/assets/og-travel-map.png"}]}</script>
+<script defer src="../calculators/world.js"></script>
+<script defer src="../calculators/country-card.js"></script>
+<script defer src="../calculators/countries.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap site-head">
+  <a class="brand" href="../"><img src="../assets/icon-96.png" width="34" height="34" alt="">Nomentra</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../rules/">Rules</a>
+    <a href="../calculators/">Calculators</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap narrow doc country-page">
+  <p class="guide-path"><a href="../calculators/">Calculators and guides</a> / Free travel map maker</p>
+  <h1>How many countries have I visited?</h1>
+  <p class="intro">Tick the countries you’ve visited to make your own world map. See your country and continent totals, then save your map with flags for free.</p>
+  <section class="day-tool map-tool" aria-label="Make your travel map" id="map-tool">
+    <noscript>Enable JavaScript to colour the map, count countries and save your image.</noscript>
+    <div class="map-layout">
+      <div class="map-print">
+        <div class="map-frame">
+          <canvas id="world" width="1080" height="1350" role="img" aria-label="World map">Select the countries you’ve visited to create a map.</canvas>
+        </div>
+        <div class="map-format" role="radiogroup" aria-label="Instagram picture format">
+          <label><input type="radio" name="map-format" value="post" autocomplete="off" checked><span>Post <small>4:5</small></span></label>
+          <label><input type="radio" name="map-format" value="story" autocomplete="off" id="story"><span>Story <small>9:16</small></span></label>
+        </div>
+        <div class="map-actions">
+          <button type="button" id="share-map" hidden disabled>Share my map</button>
+          <button type="button" id="save-map" disabled>Download ↓</button>
+        </div>
+        <div class="map-prompt">
+          <p id="map-start"><strong>Prefer to skip the list?</strong> <a href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8&amp;ppid=ee1cc767-163d-445e-bf97-0a709afdec21">Make a free map from your iPhone photos with Nomentra</a> on iOS 26 or later.</p>
+          <div id="map-invite" inert>
+            <h2>Did you forget one?</h2>
+            <p>Nomentra finds your countries in your iPhone photos and makes your 2026 map too. Free.</p>
+            <div class="invite-store">
+              <div>
+                <a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8&amp;ppid=ee1cc767-163d-445e-bf97-0a709afdec21"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download Nomentra on the App Store"></a>
+                <small>Requires iOS 26 or later.</small>
+              </div>
+              <span class="scan-app"><img src="../assets/web_countries.png" width="141" height="141" alt="QR code to download Nomentra on the App Store"></span>
+            </div>
+          </div>
+        </div>
+        <small id="map-status" role="status"></small>
+        <small id="map-error" role="alert" hidden>Couldn’t create the map image. You can still count your countries.</small>
+      </div>
+      <div class="map-editor" data-nosnippet>
+        <output id="total" aria-live="polite" aria-atomic="true"><b>0 of 197</b> <span id="areas">countries · 0 continents</span></output>
+        <label for="find">Find a country</label>
+        <input type="search" autocomplete="off" id="find" placeholder="Try France or Japan">
+        <div class="tool-actions count-actions">
+          <button type="button" id="selected" class="quiet" aria-pressed="false" disabled>Show visited only</button>
+          <button type="button" id="reset" class="quiet" hidden>Clear all</button>
+        </div>
+        <div class="checks" role="group" aria-label="Countries" id="countries">
+          <label><input type="checkbox" value="AF" autocomplete="off">Afghanistan</label>
+          <label><input type="checkbox" value="AL" autocomplete="off">Albania</label>
+          <label><input type="checkbox" value="DZ" autocomplete="off">Algeria</label>
+          <label><input type="checkbox" value="AD" autocomplete="off">Andorra</label>
+          <label><input type="checkbox" value="AO" autocomplete="off">Angola</label>
+          <label><input type="checkbox" value="AG" autocomplete="off">Antigua &amp; Barbuda</label>
+          <label><input type="checkbox" value="AR" autocomplete="off">Argentina</label>
+          <label><input type="checkbox" value="AM" autocomplete="off">Armenia</label>
+          <label><input type="checkbox" value="AU" autocomplete="off">Australia</label>
+          <label><input type="checkbox" value="AT" autocomplete="off">Austria</label>
+          <label><input type="checkbox" value="AZ" autocomplete="off">Azerbaijan</label>
+          <label><input type="checkbox" value="BS" autocomplete="off">Bahamas</label>
+          <label><input type="checkbox" value="BH" autocomplete="off">Bahrain</label>
+          <label><input type="checkbox" value="BD" autocomplete="off">Bangladesh</label>
+          <label><input type="checkbox" value="BB" autocomplete="off">Barbados</label>
+          <label><input type="checkbox" value="BY" autocomplete="off">Belarus</label>
+          <label><input type="checkbox" value="BE" autocomplete="off">Belgium</label>
+          <label><input type="checkbox" value="BZ" autocomplete="off">Belize</label>
+          <label><input type="checkbox" value="BJ" autocomplete="off">Benin</label>
+          <label><input type="checkbox" value="BT" autocomplete="off">Bhutan</label>
+          <label><input type="checkbox" value="BO" autocomplete="off">Bolivia</label>
+          <label><input type="checkbox" value="BA" autocomplete="off">Bosnia &amp; Herzegovina</label>
+          <label><input type="checkbox" value="BW" autocomplete="off">Botswana</label>
+          <label><input type="checkbox" value="BR" autocomplete="off">Brazil</label>
+          <label><input type="checkbox" value="BN" autocomplete="off">Brunei</label>
+          <label><input type="checkbox" value="BG" autocomplete="off">Bulgaria</label>
+          <label><input type="checkbox" value="BF" autocomplete="off">Burkina Faso</label>
+          <label><input type="checkbox" value="BI" autocomplete="off">Burundi</label>
+          <label><input type="checkbox" value="KH" autocomplete="off">Cambodia</label>
+          <label><input type="checkbox" value="CM" autocomplete="off">Cameroon</label>
+          <label><input type="checkbox" value="CA" autocomplete="off">Canada</label>
+          <label><input type="checkbox" value="CV" autocomplete="off">Cape Verde</label>
+          <label><input type="checkbox" value="CF" autocomplete="off">Central African Republic</label>
+          <label><input type="checkbox" value="TD" autocomplete="off">Chad</label>
+          <label><input type="checkbox" value="CL" autocomplete="off">Chile</label>
+          <label><input type="checkbox" value="CN" autocomplete="off">China</label>
+          <label><input type="checkbox" value="CO" autocomplete="off">Colombia</label>
+          <label><input type="checkbox" value="KM" autocomplete="off">Comoros</label>
+          <label><input type="checkbox" value="CG" autocomplete="off">Congo - Brazzaville</label>
+          <label><input type="checkbox" value="CD" autocomplete="off">Congo - Kinshasa</label>
+          <label><input type="checkbox" value="CR" autocomplete="off">Costa Rica</label>
+          <label><input type="checkbox" value="CI" autocomplete="off">Côte d’Ivoire</label>
+          <label><input type="checkbox" value="HR" autocomplete="off">Croatia</label>
+          <label><input type="checkbox" value="CU" autocomplete="off">Cuba</label>
+          <label><input type="checkbox" value="CY" autocomplete="off">Cyprus</label>
+          <label><input type="checkbox" value="CZ" autocomplete="off">Czechia</label>
+          <label><input type="checkbox" value="DK" autocomplete="off">Denmark</label>
+          <label><input type="checkbox" value="DJ" autocomplete="off">Djibouti</label>
+          <label><input type="checkbox" value="DM" autocomplete="off">Dominica</label>
+          <label><input type="checkbox" value="DO" autocomplete="off">Dominican Republic</label>
+          <label><input type="checkbox" value="EC" autocomplete="off">Ecuador</label>
+          <label><input type="checkbox" value="EG" autocomplete="off">Egypt</label>
+          <label><input type="checkbox" value="SV" autocomplete="off">El Salvador</label>
+          <label><input type="checkbox" value="GQ" autocomplete="off">Equatorial Guinea</label>
+          <label><input type="checkbox" value="ER" autocomplete="off">Eritrea</label>
+          <label><input type="checkbox" value="EE" autocomplete="off">Estonia</label>
+          <label><input type="checkbox" value="SZ" autocomplete="off">Eswatini</label>
+          <label><input type="checkbox" value="ET" autocomplete="off">Ethiopia</label>
+          <label><input type="checkbox" value="FJ" autocomplete="off">Fiji</label>
+          <label><input type="checkbox" value="FI" autocomplete="off">Finland</label>
+          <label><input type="checkbox" value="FR" autocomplete="off">France</label>
+          <label><input type="checkbox" value="GA" autocomplete="off">Gabon</label>
+          <label><input type="checkbox" value="GM" autocomplete="off">Gambia</label>
+          <label><input type="checkbox" value="GE" autocomplete="off">Georgia</label>
+          <label><input type="checkbox" value="DE" autocomplete="off">Germany</label>
+          <label><input type="checkbox" value="GH" autocomplete="off">Ghana</label>
+          <label><input type="checkbox" value="GR" autocomplete="off">Greece</label>
+          <label><input type="checkbox" value="GD" autocomplete="off">Grenada</label>
+          <label><input type="checkbox" value="GT" autocomplete="off">Guatemala</label>
+          <label><input type="checkbox" value="GN" autocomplete="off">Guinea</label>
+          <label><input type="checkbox" value="GW" autocomplete="off">Guinea-Bissau</label>
+          <label><input type="checkbox" value="GY" autocomplete="off">Guyana</label>
+          <label><input type="checkbox" value="HT" autocomplete="off">Haiti</label>
+          <label><input type="checkbox" value="HN" autocomplete="off">Honduras</label>
+          <label><input type="checkbox" value="HU" autocomplete="off">Hungary</label>
+          <label><input type="checkbox" value="IS" autocomplete="off">Iceland</label>
+          <label><input type="checkbox" value="IN" autocomplete="off">India</label>
+          <label><input type="checkbox" value="ID" autocomplete="off">Indonesia</label>
+          <label><input type="checkbox" value="IR" autocomplete="off">Iran</label>
+          <label><input type="checkbox" value="IQ" autocomplete="off">Iraq</label>
+          <label><input type="checkbox" value="IE" autocomplete="off">Ireland</label>
+          <label><input type="checkbox" value="IL" autocomplete="off">Israel</label>
+          <label><input type="checkbox" value="IT" autocomplete="off">Italy</label>
+          <label><input type="checkbox" value="JM" autocomplete="off">Jamaica</label>
+          <label><input type="checkbox" value="JP" autocomplete="off">Japan</label>
+          <label><input type="checkbox" value="JO" autocomplete="off">Jordan</label>
+          <label><input type="checkbox" value="KZ" autocomplete="off">Kazakhstan</label>
+          <label><input type="checkbox" value="KE" autocomplete="off">Kenya</label>
+          <label><input type="checkbox" value="KI" autocomplete="off">Kiribati</label>
+          <label><input type="checkbox" value="XK" autocomplete="off">Kosovo</label>
+          <label><input type="checkbox" value="KW" autocomplete="off">Kuwait</label>
+          <label><input type="checkbox" value="KG" autocomplete="off">Kyrgyzstan</label>
+          <label><input type="checkbox" value="LA" autocomplete="off">Laos</label>
+          <label><input type="checkbox" value="LV" autocomplete="off">Latvia</label>
+          <label><input type="checkbox" value="LB" autocomplete="off">Lebanon</label>
+          <label><input type="checkbox" value="LS" autocomplete="off">Lesotho</label>
+          <label><input type="checkbox" value="LR" autocomplete="off">Liberia</label>
+          <label><input type="checkbox" value="LY" autocomplete="off">Libya</label>
+          <label><input type="checkbox" value="LI" autocomplete="off">Liechtenstein</label>
+          <label><input type="checkbox" value="LT" autocomplete="off">Lithuania</label>
+          <label><input type="checkbox" value="LU" autocomplete="off">Luxembourg</label>
+          <label><input type="checkbox" value="MG" autocomplete="off">Madagascar</label>
+          <label><input type="checkbox" value="MW" autocomplete="off">Malawi</label>
+          <label><input type="checkbox" value="MY" autocomplete="off">Malaysia</label>
+          <label><input type="checkbox" value="MV" autocomplete="off">Maldives</label>
+          <label><input type="checkbox" value="ML" autocomplete="off">Mali</label>
+          <label><input type="checkbox" value="MT" autocomplete="off">Malta</label>
+          <label><input type="checkbox" value="MH" autocomplete="off">Marshall Islands</label>
+          <label><input type="checkbox" value="MR" autocomplete="off">Mauritania</label>
+          <label><input type="checkbox" value="MU" autocomplete="off">Mauritius</label>
+          <label><input type="checkbox" value="MX" autocomplete="off">Mexico</label>
+          <label><input type="checkbox" value="FM" autocomplete="off">Micronesia</label>
+          <label><input type="checkbox" value="MD" autocomplete="off">Moldova</label>
+          <label><input type="checkbox" value="MC" autocomplete="off">Monaco</label>
+          <label><input type="checkbox" value="MN" autocomplete="off">Mongolia</label>
+          <label><input type="checkbox" value="ME" autocomplete="off">Montenegro</label>
+          <label><input type="checkbox" value="MA" autocomplete="off">Morocco</label>
+          <label><input type="checkbox" value="MZ" autocomplete="off">Mozambique</label>
+          <label><input type="checkbox" value="MM" autocomplete="off">Myanmar (Burma)</label>
+          <label><input type="checkbox" value="NA" autocomplete="off">Namibia</label>
+          <label><input type="checkbox" value="NR" autocomplete="off">Nauru</label>
+          <label><input type="checkbox" value="NP" autocomplete="off">Nepal</label>
+          <label><input type="checkbox" value="NL" autocomplete="off">Netherlands</label>
+          <label><input type="checkbox" value="NZ" autocomplete="off">New Zealand</label>
+          <label><input type="checkbox" value="NI" autocomplete="off">Nicaragua</label>
+          <label><input type="checkbox" value="NE" autocomplete="off">Niger</label>
+          <label><input type="checkbox" value="NG" autocomplete="off">Nigeria</label>
+          <label><input type="checkbox" value="KP" autocomplete="off">North Korea</label>
+          <label><input type="checkbox" value="MK" autocomplete="off">North Macedonia</label>
+          <label><input type="checkbox" value="NO" autocomplete="off">Norway</label>
+          <label><input type="checkbox" value="OM" autocomplete="off">Oman</label>
+          <label><input type="checkbox" value="PK" autocomplete="off">Pakistan</label>
+          <label><input type="checkbox" value="PW" autocomplete="off">Palau</label>
+          <label><input type="checkbox" value="PS" autocomplete="off">Palestinian Territories</label>
+          <label><input type="checkbox" value="PA" autocomplete="off">Panama</label>
+          <label><input type="checkbox" value="PG" autocomplete="off">Papua New Guinea</label>
+          <label><input type="checkbox" value="PY" autocomplete="off">Paraguay</label>
+          <label><input type="checkbox" value="PE" autocomplete="off">Peru</label>
+          <label><input type="checkbox" value="PH" autocomplete="off">Philippines</label>
+          <label><input type="checkbox" value="PL" autocomplete="off">Poland</label>
+          <label><input type="checkbox" value="PT" autocomplete="off">Portugal</label>
+          <label><input type="checkbox" value="QA" autocomplete="off">Qatar</label>
+          <label><input type="checkbox" value="RO" autocomplete="off">Romania</label>
+          <label><input type="checkbox" value="RU" autocomplete="off">Russia</label>
+          <label><input type="checkbox" value="RW" autocomplete="off">Rwanda</label>
+          <label><input type="checkbox" value="WS" autocomplete="off">Samoa</label>
+          <label><input type="checkbox" value="SM" autocomplete="off">San Marino</label>
+          <label><input type="checkbox" value="ST" autocomplete="off">São Tomé &amp; Príncipe</label>
+          <label><input type="checkbox" value="SA" autocomplete="off">Saudi Arabia</label>
+          <label><input type="checkbox" value="SN" autocomplete="off">Senegal</label>
+          <label><input type="checkbox" value="RS" autocomplete="off">Serbia</label>
+          <label><input type="checkbox" value="SC" autocomplete="off">Seychelles</label>
+          <label><input type="checkbox" value="SL" autocomplete="off">Sierra Leone</label>
+          <label><input type="checkbox" value="SG" autocomplete="off">Singapore</label>
+          <label><input type="checkbox" value="SK" autocomplete="off">Slovakia</label>
+          <label><input type="checkbox" value="SI" autocomplete="off">Slovenia</label>
+          <label><input type="checkbox" value="SB" autocomplete="off">Solomon Islands</label>
+          <label><input type="checkbox" value="SO" autocomplete="off">Somalia</label>
+          <label><input type="checkbox" value="ZA" autocomplete="off">South Africa</label>
+          <label><input type="checkbox" value="KR" autocomplete="off">South Korea</label>
+          <label><input type="checkbox" value="SS" autocomplete="off">South Sudan</label>
+          <label><input type="checkbox" value="ES" autocomplete="off">Spain</label>
+          <label><input type="checkbox" value="LK" autocomplete="off">Sri Lanka</label>
+          <label><input type="checkbox" value="KN" autocomplete="off">St Kitts &amp; Nevis</label>
+          <label><input type="checkbox" value="LC" autocomplete="off">St Lucia</label>
+          <label><input type="checkbox" value="VC" autocomplete="off">St Vincent &amp; the Grenadines</label>
+          <label><input type="checkbox" value="SD" autocomplete="off">Sudan</label>
+          <label><input type="checkbox" value="SR" autocomplete="off">Suriname</label>
+          <label><input type="checkbox" value="SE" autocomplete="off">Sweden</label>
+          <label><input type="checkbox" value="CH" autocomplete="off">Switzerland</label>
+          <label><input type="checkbox" value="SY" autocomplete="off">Syria</label>
+          <label><input type="checkbox" value="TW" autocomplete="off">Taiwan</label>
+          <label><input type="checkbox" value="TJ" autocomplete="off">Tajikistan</label>
+          <label><input type="checkbox" value="TZ" autocomplete="off">Tanzania</label>
+          <label><input type="checkbox" value="TH" autocomplete="off">Thailand</label>
+          <label><input type="checkbox" value="TL" autocomplete="off">Timor-Leste</label>
+          <label><input type="checkbox" value="TG" autocomplete="off">Togo</label>
+          <label><input type="checkbox" value="TO" autocomplete="off">Tonga</label>
+          <label><input type="checkbox" value="TT" autocomplete="off">Trinidad &amp; Tobago</label>
+          <label><input type="checkbox" value="TN" autocomplete="off">Tunisia</label>
+          <label><input type="checkbox" value="TR" autocomplete="off">Türkiye</label>
+          <label><input type="checkbox" value="TM" autocomplete="off">Turkmenistan</label>
+          <label><input type="checkbox" value="TV" autocomplete="off">Tuvalu</label>
+          <label><input type="checkbox" value="UG" autocomplete="off">Uganda</label>
+          <label><input type="checkbox" value="UA" autocomplete="off">Ukraine</label>
+          <label><input type="checkbox" value="AE" autocomplete="off">United Arab Emirates</label>
+          <label><input type="checkbox" value="GB" autocomplete="off">United Kingdom</label>
+          <label><input type="checkbox" value="US" autocomplete="off">United States</label>
+          <label><input type="checkbox" value="UY" autocomplete="off">Uruguay</label>
+          <label><input type="checkbox" value="UZ" autocomplete="off">Uzbekistan</label>
+          <label><input type="checkbox" value="VU" autocomplete="off">Vanuatu</label>
+          <label><input type="checkbox" value="VA" autocomplete="off">Vatican City</label>
+          <label><input type="checkbox" value="VE" autocomplete="off">Venezuela</label>
+          <label><input type="checkbox" value="VN" autocomplete="off">Vietnam</label>
+          <label><input type="checkbox" value="YE" autocomplete="off">Yemen</label>
+          <label><input type="checkbox" value="ZM" autocomplete="off">Zambia</label>
+          <label><input type="checkbox" value="ZW" autocomplete="off">Zimbabwe</label>
+        </div>
+        <p id="empty" role="status" hidden>No matches. Try another name or show all countries.</p>
+      </div>
+    </div>
+    <small class="map-note">Your choices stay in this tab and won’t transfer to the app. Download your map before leaving. Small countries appear as dots.</small>
+  </section>
+  <h2>What counts as a visit?</h2>
+  <p>Decide what to do with airport connections before you start. One way is to include a place only if you left the airport. Each country counts once, however many times you went. Territories have no separate boxes on this list.</p>
+  <h2>How do I save my travel map for Instagram?</h2>
+  <p>Choose <strong>Post</strong> (1080 × 1350) or <strong>Story</strong> (1080 × 1920). On iPhone, tap <strong>Share my map</strong>, then Instagram or Save Image. On a computer, choose <strong>Download</strong>. You’ll get a picture with your map, flags and totals. No account or photo upload is needed.</p>
+  <h2>Can I make a map for just one year?</h2>
+  <p>The map here shows your all-time list. On iPhone, Nomentra can use the dates and locations in your photos to make a map for this year or last year. A country you mark by hand without a date only appears on your all-time map. <a href="../countries-visited-map/">See an example</a>.</p>
+
+  <section class="panel download-block" aria-labelledby="app">
+    <div>
+      <h2 id="app">Nomentra: Days Abroad Tracker</h2>
+      <p>Visa, tax and citizenship rules all depend on your days abroad. Nomentra counts them for you, from the photos on your iPhone.</p>
+      <small>The map and travel history are free. Trackers: 3 months free for eligible new subscribers. Renews annually unless cancelled. Requires an iPhone with iOS&nbsp;26 or later.</small>
+      <div class="store-line"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8&amp;ppid=ee1cc767-163d-445e-bf97-0a709afdec21"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download Nomentra on the App Store"></a><span class="scan-app"><img src="../assets/web_countries.png" width="141" height="141" alt="QR code to download Nomentra on the App Store">Scan with your iPhone</span></div>
+    </div>
+  </section>
+  <section aria-labelledby="next">
+    <h2 id="next">Related tools and guides</h2>
+    <ul class="guide-links">
+      <li><a href="../countries-visited-map/">Make a free travel map from your iPhone photos</a></li>
+      <li><a href="../travel-history-from-iphone-photos/">Rebuild your travel history from iPhone photos</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap site-foot">
+  <nav aria-label="Footer">
+    <a href="../rules/">Rules Nomentra tracks</a>
+    <a href="../schengen-calculator/">Schengen calculator</a>
+    <a href="../uk-ilr-citizenship-calculator/">UK ILR and citizenship calculator</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+  <span>© 2026 Ossian House Holding Ltd · Registered in Cyprus, HE 490388</span>
+  <p class="not-advice">Nomentra counts days from your records. It is not legal or tax advice.</p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "aa8c3af5af454097ade4d5692a07d11d"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
