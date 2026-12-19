@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>US States Visited Map: Free Map Maker | Nomentra</title>
+<meta name="description" content="Make a free map of US states you’ve visited. Tap the map or search all 50 states and Washington, DC. Save a picture for Instagram or share it with friends.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://nomentra.app/states/">
+<meta name="theme-color" content="#F3F0E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1521" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nomentra">
+<meta property="og:title" content="US States Visited Map: Free Map Maker | Nomentra">
+<meta property="og:description" content="Make a free map of US states you’ve visited. Tap the map or search all 50 states and Washington, DC. Save a picture for Instagram or share it with friends.">
+<meta property="og:url" content="https://nomentra.app/states/">
+<meta property="og:image" content="https://nomentra.app/assets/og-us-states.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nomentra’s “My USA, so far.” map with 17 states and Washington, DC highlighted in teal.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="US States Visited Map: Free Map Maker | Nomentra">
+<meta name="twitter:description" content="Make a free map of US states you’ve visited. Tap the map or search all 50 states and Washington, DC. Save a picture for Instagram or share it with friends.">
+<meta name="twitter:image" content="https://nomentra.app/assets/og-us-states.png">
+<meta name="twitter:image:alt" content="Nomentra’s “My USA, so far.” map with 17 states and Washington, DC highlighted in teal.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .map-frame canvas { touch-action: manipulation }
+  .map-editor .checks label { min-height: 46px }
+  .map-editor output b { font-size: clamp(23px, 3.35vw, 33px); font-variant-numeric: tabular-nums }
+  .map-editor output { margin-bottom: 12px }
+  .state-icon { width: 26px; height: 26px; flex: none; border-radius: 50%; box-shadow: 0 1px 3px #0b172a24; background-image: var(--icons); background-size: 234px auto }
+  .checks small { margin-left: auto; font-weight: 400; font-size: 13px; color: var(--ink-2) }
+  .map-editor .count-actions { flex-wrap: nowrap }
+  .map-editor .quiet { min-width: 0 }
+  .map-editor .quiet:disabled { cursor: default; opacity: .58 }
+  #map-hint:not([hidden]) { display:block; text-align:center; font-size:14px; color:var(--ink-2); min-height:1.5em; margin-top:6px }
+  @media(max-width:685px){
+    .country-page { padding-top: 0 }
+    .country-page .guide-path { display: none }
+    .country-page h1 { font-size: clamp(29px,8vw,34px) }
+    .country-page .intro { font-size: 16px; line-height: 1.4; margin-bottom: 12px }
+    .map-editor output { margin-bottom: 8px }
+    .map-editor label[for="find"] { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+    .map-frame { max-width: min(265px, 70vw) }
+    .country-page .map-tool { margin-top: 16px }
+    .map-format,.map-actions { max-width: 300px }
+    .map-editor { margin-top:8px }
+    .map-editor .checks { height: 13.5rem }
+  }
+</style>
+<meta name="apple-itunes-app" content="app-id=6806285118, affiliate-data=pt=129376137&amp;ct=website&amp;mt=8">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nomentra","item":"https://nomentra.app/"},{"@type":"ListItem","position":2,"name":"Calculators and guides","item":"https://nomentra.app/calculators/"},{"@type":"ListItem","position":3,"name":"How many US states have I visited?","item":"https://nomentra.app/states/"}]},{"@type":"WebApplication","name":"How many US states have I visited?","url":"https://nomentra.app/states/","description":"Make a free map of US states you’ve visited. Tap the map or search all 50 states and Washington, DC. Save a picture for Instagram or share it with friends.","applicationCategory":"TravelApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"Ossian House Holding Ltd"},"image":"https://nomentra.app/assets/og-us-states.png"}]}</script>
+<script defer src="../calculators/us-atlas.js"></script>
+<script defer src="../calculators/us-state-card.js"></script>
+<script defer src="../calculators/us-states.js"></script>
+<noscript><style>.map-print,.map-editor output,.map-editor>label,.map-editor #find,.map-editor .count-actions {display:none}.map-layout {display:block}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap site-head">
+  <a class="brand" href="../"><img src="../assets/icon-96.png" width="34" height="34" alt="">Nomentra</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../rules/">Rules</a>
+    <a href="../calculators/">Calculators</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap narrow doc country-page">
+  <p class="guide-path"><a href="../calculators/">Calculators and guides</a> / US states map</p>
+  <h1>How many US states have I visited?</h1>
+  <p class="intro">Tap the map or search the list. Save and share your US map for free.</p>
+  <section class="day-tool map-tool" aria-label="Make your US states map" id="map-tool">
+    <noscript>Turn on JavaScript to fill in the map, count states and save a picture. You can still use the checklist.</noscript>
+    <div class="map-layout">
+      <div class="map-print">
+        <div class="map-frame">
+          <canvas id="map" width="1080" height="1350" role="img" aria-label="US map. Use the state checklist to select places.">Use the state checklist to select places.</canvas>
+        </div>
+        <small id="map-hint" role="status" aria-atomic="true">Tap a state to add or remove it.</small>
+        <div class="map-format" role="radiogroup" aria-label="Instagram picture format">
+          <label><input type="radio" name="map-format" value="post" autocomplete="off" checked><span>Post <small>4:5</small></span></label>
+          <label><input type="radio" name="map-format" value="story" autocomplete="off" id="story"><span>Story <small>9:16</small></span></label>
+        </div>
+        <div class="map-actions">
+          <button type="button" id="share-map" hidden disabled>Share my map</button>
+          <button type="button" id="save-map" disabled>Download ↓</button>
+        </div>
+        <small id="map-status" role="status"></small>
+        <small id="map-error" role="alert" hidden>Couldn’t draw your map. The checklist still works. Reload to try again.</small>
+        <div class="map-prompt">
+          <div>
+            <h2>Did you forget one?</h2>
+            <p>See which states Nomentra finds in your iPhone photos.</p>
+            <div class="invite-store">
+              <div>
+                <a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download Nomentra on the App Store"></a>
+                <small>Requires iOS 26 or later.</small>
+              </div>
+              <span class="scan-app"><img src="../assets/app-store-qr.png" width="141" height="141" alt="QR code to download Nomentra on the App Store"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="map-editor" data-nosnippet>
+        <output id="total" aria-live="polite" aria-atomic="true"><b>0 states</b></output>
+        <label for="find">Find a state</label>
+        <input type="search" autocomplete="off" id="find" placeholder="State name or code">
+        <div class="tool-actions count-actions">
+          <button type="button" id="selected" class="quiet" aria-pressed="false" disabled>Show visited only</button>
+          <button type="button" id="reset" class="quiet" disabled>Clear all</button>
+        </div>
+        <div class="checks" role="group" aria-label="US states and Washington, DC" id="states">
+          <label><input type="checkbox" value="AL" autocomplete="off">Alabama<small aria-hidden="true">AL</small></label>
+          <label><input type="checkbox" value="AK" autocomplete="off">Alaska<small aria-hidden="true">AK</small></label>
+          <label><input type="checkbox" value="AZ" autocomplete="off">Arizona<small aria-hidden="true">AZ</small></label>
+          <label><input type="checkbox" value="AR" autocomplete="off">Arkansas<small aria-hidden="true">AR</small></label>
+          <label><input type="checkbox" value="CA" autocomplete="off">California<small aria-hidden="true">CA</small></label>
+          <label><input type="checkbox" value="CO" autocomplete="off">Colorado<small aria-hidden="true">CO</small></label>
+          <label><input type="checkbox" value="CT" autocomplete="off">Connecticut<small aria-hidden="true">CT</small></label>
+          <label><input type="checkbox" value="DE" autocomplete="off">Delaware<small aria-hidden="true">DE</small></label>
+          <label><input type="checkbox" value="FL" autocomplete="off">Florida<small aria-hidden="true">FL</small></label>
+          <label><input type="checkbox" value="GA" autocomplete="off">Georgia<small aria-hidden="true">GA</small></label>
+          <label><input type="checkbox" value="HI" autocomplete="off">Hawaii<small aria-hidden="true">HI</small></label>
+          <label><input type="checkbox" value="ID" autocomplete="off">Idaho<small aria-hidden="true">ID</small></label>
+          <label><input type="checkbox" value="IL" autocomplete="off">Illinois<small aria-hidden="true">IL</small></label>
+          <label><input type="checkbox" value="IN" autocomplete="off">Indiana<small aria-hidden="true">IN</small></label>
+          <label><input type="checkbox" value="IA" autocomplete="off">Iowa<small aria-hidden="true">IA</small></label>
+          <label><input type="checkbox" value="KS" autocomplete="off">Kansas<small aria-hidden="true">KS</small></label>
+          <label><input type="checkbox" value="KY" autocomplete="off">Kentucky<small aria-hidden="true">KY</small></label>
+          <label><input type="checkbox" value="LA" autocomplete="off">Louisiana<small aria-hidden="true">LA</small></label>
+          <label><input type="checkbox" value="ME" autocomplete="off">Maine<small aria-hidden="true">ME</small></label>
+          <label><input type="checkbox" value="MD" autocomplete="off">Maryland<small aria-hidden="true">MD</small></label>
+          <label><input type="checkbox" value="MA" autocomplete="off">Massachusetts<small aria-hidden="true">MA</small></label>
+          <label><input type="checkbox" value="MI" autocomplete="off">Michigan<small aria-hidden="true">MI</small></label>
+          <label><input type="checkbox" value="MN" autocomplete="off">Minnesota<small aria-hidden="true">MN</small></label>
+          <label><input type="checkbox" value="MS" autocomplete="off">Mississippi<small aria-hidden="true">MS</small></label>
+          <label><input type="checkbox" value="MO" autocomplete="off">Missouri<small aria-hidden="true">MO</small></label>
+          <label><input type="checkbox" value="MT" autocomplete="off">Montana<small aria-hidden="true">MT</small></label>
+          <label><input type="checkbox" value="NE" autocomplete="off">Nebraska<small aria-hidden="true">NE</small></label>
+          <label><input type="checkbox" value="NV" autocomplete="off">Nevada<small aria-hidden="true">NV</small></label>
+          <label><input type="checkbox" value="NH" autocomplete="off">New Hampshire<small aria-hidden="true">NH</small></label>
+          <label><input type="checkbox" value="NJ" autocomplete="off">New Jersey<small aria-hidden="true">NJ</small></label>
+          <label><input type="checkbox" value="NM" autocomplete="off">New Mexico<small aria-hidden="true">NM</small></label>
+          <label><input type="checkbox" value="NY" autocomplete="off">New York<small aria-hidden="true">NY</small></label>
+          <label><input type="checkbox" value="NC" autocomplete="off">North Carolina<small aria-hidden="true">NC</small></label>
+          <label><input type="checkbox" value="ND" autocomplete="off">North Dakota<small aria-hidden="true">ND</small></label>
+          <label><input type="checkbox" value="OH" autocomplete="off">Ohio<small aria-hidden="true">OH</small></label>
+          <label><input type="checkbox" value="OK" autocomplete="off">Oklahoma<small aria-hidden="true">OK</small></label>
+          <label><input type="checkbox" value="OR" autocomplete="off">Oregon<small aria-hidden="true">OR</small></label>
+          <label><input type="checkbox" value="PA" autocomplete="off">Pennsylvania<small aria-hidden="true">PA</small></label>
+          <label><input type="checkbox" value="RI" autocomplete="off">Rhode Island<small aria-hidden="true">RI</small></label>
+          <label><input type="checkbox" value="SC" autocomplete="off">South Carolina<small aria-hidden="true">SC</small></label>
+          <label><input type="checkbox" value="SD" autocomplete="off">South Dakota<small aria-hidden="true">SD</small></label>
+          <label><input type="checkbox" value="TN" autocomplete="off">Tennessee<small aria-hidden="true">TN</small></label>
+          <label><input type="checkbox" value="TX" autocomplete="off">Texas<small aria-hidden="true">TX</small></label>
+          <label><input type="checkbox" value="UT" autocomplete="off">Utah<small aria-hidden="true">UT</small></label>
+          <label><input type="checkbox" value="VT" autocomplete="off">Vermont<small aria-hidden="true">VT</small></label>
+          <label><input type="checkbox" value="VA" autocomplete="off">Virginia<small aria-hidden="true">VA</small></label>
+          <label><input type="checkbox" value="WA" autocomplete="off">Washington<small aria-hidden="true">WA</small></label>
+          <label><input type="checkbox" value="DC" autocomplete="off">Washington, DC<small aria-hidden="true">DC</small></label>
+          <label><input type="checkbox" value="WV" autocomplete="off">West Virginia<small aria-hidden="true">WV</small></label>
+          <label><input type="checkbox" value="WI" autocomplete="off">Wisconsin<small aria-hidden="true">WI</small></label>
+          <label><input type="checkbox" value="WY" autocomplete="off">Wyoming<small aria-hidden="true">WY</small></label>
+        </div>
+        <p id="empty" role="status" hidden>No matches. Try another state or abbreviation.</p>
+      </div>
+    </div>
+    <small class="map-note">Your choices stay in this tab. Download your map before leaving. Your selections won’t transfer to the app.</small>
+  </section>
+
+  <h2>Do road trips and airport stops count?</h2>
+  <p>It’s your map. One way to decide is to count a state if you’ve set foot outside the airport. If you’re comparing maps with friends, agree on the same rule first.</p>
+  <h2>Does Washington, DC count as a state?</h2>
+  <p>Washington, DC is a federal district. You can select it separately from Washington state. Visit California, Alaska, Hawaii and DC and your picture will say “3 states + DC”.</p>
+  <h2>How do I share my map on Instagram?</h2>
+  <p>Choose <strong>Post</strong> (1080 × 1350) or <strong>Story</strong> (1080 × 1920). Tap <strong>Share my map</strong> if available, or choose <strong>Download</strong> to save the picture. No account or photo upload is needed.</p>
+
+  <section class="panel download-block" aria-labelledby="app">
+    <div>
+      <h2 id="app">Nomentra: Days Abroad Tracker</h2>
+      <p>Visa, tax and citizenship rules all depend on your days abroad. Nomentra counts them for you, from the photos on your iPhone.</p>
+      <small>The map and travel history are free. Trackers: 3 months free for eligible new subscribers. Renews annually unless cancelled. Requires an iPhone with iOS&nbsp;26 or later.</small>
+      <div class="store-line"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download Nomentra on the App Store"></a><span class="scan-app"><img src="../assets/app-store-qr.png" width="141" height="141" alt="QR code to download Nomentra on the App Store">Scan with your iPhone</span></div>
+    </div>
+  </section>
+  <section aria-labelledby="next">
+    <h2 id="next">Related tools and guides</h2>
+    <ul class="guide-links">
+      <li><a href="../how-many-countries-have-i-visited/">Make a world map of the countries you’ve visited</a></li>
+      <li><a href="../travel-history-from-iphone-photos/">Rebuild your travel history from iPhone photos</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap site-foot">
+  <nav aria-label="Footer">
+    <a href="../rules/">Rules Nomentra tracks</a>
+    <a href="../schengen-calculator/">Schengen calculator</a>
+    <a href="../uk-ilr-citizenship-calculator/">UK ILR and citizenship calculator</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+  <span>© 2026 Ossian House Holding Ltd · Registered in Cyprus, HE 490388</span>
+  <p class="not-advice">Nomentra counts days from your records. It is not legal or tax advice.</p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "aa8c3af5af454097ade4d5692a07d11d"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
