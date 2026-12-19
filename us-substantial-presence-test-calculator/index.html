@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>US Substantial Presence Test Calculator | Nomentra</title>
+<meta name="description" content="Check the US substantial presence test for this year or last year. Enter three annual totals to see the 31-day minimum and the 183-day weighted total.">
+<link rel="canonical" href="https://nomentra.app/us-substantial-presence-test-calculator/">
+<meta name="theme-color" content="#F3F0E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1521" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nomentra">
+<meta property="og:title" content="US Substantial Presence Test Calculator | Nomentra">
+<meta property="og:description" content="Check the US substantial presence test for this year or last year. Enter three annual totals to see the 31-day minimum and the 183-day weighted total.">
+<meta property="og:url" content="https://nomentra.app/us-substantial-presence-test-calculator/">
+<meta property="og:image" content="https://nomentra.app/assets/og-us-tax.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="US substantial presence test. Three years of 120 days give 180 weighted days.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+<meta name="apple-itunes-app" content="app-id=6806285118, affiliate-data=pt=129376137&amp;ct=website&amp;mt=8">
+<meta name="twitter:title" content="US Substantial Presence Test Calculator | Nomentra">
+<meta name="twitter:description" content="Check the US substantial presence test for this year or last year. Enter three annual totals to see the 31-day minimum and the 183-day weighted total.">
+<meta name="twitter:image" content="https://nomentra.app/assets/og-us-tax.png">
+<meta name="twitter:image:alt" content="US substantial presence test. Three years of 120 days give 180 weighted days.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="stylesheet" href="../calculators/us-tools.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nomentra","item":"https://nomentra.app/"},{"@type":"ListItem","position":2,"name":"Calculators and guides","item":"https://nomentra.app/calculators/"},{"@type":"ListItem","position":3,"name":"US substantial presence test calculator","item":"https://nomentra.app/us-substantial-presence-test-calculator/"}]},{"@type":"WebApplication","name":"US substantial presence test calculator","description":"Check the US substantial presence test for this year or last year. Enter three annual totals to see the 31-day minimum and the 183-day weighted total.","url":"https://nomentra.app/us-substantial-presence-test-calculator/","image":"https://nomentra.app/assets/og-us-tax.png","operatingSystem":"Any","applicationCategory":"TravelApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<script defer src="../calculators/day-counts.js"></script>
+<script defer src="../calculators/us-days.js"></script>
+<script defer src="../calculators/us-tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap site-head">
+  <a class="brand" href="../"><img src="../assets/icon-96.png" width="34" height="34" alt="">Nomentra</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../rules/">Rules</a>
+    <a href="../calculators/">Calculators</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap narrow doc us-tools">
+  <p class="guide-path"><a href="../calculators/">Calculators and guides</a> / United States</p>
+  <h1>US substantial presence test calculator</h1>
+  <p class="intro">If you’re not a US citizen, use this calculator to check the day-count part of the US federal tax residency test for this year or last year.</p>
+  <p>Enter <strong>countable US days</strong> only. Part of a day generally counts. Read the <a href="https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test">IRS rules on days you can leave out</a> before entering your totals.</p>
+  <section class="day-tool us-total" id="tax" aria-labelledby="tool-title" data-nosnippet>
+    <div class="us-top">
+      <h2 id="tool-title">Your US days</h2>
+      <label for="year">Tax year <select id="year" autocomplete="off" disabled></select></label>
+    </div>
+    <noscript>Turn on JavaScript for the calculator, or use the worked example below.</noscript>
+    <div id="tax-body" hidden>
+      <label class="us-options" id="basis-label">What does your first total include?
+        <select id="basis" autocomplete="off"><option value="actual">Days through today</option><option value="estimate">Full-year estimate</option></select>
+      </label>
+      <p class="us-caption" id="entry-hint">Enter 0 for a year with no countable days. Leave unknown totals blank. Your entries stay in this tab.</p>
+      <div class="us-row">
+        <label for="days-0"><span id="year-0"></span> <small>Full weight</small></label>
+        <input id="days-0" type="text" inputmode="numeric" autocomplete="off" placeholder="Days" aria-describedby="entry-hint err-0">
+        <span class="us-part"><span id="part-0">—</span><small>weighted</small></span>
+        <p class="us-err" id="err-0" hidden></p>
+      </div>
+      <div class="us-row">
+        <label for="days-1"><span id="year-1"></span> <small>One third</small></label>
+        <input id="days-1" type="text" inputmode="numeric" autocomplete="off" placeholder="Days" aria-describedby="entry-hint err-1">
+        <span class="us-part"><span id="part-1">—</span><small>weighted</small></span>
+        <p class="us-err" id="err-1" hidden></p>
+      </div>
+      <div class="us-row">
+        <label for="days-2"><span id="year-2"></span> <small>One sixth</small></label>
+        <input id="days-2" type="text" inputmode="numeric" autocomplete="off" placeholder="Days" aria-describedby="entry-hint err-2">
+        <span class="us-part"><span id="part-2">—</span><small>weighted</small></span>
+        <p class="us-err" id="err-2" hidden></p>
+      </div>
+      <div class="us-answer" role="status" aria-atomic="true">
+        <p id="tax-label" class="us-kicker"></p>
+        <p id="total" class="us-big"></p>
+        <p id="outcome"></p>
+        <div class="us-check">
+          <span><strong id="minimum-name"></strong><span id="minimum-value"></span></span>
+          <div class="us-track" aria-hidden="true"><i id="minimum-bar"></i></div>
+        </div>
+        <div class="us-check">
+          <span><strong id="weighted-name"></strong><span id="weighted-value"></span></span>
+          <div class="us-track" aria-hidden="true"><i id="weighted-bar"></i></div>
+        </div>
+      </div>
+      <div class="us-clear">
+        <button class="quiet" id="sample" type="button">Try 120 days a year</button>
+        <button class="quiet" id="reset" type="button">Clear</button>
+      </div>
+    </div>
+  </section>
+  <p class="us-note">This checks two federal day thresholds only. Exceptions, other residency tests and treaties can change your tax position. State tax residency rules are separate.</p>
+  <section aria-labelledby="how">
+    <h2 id="how">How do 360 days become 180?</h2>
+    <p>Suppose you spent 120 countable days in the US in each of three years. For the year you’re checking, all 120 count. The previous year contributes 40 and the year before contributes 20.</p>
+    <div class="us-example"><b>120 + 40 + 20 = 180</b><p>That meets the 31-day minimum for the year you’re checking and falls three weighted days short of 183.</p></div>
+    <p>Both conditions must be met. Even 182⅚ weighted days is below 183. The calculator compares exact fractions.</p>
+    <details class="us-details">
+      <summary>Which days might I need to exclude?</summary>
+      <p>Some transit days, regular commuting from Canada or Mexico, certain medical circumstances and days as an exempt individual may qualify. Review the conditions and any filing requirements in <a href="https://www.irs.gov/publications/p519">IRS Publication 519</a>.</p>
+      <p>For this test, the United States includes the 50 states and Washington, DC. The IRS excludes US territories and US airspace. Check the <a href="https://www.irs.gov/individuals/international-taxpayers/substantial-presence-test">IRS definition</a> for details.</p>
+    </details>
+  </section>
+  <section aria-labelledby="track">
+    <h2 id="track">Need help finding the three totals?</h2>
+    <p>Start with your <a href="../us-travel-history/">US travel history</a>. In Nomentra, open <strong>US federal tax presence</strong> to review your counted days, record exclusions and see the weighted total.</p>
+  </section>
+
+  <section class="panel download-block" aria-labelledby="app">
+    <div>
+      <h2 id="app">Nomentra: Days Abroad Tracker</h2>
+      <p>Visa, tax and citizenship rules all depend on your days abroad. Nomentra counts them for you, from the photos on your iPhone.</p>
+      <small>Free to download. Trackers: 3 months free for eligible new subscribers. Renews annually unless cancelled. Requires iOS&nbsp;26 or later.</small>
+      <div class="store-line"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download Nomentra on the App Store"></a><span class="scan-app"><img src="../assets/app-store-qr.png" width="141" height="141" alt="QR code to download Nomentra on the App Store">Scan with your iPhone</span></div>
+    </div>
+  </section>
+  <section aria-labelledby="next">
+    <h2 id="next">Related tools and guides</h2>
+    <ul class="guide-links">
+      <li><a href="../us-travel-history/">Check your US travel history and I-94 dates</a></li>
+      <li><a href="../travel-history-from-iphone-photos/">Find missing travel dates in your iPhone photos</a></li>
+      <li><a href="../cyprus-60-day-calculator/">Count days in Cyprus</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap site-foot">
+  <nav aria-label="Footer">
+    <a href="../rules/">Rules Nomentra tracks</a>
+    <a href="../schengen-calculator/">Schengen calculator</a>
+    <a href="../uk-ilr-citizenship-calculator/">UK ILR and citizenship calculator</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+  <span>© 2026 Ossian House Holding Ltd · Registered in Cyprus, HE 490388</span>
+  <p class="not-advice">Nomentra counts days from your records. It is not legal or tax advice.</p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "aa8c3af5af454097ade4d5692a07d11d"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

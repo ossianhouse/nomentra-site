@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>US Travel History and I-94 Days Remaining | Nomentra</title>
+<meta name="description" content="Find your US arrivals, departures and latest I-94 on the official CBP website. Check for missing travel dates and compare your flight with your Admit Until Date.">
+<link rel="canonical" href="https://nomentra.app/us-travel-history/">
+<meta name="theme-color" content="#F3F0E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1521" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nomentra">
+<meta property="og:title" content="US Travel History and I-94 Days Remaining | Nomentra">
+<meta property="og:description" content="Find your US arrivals, departures and latest I-94 on the official CBP website. Check for missing travel dates and compare your flight with your Admit Until Date.">
+<meta property="og:url" content="https://nomentra.app/us-travel-history/">
+<meta property="og:image" content="https://nomentra.app/assets/og-us-history.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="US travel history. A March 17 departure is two days after a March 15 Admit Until Date.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+<meta name="apple-itunes-app" content="app-id=6806285118, affiliate-data=pt=129376137&amp;ct=website&amp;mt=8">
+<meta name="twitter:title" content="US Travel History and I-94 Days Remaining | Nomentra">
+<meta name="twitter:description" content="Find your US arrivals, departures and latest I-94 on the official CBP website. Check for missing travel dates and compare your flight with your Admit Until Date.">
+<meta name="twitter:image" content="https://nomentra.app/assets/og-us-history.png">
+<meta name="twitter:image:alt" content="US travel history. A March 17 departure is two days after a March 15 Admit Until Date.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="stylesheet" href="../calculators/us-tools.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nomentra","item":"https://nomentra.app/"},{"@type":"ListItem","position":2,"name":"Calculators and guides","item":"https://nomentra.app/calculators/"},{"@type":"ListItem","position":3,"name":"How to check your US travel history","item":"https://nomentra.app/us-travel-history/"}]},{"@type":"WebApplication","name":"How to check your US travel history","description":"Find your US arrivals, departures and latest I-94 on the official CBP website. Check for missing travel dates and compare your flight with your Admit Until Date.","url":"https://nomentra.app/us-travel-history/","image":"https://nomentra.app/assets/og-us-history.png","operatingSystem":"Any","applicationCategory":"TravelApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<script defer src="../calculators/day-counts.js"></script>
+<script defer src="../calculators/us-days.js"></script>
+<script defer src="../calculators/us-tools.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap site-head">
+  <a class="brand" href="../"><img src="../assets/icon-96.png" width="34" height="34" alt="">Nomentra</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="../rules/">Rules</a>
+    <a href="../calculators/">Calculators</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap narrow doc us-tools">
+  <p class="guide-path"><a href="../calculators/">Calculators and guides</a> / United States</p>
+  <h1>How to check your US travel history</h1>
+  <p class="intro">US Customs and Border Protection (CBP) keeps arrival and departure records for visitors. Start on the official I-94 website.</p>
+  <p><a href="https://www.usa.gov/arrival-departure-record">Who needs an I-94?</a> US citizens, returning US permanent residents, people entering on immigrant visas and most Canadian citizens visiting or in transit generally don’t need one.</p>
+  <div class="us-actions">
+    <a class="go" href="https://i94.cbp.dhs.gov/">Open the official I-94 site ↗</a>
+    <a href="#check">Check days remaining</a>
+  </div>
+  <p class="us-step"><strong>Travel history</strong><span>Look for your trips to and from the US over the past 10 years. Some crossings may be missing.</span></p>
+  <p class="us-step"><strong>Most recent I-94</strong><span>Find the admission record for your latest entry. Look for the <strong>Admit Until Date</strong> or the letters <strong>D/S</strong>.</span></p>
+  <p class="us-step"><strong>View Compliance</strong><span>If you entered under the Visa Waiver Program or Guam Visa Waiver, choose <a href="https://i94.cbp.dhs.gov/">View Compliance on the I-94 site</a> to check your admission status. <a href="https://i94.cbp.dhs.gov/help">Check eligibility with CBP</a>.</span></p>
+  <p class="us-caption">Keep passport details on the government site. Nomentra has no access to your official records. <a href="https://www.help.cbp.gov/s/article/Article-1332?language=en_US">Can’t find your I-94?</a></p>
+  <section class="day-tool" aria-labelledby="check" id="history">
+    <h2 id="check">How many days are left on my I-94?</h2>
+    <p>Use the current date on your admission record, including any later official changes. Your visa or ESTA expiration date can be different.</p>
+    <noscript>Turn on JavaScript for the date comparison. The official links and examples work without it.</noscript>
+    <div id="history-body" data-nosnippet hidden>
+      <label class="us-options">What does your record show?
+        <select id="mode" autocomplete="off">
+          <option value="date">A fixed date</option>
+          <option value="ds">D/S (duration of status)</option>
+          <option value="unknown">I’m not sure</option>
+        </select>
+      </label>
+      <div id="date-fields" class="us-dates">
+        <label>Admit Until Date<input type="date" id="end" min="2000-01-01" max="9999-12-31" autocomplete="off"></label>
+        <label>Departure (optional)<input type="date" id="flight" min="2000-01-01" max="9999-12-31" autocomplete="off"></label>
+      </div>
+      <div class="us-answer" role="status" aria-atomic="true">
+        <p class="us-kicker" id="today"></p>
+        <p class="us-big" id="balance"></p>
+        <p id="comparison"></p>
+      </div>
+      <div class="us-clear"><button class="quiet" type="button" id="reset">Clear</button></div>
+    </div>
+    <p class="us-caption">Dates stay in this tab. This compares calendar dates only. It cannot determine your immigration status or permission to stay.</p>
+  </section>
+  <p>If you see <strong>D/S</strong>, your record gives a duration of status instead of a fixed end date. There’s no date to count down to here. Read the <a href="https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/visa-expiration-date.html">State Department’s guidance on admission</a>.</p>
+  <div class="us-example"><b>March 15 or March 17?</b><p>If your current record says March 15 and your flight is on March 17, your flight is two days after the date on your record.</p></div>
+  <section aria-labelledby="missing">
+    <h2 id="missing">What if a departure is missing?</h2>
+    <p>Imagine CBP shows an arrival on June 4 and no departure. You have a photo in Seattle on June 9 and another in Vancouver on June 11. Those are clues about where you were. They don’t tell you exactly when you crossed.</p>
+    <p>Check tickets, boarding passes or other dated records before filling the gap in your own calendar. Some land departures may be missing from the official history. See <a href="https://www.usa.gov/arrival-departure-record">USA.gov’s I-94 guidance</a> and <a href="https://www.help.cbp.gov/s/article/Article-1332?language=en_US">CBP’s retrieval help</a>.</p>
+    <h2>Keep a personal record on your iPhone</h2>
+    <p>Open the United States in Nomentra to review your visits. Compare the dates with your documents and correct gaps in your calendar. Changes in the app stay separate from your official record.</p>
+    <p>If you’re checking US tax days, use the <a href="../us-substantial-presence-test-calculator/">substantial presence test calculator</a>. It uses annual day totals, not your admission deadline.</p>
+  </section>
+
+  <section class="panel download-block" aria-labelledby="app">
+    <div>
+      <h2 id="app">Nomentra: Days Abroad Tracker</h2>
+      <p>Visa, tax and citizenship rules all depend on your days abroad. Nomentra counts them for you, from the photos on your iPhone.</p>
+      <small>Free to download. Trackers: 3 months free for eligible new subscribers. Renews annually unless cancelled. Requires iOS&nbsp;26 or later.</small>
+      <div class="store-line"><a class="store-badge" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=website&amp;mt=8"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download Nomentra on the App Store"></a><span class="scan-app"><img src="../assets/app-store-qr.png" width="141" height="141" alt="QR code to download Nomentra on the App Store">Scan with your iPhone</span></div>
+    </div>
+  </section>
+  <section aria-labelledby="next">
+    <h2 id="next">Related tools and guides</h2>
+    <ul class="guide-links">
+      <li><a href="../travel-history-from-iphone-photos/">Rebuild travel history from your iPhone photos</a></li>
+      <li><a href="../us-substantial-presence-test-calculator/">Check the US substantial presence test</a></li>
+      <li><a href="../how-many-countries-have-i-visited/">Make a map of the countries you’ve visited</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap site-foot">
+  <nav aria-label="Footer">
+    <a href="../rules/">Rules Nomentra tracks</a>
+    <a href="../schengen-calculator/">Schengen calculator</a>
+    <a href="../uk-ilr-citizenship-calculator/">UK ILR and citizenship calculator</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../support/">Support</a>
+  </nav>
+  <span>© 2026 Ossian House Holding Ltd · Registered in Cyprus, HE 490388</span>
+  <p class="not-advice">Nomentra counts days from your records. It is not legal or tax advice.</p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "aa8c3af5af454097ade4d5692a07d11d"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
