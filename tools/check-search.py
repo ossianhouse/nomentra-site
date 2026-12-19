@@ -18,6 +18,7 @@ UK = '730c2898-b231-433c-b997-b32a4fab4d97'
 MAP = 'ee1cc767-163d-445e-bf97-0a709afdec21'
 # All campaigns are pooled. The product page controls the screenshots.
 PRODUCTS = {
+    'states': None,
     'schengen': SCHENGEN,
     'cyprus-schengen': SCHENGEN,
     'schengen-calculator': SCHENGEN,
@@ -34,6 +35,7 @@ PRODUCTS = {
     'rules': None,
 }
 QR_FILES = {
+    'states': 'app-store-qr.png',
     'schengen': 'web_schengen.png',
     'cyprus-schengen': 'web_schengen.png',
     'schengen-calculator': 'web_schengen.png',
@@ -140,10 +142,12 @@ for bot in ('googlebot', 'bingbot'):
             assert not {'noindex', 'none', 'nofollow'}.intersection(directives), (bot, url, directives)
     assert robots.can_fetch(bot, BASE + 'sitemap.xml'), (bot, 'Blocked sitemap')
 
-for slug, kind in [('how-many-countries-have-i-visited', 'WebApplication'), ('countries-visited-map', 'WebPage')]:
+for slug, kind in [('how-many-countries-have-i-visited', 'WebApplication'), ('countries-visited-map', 'WebPage'),
+                   ('states', 'WebApplication')]:
     url = BASE + slug + '/'
     page = pages[url]
-    assert any(urljoin(BASE, href) == url for href, _ in pages[BASE].links), ('Missing homepage link', url)
+    parent = BASE + 'calculators/' if slug == 'states' else BASE
+    assert any(urljoin(parent, href) == url for href, _ in pages[parent].links), ('Missing map link', url)
     entries = [item for item in page.structured if item.get('@type') == kind]
     assert len(entries) == 1 and entries[0]['url'] == url, ('Map structured URL', url)
     assert entries[0]['description'] == page.meta['description'] == page.meta['og:description'] == page.meta['twitter:description'], url
@@ -198,7 +202,7 @@ while queue:
     if slug in QR_FILES:
         path = ROOT / 'assets' / QR_FILES[slug]
         # The map invitation and the download panel use the same map QR.
-        expected_uses = 2 if slug == 'how-many-countries-have-i-visited' else 1
+        expected_uses = 2 if slug in ('how-many-countries-have-i-visited', 'states') else 1
         assert page.images.count('../assets/' + path.name) == expected_uses, ('QR image', url)
         assert path.is_file() or args.write_qr, path
         # Several guides use the same file. Decode it once and check every destination.

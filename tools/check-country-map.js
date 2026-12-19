@@ -64,3 +64,6 @@ const destinations=Array.from(guide.matchAll(/<option value="([A-Z]{2})"/g),m=>m
 assert.deepEqual(destinations.sort(),[...members,'CY','GB','IE'].sort());
 assert(guide.indexOf('id="choice"') < guide.indexOf('class="sc-actions"'));
 console.log('Passed: static Schengen map, 29 visible names and 32 destination choices.');
+
+// The US tool shares the app’s own display roster.
+require('./check-us-map.js');

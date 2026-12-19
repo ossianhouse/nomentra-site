@@ -26,6 +26,7 @@ LINE = ('Visa, tax and citizenship rules all depend on your days abroad. '
 HEADLINE = 'How many days were you abroad this year?'
 SHARE_ALT = 'Nomentra. ' + HEADLINE
 MAP_TITLES = {
+    'states/index.html': 'US States Visited Map: Free Map Maker | Nomentra',
     'how-many-countries-have-i-visited/index.html': 'Countries Visited Map: Free Travel Map Maker | Nomentra',
     'countries-visited-map/index.html': 'Make a Travel Map from Your iPhone Photos | Nomentra',
 }
@@ -82,15 +83,19 @@ for rel in APP_SECTION_PAGES:
 if f'<h1>{HEADLINE}</h1>' not in read('tools/og.html'):
     problems.append('tools/og.html: the sharing image does not show the headline (redraw assets/og.png after fixing)')
 
-header = (ROOT / MAP_IMAGE).read_bytes()[:24]
-if not header.startswith(b'\x89PNG\r\n\x1a\n') or header[16:24] != struct.pack('>II', 1200, 630):
-    problems.append(f'{MAP_IMAGE}: expected a 1200 × 630 PNG')
 for rel, title in MAP_TITLES.items():
+    image, alt = MAP_IMAGE, MAP_ALT
+    if rel == 'states/index.html':
+        image = 'assets/og-us-states.png'
+        alt = 'Nomentra’s “My USA, so far.” map with 17 states and Washington, DC highlighted in teal.'
+    header = (ROOT / image).read_bytes()[:24]
+    if not header.startswith(b'\x89PNG\r\n\x1a\n') or header[16:24] != struct.pack('>II', 1200, 630):
+        problems.append(f'{image}: expected a 1200 × 630 PNG')
     text = read(rel)
     if f'<title>{title}</title>' not in text:
         problems.append(f'{rel}: expected the title "{title}"')
     for attr, prefix in [('property', 'og'), ('name', 'twitter')]:
-        for tag, value in [('title', title), ('image', 'https://nomentra.app/' + MAP_IMAGE), ('image:alt', MAP_ALT)]:
+        for tag, value in [('title', title), ('image', 'https://nomentra.app/' + image), ('image:alt', alt)]:
             if meta(text, attr, f'{prefix}:{tag}') != value:
                 problems.append(f'{rel}: incorrect {prefix}:{tag}')
     if (meta(text, 'property', 'og:image:width'), meta(text, 'property', 'og:image:height')) != ('1200', '630'):

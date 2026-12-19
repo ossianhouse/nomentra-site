@@ -226,3 +226,11 @@ The reviewed site was published from [3e3ee7e](https://github.com/ossianhouse/no
 | Bing Webmaster Tools | Resubmitted on 16 December. At the 11:04 SAST check it was processing and still showed 7 URLs from the 14 December crawl. | All three addresses appeared in URL Submission on 16 December at 11:04 SAST. The daily submission counter rose to 3. |
 
 The services accepted the requests. Index coverage for the new pages remains to be confirmed. The 7-day and 28-day comparison dates are 23 December 2026 and 13 January 2027.
+
+## US states map
+
+The [free states map](states/index.html) uses the app’s 50 state shapes and Washington, DC, including the Alaska and Hawaii insets. DC has its own marker and stays outside the state count. The map and searchable list share one temporary selection. The Post and Story downloads are local PNGs. Every visitor receives the same assets, including a single sheet of the 51 Nomentra illustrations.
+
+Run node tools/build-us-map.cjs ../Nomentra-clean with sharp to reproduce calculators/us-atlas.js and the 1200 × 630 preview. The generator reads commit 85c63b968, checks the state artwork hashes and follows USMapProjectionGeometry revision 2. The [Natural Earth map data](https://www.naturalearthdata.com/about/terms-of-use/) is public domain. The source and illustration provenance are in the app repository’s docs/plan/us-map-display-resource-2026-10-06.md and docs/ideas/14 US focus/State-Icon-Designs/collection-set-2026-10-06/README.md.
+
+The store banner, links and both QR placements use the standard App Store destination with ct=website. The world custom page describes countries. Run the four site checks before publication. The country-map check includes tools/check-us-map.js.
