@@ -101,3 +101,5 @@ assert.equal(monthDays(2026,5,winter,null,plan)[29].state,'plan');
 assert.equal(monthDays(2026,6,winter,null,plan).filter(d=>d.state==='plan').length,13);
 assert.equal(monthDays(2026,6,[],null,null).filter(d=>d.state).length,0);
 console.log('Calendar highlights, year splits, leap days and planned stays passed.');
+
+require('./check-us-days.js');

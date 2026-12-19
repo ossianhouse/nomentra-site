@@ -25,6 +25,14 @@ LINE = ('Visa, tax and citizenship rules all depend on your days abroad. '
 # The site's own headline, used on the sharing image.
 HEADLINE = 'How many days were you abroad this year?'
 SHARE_ALT = 'Nomentra. ' + HEADLINE
+US_PREVIEWS = {
+    'us-substantial-presence-test-calculator/index.html': (
+        'US Substantial Presence Test Calculator | Nomentra', 'assets/og-us-tax.png',
+        'US substantial presence test. Three years of 120 days give 180 weighted days.'),
+    'us-travel-history/index.html': (
+        'US Travel History and I-94 Days Remaining | Nomentra', 'assets/og-us-history.png',
+        'US travel history. A March 17 departure is two days after a March 15 Admit Until Date.'),
+}
 MAP_TITLES = {
     'states/index.html': 'US States Visited Map: Free Map Maker | Nomentra',
     'how-many-countries-have-i-visited/index.html': 'Countries Visited Map: Free Travel Map Maker | Nomentra',
@@ -83,11 +91,14 @@ for rel in APP_SECTION_PAGES:
 if f'<h1>{HEADLINE}</h1>' not in read('tools/og.html'):
     problems.append('tools/og.html: the sharing image does not show the headline (redraw assets/og.png after fixing)')
 
-for rel, title in MAP_TITLES.items():
+PREVIEWS = {**MAP_TITLES, **{name: spec[0] for name, spec in US_PREVIEWS.items()}}
+for rel, title in PREVIEWS.items():
     image, alt = MAP_IMAGE, MAP_ALT
     if rel == 'states/index.html':
         image = 'assets/og-us-states.png'
         alt = 'Nomentra’s “My USA, so far.” map with 17 states and Washington, DC highlighted in teal.'
+    if rel in US_PREVIEWS:
+        _, image, alt = US_PREVIEWS[rel]
     header = (ROOT / image).read_bytes()[:24]
     if not header.startswith(b'\x89PNG\r\n\x1a\n') or header[16:24] != struct.pack('>II', 1200, 630):
         problems.append(f'{image}: expected a 1200 × 630 PNG')
@@ -107,7 +118,7 @@ for path in sorted(ROOT.rglob('*.html')):
         continue
     text = path.read_text(encoding='utf-8')
     alt = meta(text, 'property', 'og:image:alt')
-    if rel not in MAP_TITLES and alt is not None and alt != SHARE_ALT:
+    if rel not in PREVIEWS and alt is not None and alt != SHARE_ALT:
         problems.append(f'{rel}: og:image:alt is not "{SHARE_ALT}"')
     for old in RETIRED:
         if old in text:

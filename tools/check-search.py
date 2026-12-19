@@ -18,6 +18,8 @@ UK = '730c2898-b231-433c-b997-b32a4fab4d97'
 MAP = 'ee1cc767-163d-445e-bf97-0a709afdec21'
 # All campaigns are pooled. The product page controls the screenshots.
 PRODUCTS = {
+    'us-substantial-presence-test-calculator': None,
+    'us-travel-history': None,
     'states': None,
     'schengen': SCHENGEN,
     'cyprus-schengen': SCHENGEN,
@@ -35,6 +37,8 @@ PRODUCTS = {
     'rules': None,
 }
 QR_FILES = {
+    'us-substantial-presence-test-calculator': 'app-store-qr.png',
+    'us-travel-history': 'app-store-qr.png',
     'states': 'app-store-qr.png',
     'schengen': 'web_schengen.png',
     'cyprus-schengen': 'web_schengen.png',
@@ -153,6 +157,16 @@ for slug, kind in [('how-many-countries-have-i-visited', 'WebApplication'), ('co
     assert entries[0]['description'] == page.meta['description'] == page.meta['og:description'] == page.meta['twitter:description'], url
     assert entries[0]['image'] == page.meta['og:image'], ('Map image', url)
     assert all(robots.can_fetch(bot, entries[0]['image']) for bot in ('googlebot', 'bingbot')), url
+for slug in ('us-substantial-presence-test-calculator', 'us-travel-history'):
+    url = BASE + slug + '/'
+    page = pages[url]
+    for parent in ('calculators/', 'travel-history-from-iphone-photos/'):
+        assert any(urljoin(BASE + parent, href) == url for href, _ in pages[BASE + parent].links), (parent, url)
+    apps = [item for item in page.structured if item.get('@type') == 'WebApplication']
+    assert len(apps) == 1 and apps[0]['url'] == url, url
+    assert apps[0]['description'] == page.meta['description'] == page.meta['og:description'] == page.meta['twitter:description'], url
+    assert apps[0]['image'] == page.meta['og:image'], url
+    assert all(robots.can_fetch(bot, apps[0]['image']) for bot in ('googlebot', 'bingbot')), url
 assert len({p.title for p in pages.values()}) == len(pages), 'Duplicate title'
 assert len({p.meta['description'] for p in pages.values()}) == len(pages), 'Duplicate description'
 assert all(BASE + slug + '/' in pages for slug in PRODUCTS)
