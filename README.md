@@ -1,10 +1,13 @@
 # nomentra.app
 
-Static website for Nomentra with plain HTML and a shared stylesheet. No build step and no cookies. Each page uses Cloudflare Web Analytics to count visits without cookies, as described on the privacy page. The homepage video, six free tools and Schengen country picker use local JavaScript. Dates and countries stay in the browser. Only the UK absence tool offers optional local saving.
+Static website for Nomentra with plain HTML and a shared stylesheet. No build step and no cookies. Each page uses Cloudflare Web Analytics to count visits without cookies, as described on the privacy page. The homepage video, free tools and Schengen country picker use local JavaScript. Dates, day totals and selected places stay in the browser. Only the UK absence tool offers optional local saving.
 
 | Path | Page |
 |---|---|
 | `index.html` | Homepage — https://nomentra.app/ |
+| `states/index.html` | US states and DC map with Post and Story exports |
+| `us-substantial-presence-test-calculator/index.html` | Three-year US federal tax day calculation |
+| `us-travel-history/index.html` | US travel history guide and I-94 date check |
 | `schengen/index.html` | Map and list of the 29 Schengen countries, linked from the Calculators and guides directory |
 | `cyprus-schengen/index.html` | Cyprus membership update and a dated example of travel between Greece and Cyprus |
 | `privacy/index.html` | Privacy Policy — https://nomentra.app/privacy |
