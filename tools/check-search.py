@@ -18,6 +18,8 @@ UK = '730c2898-b231-433c-b997-b32a4fab4d97'
 MAP = 'ee1cc767-163d-445e-bf97-0a709afdec21'
 # All campaigns are pooled. The product page controls the screenshots.
 PRODUCTS = {
+    'schengen': SCHENGEN,
+    'cyprus-schengen': SCHENGEN,
     'schengen-calculator': SCHENGEN,
     'schengen-return-date': SCHENGEN,
     'schengen-for-british-passport-holders': SCHENGEN,
@@ -32,6 +34,8 @@ PRODUCTS = {
     'rules': None,
 }
 QR_FILES = {
+    'schengen': 'web_schengen.png',
+    'cyprus-schengen': 'web_schengen.png',
     'schengen-calculator': 'web_schengen.png',
     'schengen-return-date': 'web_return.png',
     'uk-ilr-citizenship-calculator': 'web_uk_absence.png',
@@ -109,6 +113,22 @@ for path in ROOT.glob('*/index.html'):
     pages[BASE + path.parent.name + '/'] = Page(path)
 urls = [item.text for item in ET.parse(ROOT / 'sitemap.xml').findall('.//{*}loc')]
 assert sorted(urls) == sorted(pages), 'Sitemap differs from public pages'
+for parent, child in [('calculators', 'schengen'), ('schengen', 'cyprus-schengen'),
+                      ('cyprus-schengen', 'schengen')]:
+    url = BASE + parent + '/'
+    assert any(urlsplit(urljoin(url, link)).path == '/' + child + '/'
+               for link, _ in pages[url].links), ('Missing guide link', parent, child)
+for slug in ('schengen', 'cyprus-schengen'):
+    page = pages[BASE + slug + '/']
+    assert page.title == page.meta['og:title'] == page.meta['twitter:title'], slug
+    assert page.meta['description'] == page.meta['og:description'] == page.meta['twitter:description'], slug
+    assert any(urljoin(BASE + slug + '/', link) == BASE + 'schengen-calculator/'
+               for link, _ in page.links), ('Missing date check', slug)
+guide = pages[BASE + 'schengen/']
+for anchor in ('new-year', 'spain-france', 'outside-schengen', 'return-after-90', 'overstay'):
+    assert anchor in guide.ids, ('Missing traveller question', anchor)
+assert any(urljoin(BASE + 'schengen/', href) == BASE + 'schengen-return-date/'
+           for href, _ in guide.links), 'Missing Schengen return planner'
 robots = RobotFileParser()
 robots.parse((ROOT / 'robots.txt').read_text(encoding='utf-8').splitlines())
 assert BASE + 'sitemap.xml' in (robots.site_maps() or []), 'Missing sitemap in robots.txt'
@@ -133,7 +153,7 @@ assert len({p.title for p in pages.values()}) == len(pages), 'Duplicate title'
 assert len({p.meta['description'] for p in pages.values()}) == len(pages), 'Duplicate description'
 assert all(BASE + slug + '/' in pages for slug in PRODUCTS)
 assert pages[BASE].install_urls == [STORE], 'Homepage installUrl must carry the website label'
-qr_args = []
+qr_targets = {}
 links = banners = 0
 seen, queue = set(), [BASE]
 while queue:
@@ -181,14 +201,17 @@ while queue:
         expected_uses = 2 if slug == 'how-many-countries-have-i-visited' else 1
         assert page.images.count('../assets/' + path.name) == expected_uses, ('QR image', url)
         assert path.is_file() or args.write_qr, path
-        qr_args.extend((str(path), target_link))
+        # Several guides use the same file. Decode it once and check every destination.
+        previous = qr_targets.setdefault(str(path), target_link)
+        assert previous == target_link, ('Conflicting QR destinations', slug)
 
 assert seen == set(pages), 'Unreachable pages: ' + str(set(pages) - seen)
-assert len(qr_args) == 2 * len(QR_FILES)
+assert len(qr_targets) == len(set(QR_FILES.values()))
 print(f'Passed: {len(pages)} linked pages, sitemap, Googlebot and Bingbot access, map metadata, '
       f'{links} App Store links and {banners} banners under ct=website.', flush=True)
 if sys.platform == 'darwin' and shutil.which('swift'):
     mode = ['--write-qr'] if args.write_qr else []
+    qr_args = [part for pair in qr_targets.items() for part in pair]
     subprocess.run(['swift', str(ROOT / 'tools/check-store-qr.swift'), *mode, *qr_args], check=True)
 elif args.write_qr:
     parser.error('Rebuilding QR codes requires macOS with Swift')

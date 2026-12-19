@@ -5,6 +5,26 @@ const schengen = require('../schengen-calculator/calc.js');
 const uk = require('../uk-ilr-citizenship-calculator/calc.js');
 const pair = (a,b) => [day(a),day(b)];
 
+// Athens to Larnaca and back. Each travel day includes time in Greece.
+const saturdays = ['2026-12-05', '2026-12-12'].map(date => pair(date, date));
+assert.equal(saturdays[1][0] - saturdays[0][0] - 1, 6);
+assert.equal(schengen.count(saturdays, day('2026-12-12')).used, 2);
+
+// Guide examples. A new year and a change of country both keep past days.
+const autumn = [pair('2026-10-01','2026-11-30')];
+assert.equal(schengen.count(autumn, day('2027-01-01')).left, 29);
+for (const [end, total] of [['2027-01-29',90],['2027-01-30',91]]) {
+  const visit = [...autumn, pair('2027-01-01',end)];
+  assert.equal(schengen.count(visit, day(end)).used, total);
+}
+const spainFrance = [pair('2027-01-01','2027-03-01'), pair('2027-03-02','2027-03-31')];
+assert.equal(schengen.count(spainFrance, day('2027-03-31')).used, 90);
+assert.equal(schengen.count([spainFrance[0],pair('2027-03-01','2027-03-31')], day('2027-03-31')).used, 90);
+const fullStay = [pair('2026-10-03','2026-12-31')];
+assert.equal(schengen.count(fullStay, day('2026-12-31')).used, 90);
+assert.equal(iso(nextStay(fullStay, day('2027-01-01'), 1)), '2027-04-01');
+assert.equal(iso(nextStay(fullStay, day('2027-01-01'), 90)), '2027-04-01');
+
 assert.equal(day('2026-02-29'), null);
 assert.equal(iso(day('2024-02-29')), '2024-02-29');
 const april = [pair('2026-04-03','2026-04-07')];

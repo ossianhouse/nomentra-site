@@ -1,10 +1,12 @@
 # nomentra.app
 
-Static website for Nomentra: plain HTML and one stylesheet. No build step and no cookies. One third-party file: the Cloudflare Web Analytics script on every page, which counts visits without cookies (added 28 November 2026 at the owner's request; described on the privacy page). The homepage video and six free tools use local JavaScript. Dates and countries stay in the browser. Only the UK absence tool offers optional local saving.
+Static website for Nomentra with plain HTML and a shared stylesheet. No build step and no cookies. Each page uses Cloudflare Web Analytics to count visits without cookies, as described on the privacy page. The homepage video, six free tools and Schengen country picker use local JavaScript. Dates and countries stay in the browser. Only the UK absence tool offers optional local saving.
 
 | Path | Page |
 |---|---|
 | `index.html` | Homepage — https://nomentra.app/ |
+| `schengen/index.html` | Map and list of the 29 Schengen countries, linked from the Calculators and guides directory |
+| `cyprus-schengen/index.html` | Cyprus membership update and a dated example of travel between Greece and Cyprus |
 | `privacy/index.html` | Privacy Policy — https://nomentra.app/privacy |
 | `support/index.html` | Support — https://nomentra.app/support |
 | `404.html` | Not-found page (served by GitHub Pages) |
@@ -14,6 +16,16 @@ Static website for Nomentra: plain HTML and one stylesheet. No build step and no
 | `captures/` | Local only (ignored by Git, so never published): the PNG captures the tool reads |
 | `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png` | Icons, made from the app's `AppIcon-Light-1024.png` |
 | `CNAME`, `.nojekyll`, `robots.txt` | GitHub Pages custom domain, no Jekyll processing, allow indexing |
+
+## Schengen map and Cyprus article · 18 December 2026
+
+Both pages load `schengen/guide.css` alongside the shared sheet. The map and full list are in the HTML. The optional `schengen/map.js` lets visitors check the 29 members plus Cyprus, Ireland and the UK with the keyboard or pointer. It sends and saves no selections. Member outlines reuse the site's Natural Earth geometry from `calculators/world.js`, with small markers for Liechtenstein and Malta. The Cyprus coast photograph is [Rob Mowe’s image on Pexels](https://www.pexels.com/photo/scenic-twilight-view-of-kouklia-beach-in-cyprus-29022020/), copied unchanged from the app’s licensed catalogue.
+
+Before release, monthly while featured and after a Council announcement, the website editor should recheck the [Council list](https://www.consilium.europa.eu/en/policies/schengen-area/), the [Council decision of 15 December](https://data.consilium.europa.eu/doc/document/ST-17054-2026-INIT/en/pdf), [Cyprus entry requirements](https://www.gov.uk/foreign-travel-advice/cyprus/entry-requirements) and [UK guidance on separate limits](https://www.gov.uk/travel-to-eu-schengen-area). Record the date on both pages. The December decision closed evaluation plans. A separate decision is needed for full membership. Preserve the historical 5–12 December example and review any future effective date separately with the app team.
+
+The [five questions](schengen/index.html#questions) cover New Year, shared days in Spain and France, non-members, return dates and overstays. Keep the first and outside-country answers open on load. The answers use native HTML disclosures. Recheck the [Commission’s calculator guidance](https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/short-stay-calculator_en) and [EU overstay guidance](https://travel-europe.europa.eu/en/ees/faq) before release. Consequences depend on national rules and individual circumstances.
+
+Run the four checks below. The map check compares all names to the existing calculator and checks the static member shapes and country choices. The date check covers both Saturdays, the year boundary, overlapping visits, day 91 and the first return after 90 consecutive days. Both pages use the Schengen product page and the existing `web_schengen.png`. The website campaign combines all pages, so it cannot attribute a download to a particular guide.
 
 ## Sources
 

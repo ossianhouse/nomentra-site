@@ -41,6 +41,7 @@ RETIRED = [
 ]
 # Pages whose section about the app must open with the name and the line.
 APP_SECTION_PAGES = ['rules/index.html', 'schengen-calculator/index.html',
+                     'schengen/index.html', 'cyprus-schengen/index.html',
                      'uk-ilr-citizenship-calculator/index.html', 'tools/rules-page/rules-template.html']
 
 problems = []

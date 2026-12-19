@@ -48,3 +48,19 @@ for (const story of [false,true]) {
   }
 }
 console.log('Passed 197 countries, continent mapping, flag dimensions and 396 post and Story layouts.');
+
+// The country list and map are delivered as HTML, even without the selector script.
+const guide=fs.readFileSync('schengen/index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'');
+const calculator=fs.readFileSync('schengen-calculator/index.html','utf8');
+const namesIn=page=>Array.from(page.match(/<ul class="countries">([\s\S]*?)<\/ul>/)[1]
+  .matchAll(/<\/span>([^<]+)<\/li>/g),m=>m[1]);
+const openGuide=guide.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,'');
+const expected=namesIn(calculator);
+assert.equal(new Set(expected).size,29);
+assert.deepEqual(namesIn(openGuide),expected);
+const members=Array.from(openGuide.matchAll(/class="member" data-code="([A-Z]{2})"/g),m=>m[1]);
+assert.deepEqual(members.sort(), 'AT BE BG CH CZ DE DK EE ES FI FR GR HR HU IS IT LI LT LU LV MT NL NO PL PT RO SE SI SK'.split(' '));
+const destinations=Array.from(guide.matchAll(/<option value="([A-Z]{2})"/g),m=>m[1]);
+assert.deepEqual(destinations.sort(),[...members,'CY','GB','IE'].sort());
+assert(guide.indexOf('id="choice"') < guide.indexOf('class="sc-actions"'));
+console.log('Passed: static Schengen map, 29 visible names and 32 destination choices.');
