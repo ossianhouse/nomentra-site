@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Guess my travel total | Nomentra</title>
+<meta name="description" content="How many countries have you visited? Guess a friend’s count, compare your totals and challenge another friend for free. No account needed.">
+<link rel="canonical" href="https://nomentra.app/compare/">
+<meta property="og:url" content="https://nomentra.app/compare/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nomentra">
+<meta property="og:title" content="Can you guess my travel total?">
+<meta property="og:description" content="Take a guess and compare your travels. Play in your browser for free.">
+<meta property="og:image" content="https://nomentra.app/assets/icon-512.png">
+<meta property="og:image:alt" content="Nomentra">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="compare.css">
+<script defer src="challenge.js"></script>
+<script defer src="compare.js"></script>
+</head>
+<body>
+<header class="wrap site-head">
+  <a class="brand" href="../"><img src="../assets/icon-96.png" width="34" height="34" alt="">Nomentra</a>
+  <a id="map-link" href="../how-many-countries-have-i-visited/">Make a map</a>
+</header>
+<main>
+  <section class="postcard" aria-labelledby="question">
+    <div class="sky">
+      <div class="heading">
+        <p id="context">A travel challenge</p>
+        <h1 id="question">How many countries have you visited?</h1>
+      </div>
+      <svg viewBox="0 0 640 156" role="presentation" aria-hidden="true">
+        <circle cx="463" cy="77" r="66" fill="#ffce80"/>
+        <path fill="#5ea99e" d="M0 8 78 65 119 44 245 88 354 71 440 97 640 68V156H0Z"/>
+        <path fill="#26887f" d="M0 59 254 91 388 89 456 100 561 76 640 54V156H0Z"/>
+        <path fill="#90d9c6" d="M0 95H640V156H0Z"/>
+        <path fill="#ffedbd" d="M419 95H511L471 101H425L451 106H495L469 113H414L431 117H485L451 123H393Z"/>
+        <path fill="#185259" d="M0 39 87 66 147 86 235 90 322 109H0ZM640 22 565 54 539 84 485 98H640Z"/>
+        <g fill="#fff2cf"><path d="M82 60V36H109V67ZM111 67V47H138V75ZM142 76V56H162V80Z"/>
+          <path d="M308 63V123H279ZM312 78 334 123H312Z"/></g>
+        <path fill="#f58b6f" d="M77 36 95 23 113 36ZM107 47 124 36 143 47ZM139 56 152 47 166 56ZM270 126H342L331 136H282Z"/>
+        <path fill="#103b45" d="M0 50 77 81 160 97 191 125 273 156H0ZM640 71 582 91 527 123 473 156H640Z"/>
+        <path d="M286 32Q298 29 302 37Q307 28 318 27M339 14Q347 14 350 19Q354 12 362 12" fill="none" stroke="#fff3d5" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="play">
+      <noscript>Turn on JavaScript to guess and compare. You can also <a href="../countries-visited-map/">discover your travels on iPhone</a>.</noscript>
+      <p id="invalid" role="status" hidden>This invitation is incomplete. Ask your friend to resend the full link or make your own below.</p>
+      <div id="guess" hidden>
+        <p id="guess-hint">Pick one to see your friend’s answer.</p>
+        <div id="ranges" role="group" aria-label="Pick an answer"></div>
+      </div>
+      <div id="reveal" tabindex="-1" hidden>
+        <p id="verdict"></p>
+        <h2 id="answer"></h2>
+      </div>
+      <section id="handover" aria-labelledby="shared" hidden>
+        <h2 id="shared"></h2>
+        <p id="flags" aria-hidden="true" hidden></p>
+        <p>Nomentra counts your countries from your photos, on your iPhone, and shows the ones you share.</p>
+        <div class="buttons">
+          <a id="get-app" class="action" href="https://apps.apple.com/app/id6806285118">Get Nomentra on the App Store</a>
+          <a id="open-app" class="action secondary" href="https://apps.apple.com/app/id6806285118">Open my comparison</a>
+        </div>
+        <p id="kept" class="small" role="status">Back from the App Store? This page has kept the question. Press “Open my comparison”.</p>
+        <button type="button" id="copy-question" class="link">Copy the link instead</button>
+      </section>
+      <form id="entry" hidden novalidate autocomplete="off">
+        <label id="ask" for="number">Your all-time country count</label>
+        <div class="inputs">
+          <input type="text" id="number" inputmode="numeric" required aria-describedby="limit error" autocomplete="off">
+          <button id="compare" type="submit">Compare</button>
+        </div>
+        <p id="limit" class="small"></p>
+        <a id="find-count" hidden href="https://apps.apple.com/app/id6806285118">Not sure? Count countries from your photos on iPhone</a>
+        <p id="error" role="alert" hidden></p>
+      </form>
+      <div id="result" tabindex="-1" hidden>
+        <h2 id="summary"></h2>
+        <div id="both">
+          <div class="score"><span id="theirs-name">Your friend</span><strong id="theirs"></strong></div>
+          <div class="score"><span>You</span><strong id="mine"></strong></div>
+        </div>
+        <a class="get-map" href="https://apps.apple.com/app/id6806285118">Get your free travel map on iPhone <span aria-hidden="true">↗</span></a>
+      </div>
+      <section id="invitation" tabindex="-1" aria-labelledby="preview" hidden>
+        <h2 id="preview">Invite a friend</h2>
+        <p id="message"></p>
+        <p id="disclosure" class="small"></p>
+        <div class="buttons">
+          <button type="button" id="send" hidden>Share invitation</button>
+          <button type="button" id="copy" class="secondary">Copy link</button>
+        </div>
+        <p id="status" role="status"></p>
+        <input type="text" readonly id="link" aria-label="Invitation link to copy" hidden>
+      </section>
+    </div>
+  </section>
+  <section class="discover" aria-labelledby="discover-title">
+    <div>
+      <h2 id="discover-title">See where you’ve been</h2>
+      <p>Nomentra turns your photos into a free map of the countries you’ve visited. Your photos stay on your phone.</p>
+      <a class="store-badge" href="https://apps.apple.com/app/id6806285118"><img src="../assets/app-store-badge.svg" width="150" height="50" alt="Download Nomentra on the App Store"></a>
+      <p class="small">iOS 26 or later</p>
+    </div>
+    <img src="../assets/travel-map-example.png" class="map" alt="An example travel map with flags" width="1080" height="1350">
+  </section>
+  <p class="footnote">Guesses and comparisons happen in this browser. This page doesn’t save scores. Anyone with an invitation link can see the shared total and, where the sender chose to add them, a first name and a list of countries.</p>
+</main>
+<footer class="wrap site-foot"><a href="../">Nomentra</a><a href="../privacy/">Privacy</a><a href="../support/">Support</a></footer>
+</body>
+</html>

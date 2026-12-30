@@ -1,0 +1,468 @@
+[hidden] { display: none !important }
+:root { --card: #fffdf8; --route: #d55d45; --coral-deep: #b23f29; --deep: #104842; --rule: #0b232b1f }
+@media (prefers-color-scheme: dark) { :root { --card: #172536; --rule: #ffffff24 } }
+main { width: min(100% - 20px, 680px); margin: 0 auto 3rem }
+.site-head, .site-foot { max-width: 760px }
+.site-head { padding-top: 8px; padding-bottom: 8px }
+p { margin: 0 0 .8rem }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.notice { margin: 1.2rem 0; padding: clamp(20px, 5vw, 34px); border-radius: 24px; background: var(--card, #fffdf8); font-size: 1.08rem; line-height: 1.45 }
+#trip { overflow: hidden; border-radius: 28px; box-shadow: 0 16px 52px -32px #0b232b66; background: var(--card, #fffdf8); overflow-wrap: anywhere }
+
+/* The first screen: the land from above, the trip's name over it, the places as cards.
+   The stage is dark in both colour schemes, like the satellite map it shows. */
+#stage, #story { --sea: #12324a; --land: #2a4739; --land-line: #3d5c4a; --here: #3d6247; --scrim: #06131a; --stage-ink: #fff }
+#stage { position: relative; height: min(84svh, 760px); min-height: 500px; background: var(--sea); overflow: hidden; isolation: isolate }
+#drawn, #apple, #pins { position: absolute; inset: 0 }
+/* Over the drawing the pins stand in a layer of their own; only the pins themselves take a finger. */
+#pins { z-index: 2; pointer-events: none }
+#pins .pin { position: absolute; pointer-events: auto }
+.anchor { display: block; width: 2px; height: 2px; opacity: 0; pointer-events: none }
+/* With neither map the first screen is the heading and the cards. */
+/* The heading is as tall as its words; the cards follow it. */
+#stage.mapless { height: auto; min-height: 0 !important; padding: 0 }
+#stage.mapless #head { position: relative; padding-bottom: 6px; background: none }
+#stage.mapless #rail { position: relative; padding-top: 14px }
+#drawn { z-index: 1; transition: opacity .6s, visibility 0s .6s }
+#drawn svg { width: 100%; height: 100%; display: block }
+#stage.live #drawn { opacity: 0; visibility: hidden; pointer-events: none }
+#head { position: absolute; z-index: 3; left: 0; right: 0; top: 0; padding: 18px 70px 34px 20px; pointer-events: none;
+  background: linear-gradient(180deg, #06131ae6 0, #06131aa6 58%, #06131a00) }
+#context { margin: 0 0 .3rem; font: 650 .8rem/1.3 var(--sans); letter-spacing: .09em; text-transform: uppercase; color: #a8e6d8 }
+h1 { margin: 0; font: 600 clamp(2rem, 8.6vw, 2.9rem)/1.05 var(--serif); letter-spacing: -.02em; color: var(--stage-ink); text-shadow: 0 1px 12px #06131a99 }
+#facts { margin: .4rem 0 0; font: 600 .98rem/1.35 var(--sans); color: var(--stage-ink); text-shadow: 0 1px 8px #06131acc }
+#lands { margin: .15rem 0 0; font: 500 .9rem/1.35 var(--sans); color: var(--stage-ink); opacity: .92; text-shadow: 0 1px 8px #06131acc; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.round { all: unset; box-sizing: border-box; position: absolute; z-index: 4; right: 14px; top: 16px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: #fffdf8; color: #0b172a; box-shadow: 0 4px 14px -4px #000a; cursor: pointer }
+.round svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+.round.wide { width: auto; padding: 0 18px; border-radius: 99px; font: 650 1rem/1 var(--sans) }
+.round:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+#stage.full { position: fixed; inset: 0; z-index: 9; height: auto; min-height: 0; border-radius: 0 }
+#stage.full #head { padding: max(18px, env(safe-area-inset-top)) calc(max(14px, env(safe-area-inset-right)) + var(--done, 56px) + 12px) 34px max(20px, env(safe-area-inset-left)) }
+#stage.full .round { top: max(16px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)) }
+/* The drawing full screen is moved and looked at closer with the fingers, wherever on the map they land. */
+#stage.full:not(.live) #drawn { touch-action: none; cursor: grab }
+#stage.full:not(.live) #pins .pin { touch-action: none }
+/* Full screen with too little room for the map: the heading keeps the trip's name, the cards a bounded part. */
+/* On a screen only: printed from there, the heading is whole, with its dates, its figures and its countries. */
+@media screen {
+  #stage.full.tight #context, #stage.full.tight #facts, #stage.full.tight #lands { display: none }
+  #stage.full.tight #head { padding-bottom: 14px }
+  #stage.full.tight h1 { font-size: 1.3rem; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+  #stage.full.tight #rail { padding-top: 10px; max-height: 40%; overflow-y: auto; align-items: flex-start }
+}
+/* In the full-screen map, moved by the reader: the way back to the chosen place, or to the whole trip. */
+#recall { all: unset; box-sizing: border-box; position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 13px 18px; border-radius: 99px;
+  background: #fffdf8; color: #0b172a; box-shadow: 0 4px 14px -4px #000a; font: 650 .95rem/1.2 var(--sans); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#recall:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+#stage.full .read { display: none }
+
+#rail { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; margin: 0; padding: 30px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); list-style: none; display: flex; gap: 10px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: max(16px, env(safe-area-inset-left)); scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  background: linear-gradient(0deg, #06131acc 0, #06131a00) }
+#rail::-webkit-scrollbar { display: none }
+/* Room after the last card, so every card can come to the front, also on a wide screen. */
+#rail::after { content: ""; flex: none; width: max(0px, calc(100% - min(78vw, 300px) - 16px)) }
+.card { flex: none; width: min(78vw, 300px); scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden;
+  background: var(--card, #fffdf8); color: var(--ink); box-shadow: 0 10px 30px -14px #000c }
+.card.on { box-shadow: 0 0 0 3px var(--route), 0 10px 30px -14px #000c }
+.card .main { all: unset; box-sizing: border-box; flex: 1; display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; min-height: 108px; padding: 12px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent }
+.card .main:focus-visible, .card .read:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px }
+.thumb { position: relative; width: 84px; height: 84px; border-radius: 14px; overflow: hidden; background: var(--deep); color: #fffaf0; display: grid; place-items: center; font: 700 1.6rem/1 var(--sans) }
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.thumb i { position: absolute; left: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #fffaf0; color: var(--deep); font: 700 .8rem/1 var(--sans); font-style: normal }
+.card.whole .main { grid-template-columns: 110px minmax(0, 1fr) }
+.card.whole .thumb { width: 110px; height: 110px; border-radius: 16px }
+/* A trip with photographs opens on its photograph. */
+.card.whole.pictured .main { grid-template-columns: 135px minmax(0, 1fr) }
+.card.whole.pictured .thumb { width: 135px; height: 135px; border-radius: 18px }
+/* A narrow phone keeps room for the words beside the photograph. */
+@media (max-width: 359px) {
+  .card.whole.pictured .main { grid-template-columns: 96px minmax(0, 1fr) }
+  .card.whole.pictured .thumb { width: 96px; height: 96px }
+}
+/* Large text, or a zoomed page: the card is few words wide, so the picture goes above them. */
+.card { container: card / inline-size }
+@container card (max-width: 15rem) {
+  .card .main, .card.whole .main, .card.whole.pictured .main { grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start }
+  .card .thumb, .card.whole .thumb, .card.whole.pictured .thumb { width: 100%; height: 72px }
+}
+.card .kick { display: block; margin-bottom: .1rem; font: 700 .7rem/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2) }
+.card.whole .thumb::after { content: "▶"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.7rem; color: #fff; background: #0b232b55; padding-left: 4px }
+/* A place's photograph plays the trip from there: it says so. */
+.card:not(.whole) .thumb::after { content: "▶"; position: absolute; right: 5px; bottom: 5px; box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  padding-left: 2px; background: #06131acc; color: #fff; font: 400 .62rem/1 var(--sans) }
+.card.whole .when { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.card strong { display: block; font: 600 1.18rem/1.2 var(--serif); letter-spacing: -.01em; color: var(--ink) }
+.card .when { display: block; margin-top: .15rem; font: 600 .86rem/1.3 var(--sans); color: var(--ink-2) }
+.card .tags { display: block; margin-top: .15rem; font: 650 .82rem/1.3 var(--sans); color: var(--teal) }
+.card.whole .when { font: 500 .9rem/1.32 var(--sans); color: var(--ink) }
+.card .read { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px; border-top: 1px solid var(--rule);
+  font: 650 .9rem/1.2 var(--sans); color: var(--teal); cursor: pointer; -webkit-tap-highlight-color: transparent }
+.card .read::after { content: "↓"; font-weight: 700 }
+
+/* A phone held sideways: the whole first screen still fits, with smaller cards. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #stage { height: calc(100svh - 62px); min-height: 280px }
+  /* The map's clear part is beside the heading here: the shade stays on the heading's side. */
+  #head { padding: 12px 70px 22px 18px; background: linear-gradient(96deg, #06131ae6 0, #06131ab3 32%, #06131a00 58%) }
+  h1 { font-size: 1.7rem }
+  #facts { margin-top: .2rem; font-size: .9rem }
+  #rail { padding-top: 16px; padding-bottom: max(10px, env(safe-area-inset-bottom)) }
+  .card { width: min(46vw, 300px); flex-direction: row }
+  #rail::after { width: max(0px, calc(100% - min(46vw, 300px) - 16px)) }
+  .card .main, .card.whole .main, .card.whole.pictured .main { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; min-height: 72px; padding: 8px }
+  .thumb, .card.whole .thumb, .card.whole.pictured .thumb { width: 56px; height: 56px; border-radius: 12px }
+  .card.whole .when { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+  .card .read { flex: none; width: 48px; min-height: 0; padding: 0; justify-content: center; border-top: 0; border-left: 1px solid var(--rule); font-size: 0 }
+  .card .read::after { font-size: 1.1rem }
+}
+
+/* The drawn map: shown at once, kept when Apple's map cannot load, and used on paper. */
+.sea { fill: var(--sea) }
+.land { fill: var(--land); stroke: var(--land-line); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round }
+.land.quiet { stroke: none }
+.land.here { fill: var(--here); stroke: #7fb59a; stroke-width: 1.5 }
+.route { fill: none; stroke: var(--route); stroke-width: 3.5; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round }
+.route.case { stroke: #fffaf0; stroke-width: 7 }
+.route.faint { stroke: #fffaf0; opacity: .45; stroke-width: 3 }
+.tether { stroke: #fffaf0; stroke-width: 2; vector-effect: non-scaling-stroke }
+.true { fill: var(--route); stroke: #fffaf0; stroke-width: 2; vector-effect: non-scaling-stroke }
+.spot { cursor: pointer; outline: none }
+.spot .hit { fill: transparent; pointer-events: all }
+.spot:focus-visible .ring, .spot:focus-visible .stop { stroke: #fff; stroke-width: 5 }
+.stop { fill: #fffaf0; stroke: var(--deep); vector-effect: non-scaling-stroke; stroke-width: 2.5 }
+.stop.small { stroke-width: 1.5 }
+.stop.now { fill: var(--route); stroke: #fffaf0; stroke-width: 3 }
+.stop.passed { fill: var(--deep); stroke: #fffaf0 }
+.label { fill: var(--stage-ink); font-family: var(--sans); font-weight: 650; dominant-baseline: central; paint-order: stroke; stroke: var(--scrim); stroke-linejoin: round }
+.number { fill: var(--deep); font-family: var(--sans); font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none }
+.number.light { fill: #fff }
+.ring { fill: none; stroke: #fffaf0; stroke-width: 3; vector-effect: non-scaling-stroke }
+.spot.on .ring, .spot.on .stop { stroke: var(--route); stroke-width: 4 }
+.badge-dot { fill: var(--deep); stroke: #fffaf0; stroke-width: 1.5; vector-effect: non-scaling-stroke }
+
+/* Pins on Apple's map. A pin stays on its place; where two would cover each other
+   the photograph is moved aside on a short line, and the place keeps a dot. */
+.pin { all: unset; display: block; position: relative; width: 52px; height: 52px; cursor: pointer; -webkit-tap-highlight-color: transparent }
+.pin .mark { position: absolute; left: 50%; top: 50%; box-sizing: border-box; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--route); border: 2px solid #fffaf0; display: none }
+.pin .tie { position: absolute; left: 50%; top: 50%; height: 2px; margin-top: -1px; width: var(--far, 0px); background: #fffaf0; box-shadow: 0 0 3px #000a; transform-origin: 0 50%; transform: rotate(var(--turn, 0rad)); display: none }
+.pin.moved .mark, .pin.moved .tie { display: block }
+.pin .lift { position: absolute; inset: 0; transform: translate(var(--dx, 0px), var(--dy, 0px)); transition: transform .25s }
+.pin .face { box-sizing: border-box; display: grid; place-items: center; width: 44px; height: 44px; margin: 4px; border-radius: 50%; overflow: hidden; background: #fffaf0; color: var(--deep);
+  border: 3px solid #fffaf0; box-shadow: 0 3px 10px #000b; font: 700 1rem/1 var(--sans); transition: transform .2s, border-color .2s }
+.pin .face img { width: 100%; height: 100%; object-fit: cover; display: block }
+/* A number is as wide as its figures at the reader's size of text: two figures in large text are a short pill, never cut. */
+.pin .order { position: absolute; left: 0; top: 0; box-sizing: border-box; min-width: 21px; min-height: 21px; width: max-content; padding: 1px 4px; border-radius: 99px; display: grid; place-items: center; background: var(--deep); color: #fff; border: 1.5px solid #fffaf0; font: 700 .7rem/1 var(--sans) }
+.pin .name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 1px; padding: 3px 9px; border-radius: 12px; background: #06131ab8; color: #fff;
+  font: 650 .8rem/1.25 var(--sans); width: max-content; max-width: 168px; text-align: center; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere }
+.pin .name i { display: none; font-style: normal; font-weight: 500; white-space: nowrap }
+/* A pin moved aside is pressed where it is seen, not where its place is. */
+.pin.moved { pointer-events: none !important }
+.pin.moved .lift, .pin.moved .mark { pointer-events: auto }
+/* Where places crowd, their photographs are smaller; a finger still has the whole 52 points. */
+.pin.small .face { width: 36px; height: 36px; margin: 8px; border-width: 2px; font-size: .88rem }
+.pin.small .order { left: 4px; top: 4px; min-width: 18px; min-height: 18px; padding: 1px 3px; font-size: .62rem }
+.pin.small .name { top: calc(100% - 7px) }
+/* A long trip at a small scale: every place is a plain dot where it is. The first and the last keep their numbers,
+   the chosen one its photograph and its name. A finger near a dot means that dot. */
+.pin.dense:not(.on) .face { width: 24px; height: 24px; margin: 14px; border-width: 1.5px; font-size: .68rem }
+.pin.dense:not(.on) .face img { display: none }
+.pin.dense:not(.on) .order { left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 24px; min-height: 24px; padding: 1px 4px; background: #fffaf0; color: var(--deep); border: 0; font-size: .68rem }
+.pin.dense:not(.on) .name { display: none }
+.pin.dense.mini:not(.on) { pointer-events: none !important }
+.pin.dense.mini:not(.on) .face { width: 12px; height: 12px; margin: 20px; border-width: 2px; border-color: #fffaf0; background: var(--route); font-size: 0; color: transparent; box-shadow: 0 1px 4px #000a }
+.pin.dense.mini:not(.on) .order { display: none }
+.pin.dense:not(.on):not(.mini) .face { background: var(--deep); color: #fff; border-color: #fffaf0 }
+.pin.dense:not(.on):not(.mini) .order { background: var(--deep); color: #fff }
+.pin.on { z-index: 2 }
+.pin.on .face, .pin.small.on .face { width: 44px; height: 44px; margin: 4px; border-width: 3px; transform: scale(1.18); border-color: var(--route) }
+.pin.on .name, .pin.small.on .name { top: 100%; background: var(--coral-deep); font-size: .875rem; max-width: 220px }
+.pin.on .name i { display: inline }
+/* Where the whole of the chosen name has no room: the name alone, and then the marker alone. */
+.pin.on.brief .name i { display: none }
+.pin.on.mute .name { display: none }
+/* A place that is not in the part of the map on screen has no marker there, and no line into it. */
+.pin.away, .pin.away * { visibility: hidden !important; pointer-events: none !important }
+/* The chosen place's name, where under it is taken: above it, to its left or to its right. */
+.pin.on.name-above .name { top: auto; bottom: 100%; margin: 0 0 3px }
+.pin.on.name-left .name { top: 50%; left: auto; right: 100%; transform: translateY(-50%); margin: 0 8px 0 0 }
+.pin.on.name-right .name { top: 50%; left: 100%; transform: translateY(-50%); margin: 0 0 0 8px }
+#pins .land-name { position: absolute; transform: translate(-50%, -50%) }
+#pins .land-name[hidden] { display: none }
+.land-name { display: block; font: 650 .7rem/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: #ffffffb3; text-shadow: 0 1px 6px #06131a; white-space: nowrap; pointer-events: none }
+.pin:focus-visible .face { outline: 3px solid #fff; outline-offset: 2px }
+.dot { position: relative; box-sizing: border-box; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #fffaf0; color: var(--deep); border: 2px solid var(--deep); font: 700 .78rem/1 var(--sans) }
+.dot .name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 7px; padding: 4px 12px; border-radius: 99px; background: var(--coral-deep); color: #fff; font: 650 1rem/1.3 var(--sans); width: max-content; max-width: min(62vw, 250px); text-align: center; overflow-wrap: anywhere; border-radius: 16px; display: none; box-shadow: 0 3px 10px #000a }
+.dot.passed { background: var(--deep); color: #fff; border-color: #fffaf0 }
+.dot.now { width: 34px; height: 34px; margin: -4px; background: var(--coral-deep); color: #fff; border-color: #fffaf0; font-size: .95rem; box-shadow: 0 0 0 6px #d55d4555 }
+.dot.now .name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+
+/* The journal: the sender's words and photographs, place by place. */
+.said { font: 500 1.24rem/1.42 var(--serif); color: var(--ink); margin: 0 }
+#opening { padding: clamp(22px, 5vw, 34px) clamp(22px, 5vw, 38px) 0 }
+#opening::before, .place .said::before { content: "“" }
+#opening::after, .place .said::after { content: "”" }
+#history { margin: 0; padding: .8rem clamp(22px, 5vw, 38px) 0; font: 650 1rem/1.4 var(--sans); color: var(--teal) }
+/* The countries written out stand in the journal's own margins, like the lines above them. */
+#through { margin: 0; padding: .5rem clamp(22px, 5vw, 38px) 0 }
+#journey { list-style: none; margin: 0; padding: clamp(22px, 5vw, 32px) clamp(18px, 4.5vw, 34px) 0 }
+.place, .gap { position: relative; padding: 0 0 clamp(22px, 5vw, 30px) 46px; scroll-margin-top: 16px }
+.place::before, .gap::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 3px; border-radius: 3px; background: var(--route) }
+.gap::before { top: 0; background: none; border-left: 3px dotted var(--route); width: 0; border-radius: 0 }
+#journey > li:last-child::before { display: none }
+.place .n { position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #fffaf0; color: var(--deep); border: 2.5px solid var(--deep); font: 700 .98rem/1 var(--sans) }
+.place h2 { font-size: clamp(1.45rem, 5vw, 1.75rem); line-height: 1.2; letter-spacing: -.015em; margin: 0; padding-top: 2px }
+.place .stay { margin: .1rem 0 0; font: 600 .92rem/1.3 var(--sans); color: var(--ink-2) }
+.place .said { font-size: 1.12rem; margin: .7rem 0 0 }
+.gap p { margin: 0; font: 600 .95rem/1.4 var(--sans); color: var(--ink-2) }
+figure { margin: 0 }
+.shot { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: zoom-in; position: relative; overflow: hidden; background: #e9e1cf; border-radius: 14px }
+.shot img { width: 100%; height: 100%; object-fit: cover; display: block }
+.shot:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px }
+.shot.lost { display: grid; place-content: center; justify-items: center; gap: .3rem; min-height: 120px; cursor: pointer; color: #46525e; font: 600 .95rem/1.3 var(--sans) }
+.shot.lost .again { color: var(--teal); text-decoration: underline; min-height: 28px; display: inline-flex; align-items: center }
+/* A photograph that could not be had is its own light card with dark words, in both appearances, the first one too. */
+.shot.lost, figure.first .shot.lost { background: #e9e1cf; color: #33404b }
+.shot.lost .again { color: #176b67 }
+/* A photograph on its way: its space is a calm card, with its small copy where there is one; a long wait says so. */
+.shot.coming, figure.first .shot.coming { background: #e9e1cf center / cover no-repeat }
+.shot.coming[data-wait]::after { content: attr(data-wait); position: absolute; inset: 0; display: grid; place-content: center; background: rgba(233, 225, 207, .7); color: #33404b; font: 600 .95rem/1.3 var(--sans) }
+@media print { .shot.coming[data-wait]::after { content: none } }
+/* What a print leaves out is written on the print, and nowhere else. */
+@media screen { #print-warning { display: none } }
+#print-warning { font-weight: 650; color: var(--ink) }
+/* What the button is doing, or why it did not print, on a line of its own under it. */
+#print-note:not(:empty) { display: block; margin-top: 6px }
+figure.first { margin: .9rem 0 0 }
+/* The first photograph of a place is shown whole, in its own shape. */
+figure.first .shot { max-height: 78svh; border-radius: 16px; background: none }
+figure.first .shot img { object-fit: contain }
+figcaption { margin: .4rem 0 0; font: 500 .95rem/1.4 var(--sans); color: var(--ink-2) }
+.photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0 0; align-items: start }
+.photos .shot { aspect-ratio: 1 }
+.photos figure.wide { grid-column: 1 / -1 }
+.photos figure.wide .shot { aspect-ratio: 3 / 2 }
+.photos figcaption { margin: .3rem .15rem .35rem; font-size: .88rem }
+.aside { margin: 0; font: 500 .98rem/1.4 var(--sans); color: var(--ink-2) }
+
+/* The trip in short: one row of figures, in the journal's own paper. */
+#short { margin: 0 clamp(18px, 4.5vw, 34px); padding: clamp(16px, 4vw, 22px) 0 clamp(18px, 4.5vw, 28px); border-top: 1px solid var(--rule) }
+#short h2 { font-size: clamp(1.25rem, 4.2vw, 1.5rem); line-height: 1.15; letter-spacing: -.015em; margin: 0 0 .7rem }
+#tiles { display: flex; gap: 8px }
+.tile { flex: 1; min-width: 0; background: #e3f1ec; border-radius: 14px; padding: .6rem .85rem; display: flex; align-items: baseline; gap: .4rem; flex-wrap: wrap; line-height: 1.2 }
+.tile strong { font: 700 1.6rem/1.1 var(--serif); color: #192839 }
+.tile span { font: 600 .9rem/1.3 var(--sans); color: #192839 }
+.tile:nth-child(2) { background: #fce3d0 }
+.tile:nth-child(3) { background: #e7e1f5 }
+#short .aside { margin: .8rem 0 0; color: var(--ink) }
+#print-row { margin-top: .3rem }
+
+/* The invitation. */
+.discover { padding: clamp(20px, 5vw, 32px); background: var(--teal-soft); border-radius: 24px; margin: 1.2rem 0 1rem; overflow-wrap: anywhere }
+.discover h2 { font-size: clamp(1.4rem, 4vw, 1.75rem); line-height: 1.18; letter-spacing: -.015em; margin: 0 0 .4rem }
+.discover p { font-size: 1rem; line-height: 1.42 }
+/* One real output of the app, large enough to read: the map with its flags. */
+.app-shots { display: grid; grid-template-columns: 1fr; gap: 16px; margin: .5rem 0 1.2rem; align-items: start; justify-items: center }
+.app-shots figure { margin: 0; min-width: 0; width: 100% }
+.app-shots img { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 815; object-fit: cover; object-position: 50% 75%; border-radius: 16px; border: 1px solid var(--rule); background: #f4f1ea; box-shadow: 0 14px 28px -20px #0b232bcc }
+.app-shots figcaption { margin-top: .45rem; font: 600 .86rem/1.3 var(--sans); color: var(--ink-2) }
+.end-row { display: flex; flex-wrap: wrap; gap: 4px 22px; justify-content: center; margin: 0 }
+.small, .footnote { color: var(--ink-2); font-size: .92rem; line-height: 1.45 }
+.discover .small { font-size: .88rem; margin: .7rem 0 0 }
+.discover .eg { margin: 1.1rem 0 0; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; font-size: .74rem }
+.footnote { padding: 0 .35rem }
+a.action { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: .68rem 1rem; border-radius: 14px; font: 650 1.03rem/1.2 var(--sans); background: #176b67; color: white; text-decoration: none; text-align: center }
+a.action:hover { background: var(--deep); color: white }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px }
+button.quiet { all: unset; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--teal); font: 600 .95rem/1.3 var(--sans); text-decoration: underline }
+button.quiet:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px }
+button.quiet.light { color: #fff }
+#to-map { all: unset; box-sizing: border-box; position: fixed; z-index: 8; right: max(14px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); max-width: calc(100% - 28px); min-height: 44px; padding: 0 16px; border-radius: 99px; display: inline-flex; align-items: center;
+  background: var(--deep); color: #fff; font: 650 .95rem/1.2 var(--sans); box-shadow: 0 8px 24px -8px #0b232bcc; cursor: pointer }
+#to-map:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px }
+body.viewing { overflow: hidden }
+body.viewing #to-map { display: none }
+
+/* One photograph, whole. */
+#viewer, #story { position: fixed; inset: 0; z-index: 10; background: #06131a; color: #fff; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+#viewer-stage { position: absolute; inset: 0; touch-action: none; display: grid; place-items: center }
+#viewer-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 50%; transition: transform .2s, opacity .2s }
+#viewer.moving #viewer-photo { transition: none }
+#viewer-missing p, #story-missing, #story-loading { position: relative; margin: 0; padding: 8px 16px; border-radius: 99px; background: #06131acc; font: 600 1.05rem/1.3 var(--sans) }
+#viewer-missing { position: relative; display: grid; gap: 10px; justify-items: center }
+#viewer-missing[hidden] { display: none }
+#viewer-again { all: unset; box-sizing: border-box; min-height: 44px; padding: 0 18px; border-radius: 99px; display: inline-flex; align-items: center; background: #fff; color: #06131a; font: 650 .95rem/1.2 var(--sans); cursor: pointer }
+#viewer-again:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+/* Said over the photograph on screen, which keeps its own count and words until the next one is there. */
+#viewer-loading { position: absolute; z-index: 3; left: 50%; top: 44%; transform: translate(-50%, -50%); margin: 0; padding: 8px 16px; border-radius: 99px; background: #06131acc; font: 600 1.05rem/1.3 var(--sans); color: #fff; white-space: nowrap; pointer-events: none }
+#viewer-loading[hidden] { display: none }
+/* One tap clears the photograph of its words and arrows; the next brings them back. */
+#viewer.bare #viewer-caption { opacity: 0; pointer-events: none }
+#viewer.bare #viewer-words { pointer-events: none }
+#viewer.bare .arrow:not(:focus-visible) { opacity: 0; pointer-events: none }
+/* A trip withdrawn while it was open: nothing of it stays. */
+.withdrawn #viewer, .withdrawn #story, .withdrawn #to-map { display: none !important }
+#viewer-caption { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 56px 0 max(20px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, #06131a00, #06131ae6 56px); pointer-events: none; transition: opacity .2s }
+/* Long words have their own place to be read: they never cover the whole photograph. */
+#viewer-words { display: grid; gap: .15rem; max-height: min(36vh, 15rem); overflow-y: auto; overscroll-behavior: contain; padding: 0 max(18px, env(safe-area-inset-right)) 4px max(18px, env(safe-area-inset-left)); pointer-events: auto; touch-action: pan-y; -webkit-user-select: text; user-select: text }
+#viewer-note { all: unset; box-sizing: border-box; justify-self: start; min-height: 44px; display: inline-flex; align-items: center; font: 650 .95rem/1.2 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+#viewer-note:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 6px }
+#viewer-noted { margin: 0 0 .3rem; padding-left: 12px; border-left: 2px solid #ffffff66; font: 500 1.02rem/1.45 var(--serif) }
+#viewer-hint { position: absolute; z-index: 3; left: 50%; top: 22%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 36px); margin: 0; padding: 8px 15px; border-radius: 18px; background: #06131acc; font: 650 .88rem/1.3 var(--sans); text-align: center; pointer-events: none }
+#viewer-place { font: 600 1.5rem/1.15 var(--serif); letter-spacing: -.015em }
+/* A long name, a long note, a word without a space: they turn onto the next line and are never cut. */
+#viewer-place, #viewer-when, #viewer-said, #viewer-noted, #viewer-note { overflow-wrap: anywhere; min-width: 0 }
+#viewer-when { font: 600 .95rem/1.3 var(--sans); opacity: .9 }
+#viewer-said { margin: .4rem 0 0; font: 500 1.12rem/1.4 var(--serif) }
+#viewer-said::before { content: "“" } #viewer-said::after { content: "”" }
+#viewer-count { flex: 1; font: 650 .98rem/1.2 var(--sans); text-shadow: 0 1px 6px #0009 }
+.arrow { all: unset; box-sizing: border-box; position: absolute; z-index: 2; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; display: grid; place-items: center; padding-bottom: 4px;
+  background: #06131a99; font: 600 1.7rem/1 var(--sans); cursor: pointer; transition: opacity .2s }
+#viewer-prev { left: max(10px, env(safe-area-inset-left)) } #viewer-next { right: max(10px, env(safe-area-inset-right)) }
+.arrow:disabled { opacity: .25; cursor: default }
+.arrow:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+#viewer.zoomed #viewer-caption { opacity: 0; pointer-events: none }
+#viewer.zoomed #viewer-words { pointer-events: none }
+.arrow[hidden] { display: none }
+#viewer.quiet .arrow:not(:focus-visible) { opacity: 0; pointer-events: none }
+
+/* Play the trip: one screen at a time. */
+#story { touch-action: pan-y }
+#story-stage { position: absolute; inset: 0; display: grid; place-items: center }
+#story-map { position: absolute; inset: 0; width: 100%; height: 100% }
+#story-map.off { visibility: hidden }
+#story-drawn, #story-apple { position: absolute; inset: 0 }
+#story-drawn svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+/* Apple's map shows itself when it has drawn; the drawing is the map until then. */
+#story-apple { opacity: 0; transition: opacity .4s }
+#story-map.live #story-apple { opacity: 1 }
+#story-map.live #story-drawn { visibility: hidden }
+#story-wash { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; filter: blur(30px) brightness(.62) saturate(1.35) }
+#story-wash.calm { filter: blur(44px) brightness(.4) saturate(1.05) }
+#story-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain }
+#story-photo.fill { object-fit: cover }
+/* The small copy of the opening photograph, shown at once while the photograph itself is on its way. */
+#story-photo.early { filter: blur(12px); transform: scale(1.08) }
+#story.playing #story-photo.fill.early { animation: none }
+#story.playing #story-photo.fill { animation: drift 5s ease-out forwards }
+@keyframes drift { from { transform: scale(1) } to { transform: scale(1.06) } }
+/* Said above the place's marker, not on it. */
+#story-missing { align-self: start; margin-top: calc(max(12px, env(safe-area-inset-top)) + 76px) }
+#story-inset { position: absolute; z-index: 2; right: max(12px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 64px); width: 26%; max-width: 150px; margin: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 24px -8px #000a; border: 2px solid #fffaf0; background: var(--sea) }
+#story-inset svg { width: 100%; height: auto; display: block }
+/* The small map is only the trip's country and its route. */
+#story-inset .land.quiet { fill: #ffffff12 }
+#story-inset .land.here { fill: #ffffff26; stroke: #fffaf0b3; stroke-width: 1 }
+#story-inset .route { stroke: #ffd9cf; stroke-width: 2.5 }
+#story-inset .stop.small { fill: #fffaf0; stroke: none }
+#story-inset .stop.small.passed { fill: #ffd9cf }
+#story-inset .stop.now { fill: var(--coral-deep); stroke: #fff; stroke-width: 2 }
+#story-inset .route.faint { stroke: #fffaf0; opacity: .55 }
+#story-inset-name { margin: 0; padding: 4px 8px 5px; background: var(--coral-deep); color: #fff; font: 650 .82rem/1.25 var(--sans); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+/* The darkening belongs to the words: it starts just above them, where the script measured them to begin. */
+#story::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--shade, 46%); background: linear-gradient(180deg, #06131a00, #06131ab8 var(--rise, 40px), #06131aeb); pointer-events: none; z-index: 1 }
+#story::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(0deg, #06131a00, #06131a99); pointer-events: none; z-index: 1 }
+/* The last screen: the photograph stays clear above, the words sit on the dark below. */
+#story.is-end::after { height: 74%; background: linear-gradient(180deg, #06131a00, #06131ad9 42%, #06131afa) }
+.zone { all: unset; position: absolute; top: 0; bottom: 0; z-index: 2; cursor: pointer; -webkit-tap-highlight-color: transparent }
+#story-back { left: 0; width: 30% } #story-hold { left: 30%; width: 40% } #story-next { right: 0; width: 30% }
+#story.is-end .zone { display: none }
+/* At the end the screen above the last words still leads back. */
+#story.is-end.way-back #story-back { display: block; width: 100%; bottom: auto; height: calc(var(--end-top, 0px) - 8px); top: 0 }
+#story.is-end #story-title { visibility: hidden }
+.zone:focus-visible { outline: 3px solid #fff; outline-offset: -6px }
+#story-bars { position: absolute; z-index: 3; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: flex; gap: 3px }
+#story-bars span { flex: 1; height: 3px; border-radius: 3px; background: #ffffff55; overflow: hidden }
+#story-bars i { display: block; height: 100%; width: 0; background: #fff }
+#story-bars .done i { width: 100% }
+#story-bars .run i { animation: fill 4.2s linear forwards }
+@keyframes fill { from { width: 0 } to { width: 100% } }
+#story.held #story-bars .run i, #story.held #story-photo { animation-play-state: paused }
+.story-top { position: absolute; z-index: 4; left: max(14px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 12px); display: flex; align-items: center; gap: 8px }
+.story-top.plain { top: max(12px, env(safe-area-inset-top)) }
+#story-title { flex: 1; min-width: 0; font: 650 .98rem/1.2 var(--sans); text-shadow: 0 1px 6px #0009; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+/* The first screen says the trip's name large, once. */
+#story.is-title #story-title { visibility: hidden }
+.story-top button { all: unset; box-sizing: border-box; min-height: 44px; padding: 0 16px; border-radius: 99px; display: inline-flex; align-items: center; background: #06131a99; font: 650 .92rem/1 var(--sans); cursor: pointer; white-space: nowrap }
+.story-top button:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+.story-top button:disabled { opacity: .45; cursor: default }
+/* The viewer's bar takes a second row when its words are large: the count, then what can be pressed. */
+#viewer .story-top { flex-wrap: wrap; justify-content: flex-end }
+/* With neither map, a place arrives in the trip's own order. */
+#story-sequence { position: relative; z-index: 1; box-sizing: border-box; max-width: 100%; margin: 0; padding: 0 28px; list-style: none; display: grid; gap: .55rem; justify-items: center; text-align: center;
+  font: 600 1.05rem/1.3 var(--sans); color: #ffffffb8; overflow-wrap: anywhere }
+#story-sequence .now { font: 600 1.9rem/1.15 var(--serif); letter-spacing: -.015em; color: #fff }
+/* Before the first place: the first names of the trip, in the title's own letters. */
+#story-sequence.opening li { font: 500 1.45rem/1.2 var(--serif); letter-spacing: -.01em; color: #fffffff0 }
+#story-sequence.opening li.more { font: 600 .95rem/1.3 var(--sans); letter-spacing: 0; color: #ffffffa8 }
+#story-hint { position: absolute; z-index: 3; left: 50%; top: 27%; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: calc(100% - 36px); margin: 0; padding: 9px 16px; border-radius: 18px; background: #06131acc; font: 650 .92rem/1.3 var(--sans); text-align: center; pointer-events: none }
+#story-caption { position: absolute; z-index: 3; left: max(18px, env(safe-area-inset-left)); right: max(18px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: flex-start; pointer-events: none }
+#story-caption .n { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--coral-deep); color: #fff; font: 700 .98rem/1 var(--sans) }
+#story-words { min-width: 0; max-height: 46svh; overflow-y: auto; overscroll-behavior: contain }
+#story-caption.long { pointer-events: auto }
+#story-kicker { display: block; margin-bottom: .2rem; font: 650 .78rem/1.3 var(--sans); letter-spacing: .09em; text-transform: uppercase; opacity: .85 }
+#story-kicker:empty { display: none }
+#story-place { display: block; font: 600 1.7rem/1.12 var(--serif); letter-spacing: -.015em }
+#story-stay { display: block; margin-top: .15rem; font: 600 .95rem/1.3 var(--sans); opacity: .9 }
+#story-said { margin: .55rem 0 0; font: 500 1.14rem/1.4 var(--serif) }
+#story-said::before { content: "“" } #story-said::after { content: "”" }
+#story-note { all: unset; box-sizing: border-box; margin-top: .5rem; min-height: 44px; padding: 0 14px; border-radius: 99px; display: inline-flex; align-items: center; background: #ffffff2e; font: 650 .9rem/1 var(--sans); cursor: pointer; pointer-events: auto }
+#story-note:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+#story-noted { margin: .5rem 0 0; padding-left: 12px; border-left: 2px solid #ffffff66; font: 500 1.05rem/1.45 var(--serif); pointer-events: auto }
+#story-lands { font: 600 1rem/1.35 var(--sans); opacity: .95 }
+#story.is-title #story-place { font-size: 2.2rem }
+#story-end { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; box-sizing: border-box; max-height: 100%; overflow-y: auto; padding: 40px max(20px, calc(50% - 230px)) max(26px, env(safe-area-inset-bottom)); display: grid; gap: .7rem; text-align: left }
+#story-end p { margin: 0 }
+#story-end-title { font: 600 2.2rem/1.08 var(--serif); letter-spacing: -.02em }
+#story-meaning { font: 600 1.16rem/1.4 var(--serif) }
+#story-meaning:empty { display: none }
+#story-line { font: 600 .98rem/1.4 var(--sans); opacity: .9; margin-top: -.3rem !important }
+#story-pitch { font: 500 1rem/1.42 var(--sans) }
+#story-end .action { margin-top: .2rem }
+#story-end .small { color: #fff; font-size: .9rem }
+#story-end .quiet { justify-self: center }
+
+/* A phone held sideways: the last screen's words cover the photograph, so all of it is dimmed. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #story.is-end::after { height: 100%; background: linear-gradient(180deg, #06131aa6, #06131aeb) }
+  #story-hint { top: 17% }
+  #story-end { padding-top: 64px }
+  #story-end-title { font-size: 1.7rem }
+}
+
+/* On paper: the map as a drawing on light paper, the journal, nothing else. */
+@media print {
+  /* Paper is light, whatever the screen was. */
+  :root { --page: #fff; --ink: #0B172A; --ink-2: #46525E; --teal: #176B67; --teal-soft: #D4E2DC; --line: #C9C2B6; --card: #fffdf8; --rule: #0b232b1f; color-scheme: light }
+  .site-head, .site-foot, .discover, .footnote, #print-row, #story, #viewer, #to-map, #apple, #pins, #rail, .round { display: none !important }
+  body, body.viewing { background: #fff; overflow: visible } main { width: 100%; margin: 0 }
+  /* Printed while the map was open full screen, the page is still the page. */
+  #stage.full { position: relative; inset: auto; z-index: auto }
+  /* Paper cannot be pressed. */
+  .shot.lost .again, #recall { display: none !important }
+  /* On paper the heading names every country, so the journal does not say them again. */
+  #lands { display: block; overflow: visible }
+  #through { display: none !important }
+  #trip { box-shadow: none; border-radius: 0; overflow: visible }
+  #stage { --sea: #cfe9e1; --land: #f1e9d6; --land-line: #d8cdb4; --here: #fffaf0; --scrim: #fffdf8; --stage-ink: #0b172a;
+    height: auto; min-height: 0; overflow: visible; background: none; display: flex; flex-direction: column-reverse }
+  #drawn { position: static; opacity: 1 !important; visibility: visible !important; border-radius: 16px; overflow: hidden }
+  #drawn svg { height: auto }
+  .land.here { stroke: #176b67 }
+  .route.case, .tether { stroke: #fffdf8 }
+  #head { position: static; background: none; padding: 0 0 12px }
+  #context { color: #176b67 } h1, #facts, #lands { text-shadow: none }
+  .place h2, .place .stay, .place .said { break-after: avoid }
+  figure, #short, #drawn { break-inside: avoid }
+  figure.first .shot { max-height: 9cm }
+  #drawn, #short { print-color-adjust: exact; -webkit-print-color-adjust: exact }
+}
+
+/* Asked not to move, nothing decorative moves. */
+@media (prefers-reduced-motion: reduce) {
+  #drawn, .pin .lift, .pin .face, .pin .name, .card, #viewer-photo, #viewer-caption, .arrow, #story-apple, #story-hint { transition: none !important }
+  #story-photo.fill, #story-bars .run i { animation: none !important }
+}

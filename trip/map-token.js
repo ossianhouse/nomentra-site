@@ -1,0 +1,2 @@
+// The website's Apple Maps token. It is public by design and works only on nomentra.app.
+const tripMapToken = 'eyJraWQiOiJINjhRNjJHOTlTIiwidHlwIjoiSldUIiwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiJYWjlQRlBVVks0IiwiaWF0IjoxNzk4NTYwODIzLCJvcmlnaW4iOiJub21lbnRyYS5hcHAiLCJzY29wZSI6Im1hcGtpdF9qcyJ9.PRHpU1TDfWPZXkjSIKaG10HDDRjf0slJR0Aj2JwiwgBq8wZfBFbLXtiwsB-khS2ZxbDl6YjHqn-c5qk6_UTquQ';

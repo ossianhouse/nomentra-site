@@ -1,0 +1,63 @@
+[hidden] { display: none !important }
+main { width: min(100% - 32px, 640px); margin: 1rem auto 3rem }
+.site-head,.site-foot { max-width: 740px }
+.site-head>a:last-child { font-size: .94rem; font-weight: 600 }
+.postcard { overflow: hidden; border-radius: 28px; box-shadow: 0 16px 52px -32px #0b232b66; background: var(--card, #fffdf8) }
+.sky { background: #104842; color: #ffeecf }
+.heading { padding: clamp(22px, 5vw, 38px) clamp(22px, 5vw, 38px) 0 }
+#context { margin: 0 0 .6rem; font-weight: 650; letter-spacing: .025em; color: #acf3dc }
+h1 { font-size: clamp(2rem, 6.4vw, 3rem); line-height: 1.09; color: #fffaf0; letter-spacing: -.025em }
+.sky svg { width:100%; height: auto; display:block }
+.play { padding: clamp(20px, 5vw, 34px) }
+p { margin: 0 0 .8rem }
+.play>:last-child, p:last-child { margin-bottom:0 }
+h2 { font-size:clamp(1.4rem,4vw,1.75rem); line-height:1.18; letter-spacing:-.015em; margin-bottom:.5rem }
+#ranges, .buttons { display:flex; gap: 10px; flex-wrap:wrap }
+#ranges button { min-width: 94px; flex: 1 0 16%; background: var(--teal-soft); color:var(--ink) }
+button, input { min-height: 50px; padding: .68rem 1rem; border-radius: 14px; font: 650 1.03rem/1.2 var(--sans); appearance:none }
+button { cursor: pointer; background: #176b67; color: white; border: 1px solid transparent }
+button.secondary { color:var(--teal); background: transparent; border-color: currentColor }
+button:hover,#ranges button:hover { background:#104842; color:white }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px }
+[tabindex="-1"]:focus {outline:none}
+#verdict { font-weight:650; color:var(--teal); margin:0 0 .2rem }
+#reveal { margin-bottom:1.4rem }
+.inputs { display: flex; gap:10px; flex-wrap:wrap; margin: .55rem 0 }
+input { width:100%; min-width:0; background:var(--page); color:var(--ink); border:1px solid var(--ink-2); font-variant-numeric:tabular-nums }
+#number { flex:1 1 98px; width: 6em; font-size:1.18rem }
+label { font-weight:650 }
+.small, .footnote { color: var(--ink-2); font-size:.92rem; line-height:1.45 }
+#error,#invalid { color:var(--ink); font-weight:600 }
+#invalid { margin-bottom:1rem }
+#result, #invitation { margin-top:1.35rem; border-top:1px solid var(--line); padding-top:1.35rem }
+#both { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:1rem }
+.score { background:var(--teal-soft); padding:.9rem; border-radius:16px; display:grid; line-height:1.25 }
+.score strong { font: bold 2.1rem var(--serif) }
+.score:first-child { background:#fce3d0; color:#192839 }
+#message { font: 600 1.18rem/1.38 var(--serif) }
+#status:not(:empty) { margin:.8rem 0 }
+#status:empty { margin:0 }
+.discover { display:flex; align-items:center; gap:clamp(14px,4vw,26px); padding: clamp(20px,5vw,32px); background:var(--teal-soft); border-radius:24px; margin:1.5rem 0 1rem }
+.discover p { font-size:1rem; line-height:1.42 }
+.discover .small { font-size:.85rem }
+.map { width:29%; height:auto; border-radius:14px; transform:rotate(4deg); box-shadow:var(--shadow) }
+.footnote { padding:0 .35rem }
+@media(max-width:500px) { .map { display:none } #ranges button { flex-basis:34% } .site-head { flex-wrap:wrap } .buttons button {flex-grow:1} }
+@media(prefers-color-scheme:dark) { .postcard {background:#172536} }
+#find-count,.get-map { display:flex; align-items:center; gap:.45rem; min-height:44px; font-size:.95rem; font-weight:600; line-height:1.35 }
+.get-map { margin-top:.5rem; font-size:1rem }
+.postcard, .discover { overflow-wrap:anywhere }
+#both { grid-template-columns:repeat(2,minmax(0,1fr)) }
+@media(max-width:360px) { .score { padding:.7rem } }
+#handover { margin: 0 0 1.4rem; padding: 1.1rem; border-radius: 18px; background: var(--teal-soft) }
+#flags { font-size: 1.55rem; line-height: 1.5; letter-spacing: .08em; margin: .2rem 0 .7rem }
+a.action { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: .68rem 1rem; border-radius: 14px; font: 650 1.03rem/1.2 var(--sans); background: #176b67; color: white; border: 1px solid transparent; text-decoration: none; flex: 1 1 220px; text-align: center }
+a.action.secondary { color: var(--teal); background: transparent; border-color: currentColor }
+a.action:hover { background: #104842; color: white }
+#kept { margin: .8rem 0 0 }
+button.link { min-height: 44px; padding: 0; background: none; border: 0; color: var(--teal); font: 600 .95rem/1.3 var(--sans); text-decoration: underline }
+button.link:hover { background: none; color: var(--ink) }
+#ranges button { font-size: 1.3rem; font-variant-numeric: tabular-nums }
+/* Three answers sit side by side at any width. */
+#ranges { flex-wrap: nowrap }
+#ranges button { min-width: 0; flex: 1 1 0 }
