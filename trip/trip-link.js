@@ -13,7 +13,8 @@
 // fit is sent with fewer: the app leaves out the shortest stays, and never makes a
 // link this reader refuses. A stored trip is not a link and has no such length.
 const tripLink = (() => {
-  const limit = 1400, stopsLimit = 24, nameLimit = 24, labelLimit = 40;
+  // A stored trip may hold more places than a link has room for, and up to six photographs for each, forty in all.
+  const limit = 1400, stopsLimit = 24, storedStops = 60, perPlace = 6, perTrip = 40, nameLimit = 24, labelLimit = 40;
   const words = /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .,'’()&\/-]*$/u;
   const whole = (text, low, high) => {
     if (!/^-?(0|[1-9][0-9]*)$/.test(text) || text === '-0') return null;
@@ -47,8 +48,8 @@ const tripLink = (() => {
     return encode(trip) === fragment ? trip : null;
   }
   // The trip's rows, from a link or from a stored record: the same bounds for both.
-  function parse(rows) {
-    if (!rows || rows.length < 4 || rows.length > 4 + stopsLimit) return null;
+  function parse(rows, most = stopsLimit) {
+    if (!rows || rows.length < 4 || rows.length > 4 + most) return null;
     const [codes, when, days, name, ...rest] = rows;
     if (!/^([A-Z]{2}){1,12}$/.test(codes)) return null;
     const countries = codes.match(/../g).map(code => ({code, name: region(code)}));
@@ -145,11 +146,12 @@ const tripLink = (() => {
     }
     return runs;
   }
+  const placeKey = stop => stop.name + '|' + stop.lat + '|' + stop.lon;
   function words_(trip) {
     const names = trip.countries.map(c => c.name), many = names.length > 3;
     const where = many ? names.length + ' countries' : list(names), far = distance(trip);
     // A town visited twice is one place.
-    const places = new Set(trip.stops.map(s => s.name + '|' + s.lat + '|' + s.lon)).size;
+    const places = new Set(trip.stops.map(placeKey)).size;
     const way = trip.stops.map(s => s.name).filter((name, i, all) => name !== all[i - 1]);
     const made = {
       where,
@@ -175,8 +177,7 @@ const tripLink = (() => {
     made.countries = many ? list(names) : '';
     // The distance is only ever said with what it measures.
     made.far = far ? 'About ' + far.toLocaleString('en-GB') + ' km in a straight line between stops.' : '';
-    made.line = [count(trip.days, 'day', 'days'), places ? count(places, 'place', 'places') : '',
-      trip.photos ? count(trip.photos, 'photo', 'photos') : ''].filter(Boolean).join(' · ');
+    made.line = [count(trip.days, 'day', 'days'), places ? count(places, 'place', 'places') : ''].filter(Boolean).join(' · ');
     return made;
   }
   // A stored trip (one with photos and the sender's words) is untrusted too:
@@ -191,11 +192,12 @@ const tripLink = (() => {
       const maybe = (v, most) => v === undefined || (text(v) && said(v, most));
       // A photograph may have a small copy of itself, for the map and the cards. A small copy that is the
       // photograph itself is no small copy. Every photograph has a name of its own (`id`) that stays the same
-      // when its address changes: the name its file was given, or else its address.
+      // when its address changes: the name its file was given, or else its address. Its small copy has one too (`smallId`).
       const picture = p => p && typeof p === 'object' && text(p.src) && allowed(p.src) && Number.isInteger(p.w) && Number.isInteger(p.h) &&
         p.w > 0 && p.h > 0 && p.w <= 4096 && p.h <= 4096 && maybe(p.line, 140) && (p.small === undefined || (text(p.small) && allowed(p.small))) &&
-        (p.id === undefined || (text(p.id) && p.id.length > 0 && p.id.length <= 128))
-        ? {id: p.id || p.src, src: p.src, w: p.w, h: p.h, line: p.line || '', ...(p.small && p.small !== p.src ? {small: p.small} : {})} : null;
+        (p.id === undefined || (text(p.id) && p.id.length > 0 && p.id.length <= 128)) &&
+        (p.smallId === undefined || (text(p.smallId) && p.smallId.length > 0 && p.smallId.length <= 128))
+        ? {id: p.id || p.src, src: p.src, w: p.w, h: p.h, line: p.line || '', ...(p.small && p.small !== p.src ? {small: p.small, smallId: p.smallId || p.small} : {})} : null;
       if (!Array.isArray(record.countries) || !record.countries.every(c => text(c) && /^[A-Z]{2}$/.test(c)) || !text(record.when) || !count(record.days) ||
           !(record.name === undefined || text(record.name)) || !Array.isArray(record.stops)) return null;
       if (!maybe(record.line, 280) || !(record.cover === undefined || record.cover === null || (typeof record.cover === 'object' && text(record.cover.src)))) return null;
@@ -206,7 +208,7 @@ const tripLink = (() => {
             !maybe(s.line, 280) || !(s.photos === undefined || Array.isArray(s.photos)) || !(s.first === undefined || typeof s.first === 'boolean')) return null;
       }
       const trip = parse([record.countries.join(''), record.when, String(record.days), record.name || '',
-        ...record.stops.map(s => [Math.round(s.lat * 100), Math.round(s.lon * 100), s.from || 0, s.days, s.name].join(','))]);
+        ...record.stops.map(s => [Math.round(s.lat * 100), Math.round(s.lon * 100), s.from || 0, s.days, s.name].join(','))], storedStops);
       if (!trip || record.stops.length !== trip.stops.length) return null;
       trip.kept = true;
       trip.line = record.line || '';
@@ -218,19 +220,38 @@ const tripLink = (() => {
         all.push(...photos);
         Object.assign(trip.stops[i], {line, photos, first: stop.first === true});
       }
-      // 24 photographs for the whole trip, each address once.
-      if (all.length > 24 || new Set(all.map(p => p.src)).size !== all.length) return null;
+      // Each address once.
+      if (new Set(all.map(p => p.src)).size !== all.length) return null;
+      // Reserve the chosen cover first, then take one per stay per round.
+      // Return visits draw from the same allowance without merging their dates.
+      const chosen = record.cover ? all.find(p => p.src === record.cover.src) : all[0];
+      if (record.cover && !chosen) return null;
+      const kept = new Set(), used = new Map();
+      const take = (stop, photo) => {
+        if (!photo || kept.has(photo) || kept.size >= perTrip) return;
+        const key = placeKey(stop), count = used.get(key) || 0;
+        if (count >= perPlace) return;
+        kept.add(photo);
+        used.set(key, count + 1);
+      };
+      if (chosen) take(trip.stops.find(stop => stop.photos.includes(chosen)), chosen);
+      for (let round = 0; round < perPlace; round++) {
+        for (const stop of trip.stops) take(stop, stop.photos[round]);
+      }
+      for (const stop of trip.stops) stop.photos = stop.photos.filter(photo => kept.has(photo));
+      trip.cover = trip.stops.flatMap(stop => stop.photos).find(photo => photo === chosen) || null;
+      trip.chosenCover = Boolean(record.cover);
+      trip.photos = kept.size;
+      trip.trimmed = kept.size < all.length;
       // What only the sender's own history knows: which visit this was.
       if (record.visit !== undefined && !(Number.isInteger(record.visit) && record.visit >= 1 && record.visit <= 99)) return null;
       trip.visit = record.visit || 0;
-      // The opening photograph is one of the trip's own.
-      // A trip sent with photographs and no choice of one opens on its first.
-      trip.cover = record.cover ? all.find(p => p.src === record.cover.src) || null : all[0] || null;
-      if (record.cover && !trip.cover) return null;
       // A reference for a report: it names the record without being its address. Every stored trip has one.
       if (!(typeof record.ref === 'string' && /^[A-Z0-9]{6,12}$/.test(record.ref))) return null;
       trip.ref = record.ref;
-      trip.photos = all.length;
+      // The sender's own figures: the same text as after "#v2." in a comparison invitation. The comparison's own reader
+      // checks it; here it is only kept when it can be one.
+      trip.compare = typeof record.compare === 'string' && /^[A-Za-z0-9_-]{1,1397}$/.test(record.compare) ? record.compare : '';
       // What a change of the photographs' addresses goes by: the record's own version, and whether every
       // photograph is named by the mark of its contents. Both are the reader's word, never the sender's text.
       trip.version = typeof record.version === 'string' && record.version.length <= 128 ? record.version : '';
@@ -268,8 +289,9 @@ const tripLink = (() => {
       if (!p || typeof p !== 'object' || Array.isArray(p)) return p;
       const made = {id: named(p.at), src: address(p.at), w: p.w, h: p.h};
       if (p.line !== undefined) made.line = p.line;
-      // A small copy is another file than the photograph.
-      if (p.st !== undefined && p.st !== p.at) made.small = address(p.st);
+      // A small copy is another file than the photograph, with a name of its own: it can change, or go, while the
+      // photograph stays.
+      if (p.st !== undefined && p.st !== p.at) { made.small = address(p.st); made.smallId = named(p.st); }
       return made;
     };
     if (Array.isArray(record.stops)) record.stops = record.stops.map(s => s && typeof s === 'object' && Array.isArray(s.photos) ? {...s, photos: s.photos.map(picture)} : s);
