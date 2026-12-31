@@ -1936,16 +1936,18 @@
 
     // ---- Play the trip: the film of the journey has a file of its own (film.js). It is given the trip, the way every
     // photograph is fetched, the maps and the page's layers; the journal keeps everything it leaves out.
-    const apart_km = (a, b) => {
-      const rad = Math.PI / 180, h = Math.sin((b.lat - a.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lon - a.lon) * rad / 2) ** 2;
-      return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
-    };
+    // The sender's own figures, when they sent them along: the same invitation a comparison link carries, read by the
+    // same reader.
+    const invite = typeof challenge === 'undefined' || !trip.compare ? null : challenge.decode('v2.' + trip.compare);
+    const theirs = Boolean(invite && invite.id === 'countries' && (invite.name || '').normalize() === (trip.name || '').normalize());
     // Without the film nothing on the page says that it plays: a card leads to the place in the journal.
     if (typeof tripFilm === 'undefined') document.documentElement.classList.add('no-film');
     let sayPlay = () => {};
     if (trip.stops.length && typeof tripFilm !== 'undefined') {
       film = tripFilm({trip, words, shots, atlas, lons, wraps, request, fetched, copyOf, still, motion, calm, enter, leave,
-        apart: apart_km, closed: () => sayPlay(), gone: () => gone, returning: () => Boolean(toJournal), maps: () => Boolean(apple),
+        travels: theirs ? {count: invite.count, codes: invite.codes || []} : null,
+        closed: () => sayPlay(), learned: () => sayPlay(), came: () => got(), waiting: (from, on) => { from.classList.toggle('waiting', on); if (on) from.setAttribute('aria-busy', 'true'); else from.removeAttribute('aria-busy'); },
+        gone: () => gone, returning: () => Boolean(toJournal), maps: () => Boolean(apple),
         readJournal: () => readJournal(shots.length ? places[shots[0].stop]
           : ['opening', 'history', 'through'].map($).find(item => !item.hidden) || $('journey').firstElementChild)});
       uses.push(again => film.renewed(again));
@@ -1959,12 +1961,16 @@
       let resized = null;
       addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { if (!film.isOpen()) sayPlay(); }, 200); });
       motion.addEventListener('change', sayPlay);
+      // The film's photographs are asked for as soon as the page is there. A thin line in the button shows how much of
+      // the beginning has come; it goes when all of it has, or after eight seconds.
+      let patient = true;
+      const got = () => { const share = film.share(); $('play').style.setProperty('--got', share.toFixed(2)); $('play').classList.toggle('getting', patient && share < 1); };
+      const fetchAll = () => { film.load(); got(); setTimeout(() => { patient = false; got(); }, 8000); };
       $('play').onclick = () => film.open($('play'));
       $('play').hidden = false;
-      // The photograph of its title at once; the next ones when the page has settled, or on the way to the press.
-      if (!document.hidden) film.prepare(true);
-      $('play').addEventListener('pointerdown', () => film.prepare());
-      if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => { if (!gone && !document.hidden) film.prepare(); }, 900);
+      if (navigator.connection && navigator.connection.saveData) { /* asked for when Play is pressed */ }
+      else if (!document.hidden) fetchAll();
+      else document.addEventListener('visibilitychange', fetchAll, {once: true});
     }
     document.addEventListener('keydown', event => {
       if (!layers.length) return;
@@ -1976,8 +1982,7 @@
 
     // ---- The sender's own travels, when they sent their figures along: the same invitation a comparison link
     // carries, read by the same reader. One that cannot be read is left out.
-    const invite = typeof challenge === 'undefined' || !trip.compare ? null : challenge.decode('v2.' + trip.compare);
-    if (invite && invite.id === 'countries' && (invite.name || '').normalize() === (trip.name || '').normalize()) {
+    if (theirs) {
       const name = invite.name || '';
       const codes = (invite.codes || []).filter(code => atlas && (atlas.paths[code] || atlas.dots[code]));
       const whole_ = codes.length === invite.count;

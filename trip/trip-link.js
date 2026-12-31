@@ -221,11 +221,18 @@ const tripLink = (() => {
       // A photograph may have a small copy of itself, for the map and the cards. A small copy that is the
       // photograph itself is no small copy. Every photograph has a name of its own (`id`) that stays the same
       // when its address changes: the name its file was given, or else its address. Its small copy has one too (`smallId`).
+      // Three things the app may say of a photograph, for the film. One that is not there, or is not right, is left out,
+      // and the trip is read as if it had never been said: `k`, 0 to 3, how much time it deserves; `f`, [x, y] in
+      // hundredths of its width and height, the point that is kept in view; `m`, which photograph it is cut next to, by
+      // its place among all photographs of the trip, counted from 0.
+      const within = (v, most) => Number.isInteger(v) && v >= 0 && v <= most;
+      const hints = p => ({...(within(p.k, 3) ? {k: p.k} : {}), ...(Array.isArray(p.f) && p.f.length === 2 && p.f.every(v => Number.isFinite(v) && v >= 0 && v <= 100) ? {f: [p.f[0], p.f[1]]} : {}),
+        ...(within(p.m, 999) ? {m: p.m} : {})});
       const picture = p => p && typeof p === 'object' && text(p.src) && allowed(p.src) && Number.isInteger(p.w) && Number.isInteger(p.h) &&
         p.w > 0 && p.h > 0 && p.w <= 4096 && p.h <= 4096 && maybe(p.line, 140) && (p.small === undefined || (text(p.small) && allowed(p.small))) &&
         (p.id === undefined || (text(p.id) && p.id.length > 0 && p.id.length <= 128)) &&
         (p.smallId === undefined || (text(p.smallId) && p.smallId.length > 0 && p.smallId.length <= 128))
-        ? {id: p.id || p.src, src: p.src, w: p.w, h: p.h, line: p.line || '', ...(p.small && p.small !== p.src ? {small: p.small, smallId: p.smallId || p.small} : {})} : null;
+        ? {id: p.id || p.src, src: p.src, w: p.w, h: p.h, line: p.line || '', ...hints(p), ...(p.small && p.small !== p.src ? {small: p.small, smallId: p.smallId || p.small} : {})} : null;
       if (!Array.isArray(record.countries) || !record.countries.every(c => text(c) && /^[A-Z]{2}$/.test(c)) || !text(record.when) || !count(record.days) ||
           !(record.holes === undefined || text(record.holes)) || !(record.name === undefined || text(record.name)) || !Array.isArray(record.stops)) return null;
       if (!maybe(record.line, 280) || !(record.cover === undefined || record.cover === null || (typeof record.cover === 'object' && text(record.cover.src)))) return null;
@@ -266,6 +273,11 @@ const tripLink = (() => {
       if (chosen) take(trip.stops.find(stop => stop.photos.includes(chosen)), chosen);
       for (let round = 0; round < perPlace; round++) {
         for (const stop of trip.stops) take(stop, stop.photos[round]);
+      }
+      for (const photo of all) {
+        const other = photo.m === undefined ? null : all[photo.m];
+        delete photo.m;
+        if (other && other !== photo && kept.has(other)) photo.beside = other.id;
       }
       for (const stop of trip.stops) stop.photos = stop.photos.filter(photo => kept.has(photo));
       trip.cover = trip.stops.flatMap(stop => stop.photos).find(photo => photo === chosen) || null;
@@ -317,7 +329,7 @@ const tripLink = (() => {
     const picture = p => {
       if (!p || typeof p !== 'object' || Array.isArray(p)) return p;
       const made = {id: named(p.at), src: address(p.at), w: p.w, h: p.h};
-      if (p.line !== undefined) made.line = p.line;
+      for (const key of ['line', 'k', 'f', 'm']) if (p[key] !== undefined) made[key] = p[key];
       // A small copy is another file than the photograph, with a name of its own: it can change, or go, while the
       // photograph stays.
       if (p.st !== undefined && p.st !== p.at) { made.small = address(p.st); made.smallId = named(p.st); }

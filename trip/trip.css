@@ -42,6 +42,12 @@ h1 { margin: 0; font: 600 clamp(2rem, 8.6vw, 2.9rem)/1.05 var(--serif); letter-s
   background: var(--coral-deep); color: #fff; font: 700 1.12rem/1 var(--sans); box-shadow: 0 6px 20px -6px #000c, inset 0 0 0 1.5px #ffffff40; -webkit-tap-highlight-color: transparent }
 #play { max-width: 100%; line-height: 1.15 }
 #play svg { width: 22px; height: 22px; fill: #fff; flex: none }
+/* How much of the film's beginning has come: a thin line in the button, and nothing once it is there. */
+#play { position: relative; overflow: hidden }
+#play::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #fff; opacity: 0; transform: scaleX(var(--got, 0)); transform-origin: 0 50%; transition: transform .3s, opacity .3s }
+#play.getting::after { opacity: .5 } #play.waiting::after { opacity: .95 }
+.waiting { cursor: progress }
+#rail .waiting { opacity: .75 }
 #play:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
 #stage.full #lead, #stage.full #visit, #stage.full #play { display: none }
 #lands { margin: .15rem 0 0; font: 500 .9rem/1.35 var(--sans); color: var(--stage-ink); opacity: .92; text-shadow: 0 1px 8px #06131acc; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
@@ -107,7 +113,9 @@ h1 { margin: 0; font: 600 clamp(2rem, 8.6vw, 2.9rem)/1.05 var(--serif); letter-s
 @media (max-height: 520px) and (orientation: landscape) {
   #stage { height: calc(100svh - 62px); min-height: 280px }
   /* The map's clear part is beside the heading here: the shade stays on the heading's side. */
-  #head { padding: 12px 70px 22px 18px; background: linear-gradient(96deg, #06131ae6 0, #06131ab3 32%, #06131a00 58%) }
+  #head { padding: 12px 70px 22px 18px; background: none }
+  /* The shade behind the title ends softly on both sides. */
+  #head::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -90px; background: linear-gradient(96deg, #06131ae6 0, #06131ab3 38%, #06131a00 72%); -webkit-mask-image: linear-gradient(#000 calc(100% - 130px), #0000); mask-image: linear-gradient(#000 calc(100% - 130px), #0000) }
   h1 { font-size: 1.7rem }
   #facts { margin-top: .2rem; font-size: .9rem }
   #rail { padding-top: 16px; padding-bottom: max(10px, env(safe-area-inset-bottom)) }
