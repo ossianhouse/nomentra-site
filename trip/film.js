@@ -203,13 +203,16 @@ const tripFilm = page => {
   // ---- The photographs, large. They are fetched in the order of the film from the moment the page opens, a few at a
   // time; one that does not answer does not keep the others waiting. One that fails is asked for once more, at a fresh
   // address. The small copies are for the pins and for the small tiles of the last picture.
-  const LANES = 4, stock = shots.map(() => null), took = [];
+  const stock = shots.map(() => null), took = [];
   let queue = [], watching = 0, first = [];
   const state = n => stock[n] ? stock[n].state : '';
   const here = n => state(n) === 'here', lost = n => state(n) === 'lost';
   // One is late when it has been asked for much longer than the others took. The film is then made without it. When it
   // does come it is taken in again, as far as its place has not gone by.
   const patience = () => took.length ? clamp(3 * took.slice().sort((a, b) => a - b)[took.length >> 1], 1500, 7000) : 7000;
+  // Two at a time until it is known how fast they come: on a slow line four at once arrive all late. While none has
+  // come, a late one is a slow line and not a lost photograph: no others are asked for beside it.
+  const lanes = () => took.length && took.slice().sort((a, b) => a - b)[took.length >> 1] < 2500 ? 4 : 2;
   const waited = n => performance.now() - stock[n].since > patience(), late = n => state(n) === 'asked' && (stock[n].passed || waited(n)), out_ = n => lost(n) || late(n);
   const get = n => {
     if (stock[n]) return stock[n];
@@ -233,7 +236,7 @@ const tripFilm = page => {
     if (gone()) return;
     // Where some do not come, others of the journey are asked for in their place.
     if (!queue.length && shots.some((shot, n) => stock[n] && out_(n))) queue = shots.map((shot, n) => n).filter(n => !stock[n]).slice(0, 8);
-    while (queue.length && stock.filter((one, n) => one && one.state === 'asked' && !late(n)).length < LANES) get(queue.shift());
+    while (queue.length && stock.filter((one, n) => one && one.state === 'asked' && !(late(n) && (took.length || performance.now() - one.since > 15000))).length < lanes()) get(queue.shift());
     clearTimeout(watching);
     if (stock.some(one => one && one.state === 'asked')) watching = setTimeout(pump, 500);
   };
@@ -247,7 +250,9 @@ const tripFilm = page => {
     pump();
     if (only) return;
     learn();
-    const light = shots.map((shot, n) => n).filter(n => shots[n].photo.small), lane = async () => { while (light.length && !gone()) { const item = request(shots[light.shift()].photo, true); if (item) await item.ready; } };
+    // The small copies of the last picture come after the photographs the film begins with, and not too late for it.
+    const light = shots.map((shot, n) => n).filter(n => shots[n].photo.small), since = performance.now(), begun = () => performance.now() - since > 8000 || first.slice(0, 4).every(n => here(n) || out_(n));
+    const lane = async () => { while (!begun() && !gone()) await new Promise(done => setTimeout(done, 200)); while (light.length && !gone()) { const item = request(shots[light.shift()].photo, true); if (item) await item.ready; } };
     lane(); lane();
   };
   const settled = list => list.filter(n => here(n) || lost(n)).length;
