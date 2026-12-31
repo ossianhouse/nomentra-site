@@ -341,8 +341,8 @@ const tripFilm = page => {
       map.addEventListener('complete', () => {
         clearTimeout(made.late);
         clearTimeout(made.clear);
-        // Apple says this when its picture has come, which may still have to brighten from grey: that is waited for.
-        made.clear = setTimeout(() => { made.ready = true; if (apple === made && !flying()) reveal(); }, 380);
+        // Apple says this when it has drawn the last of its picture. The browser is given a moment to take it over.
+        made.clear = setTimeout(() => { made.ready = true; if (apple === made && !flying()) reveal(); }, 80);
       });
     } catch { lostApple(); }
   };
@@ -482,6 +482,8 @@ const tripFilm = page => {
 
   // ---- A photograph in its room. It always fills the room it is given; how much it may lose was decided when the
   // room was chosen. It is never still and never drifts far: it comes a little closer, or the view crosses it.
+  // A small copy is drawn no wider than this, in points.
+  const SOFT = 300;
   const pane = (n, box, {move = 'push', close = 1, from = 0, to = 1, eager = false} = {}) => {
     const {photo} = shots[n], el = make('div', 'pane'), own = {el, n, image: null, state: 'waiting', box};
     const lay = () => {
@@ -490,16 +492,20 @@ const tripFilm = page => {
       own.iw = photo.w * cover; own.ih = photo.h * cover;
       if (own.image) { own.image.kept_ = null; put(own.image, 'width', own.iw + 'px'); put(own.image, 'height', own.ih + 'px'); }
     };
+    // What takes the place of something else on the screen comes over it softly.
     const mount = (image, small) => {
       if (small && own.whole) return;
       own.whole = !small;
       image.alt = '';
       image.draggable = false;
+      const under = [...el.childNodes], scene = el.closest('.scene'), clean = () => { for (const one of under) one.remove(); };
       own.image = image;
-      el.replaceChildren(image);
+      el.appendChild(image);
       own.state = 'here';
       lay();
       own.at(own.p || 0);
+      if (under.length && scene && scene.style.visibility === 'visible' && !still()) image.animate([{opacity: 0}, {opacity: 1}], {duration: 320, easing: 'ease-out'}).finished.then(clean, clean);
+      else clean();
       if (scheduled) scheduled();
     };
     // Where a large photograph cannot be had, its room shows the place on the trip's own map, like a place without one.
@@ -516,29 +522,39 @@ const tripFilm = page => {
       const x = clamp(iw * z * fx - w * fx, 0, iw * z - w), y = clamp(ih * z * fy - h * fy, 0, ih * z - h);
       put(own.image, 'transform', 'translate(' + (-x).toFixed(2) + 'px,' + (-y).toFixed(2) + 'px) scale(' + z.toFixed(4) + ')');
     };
-    // The photograph itself, or its small copy until it is there. One that cannot be had is asked for once more
-    // at a fresh address.
+    // A small room has the small copy until the photograph is there. A large one waits for the photograph itself: its
+    // small copy would stand soft on the screen, and is taken only when the film has waited long enough (`late`).
+    // A photograph that cannot be had is asked for once more, at a fresh address.
     const turn = own.turn = {};
+    let small = null, given = false;
+    const little = () => {
+      if (own.turn !== turn || own.image || gone() || !small || !small.ok) return false;
+      mount(copyOf(small), true);
+      return true;
+    };
+    own.late = () => {
+      if (own.image) return;
+      given = true;
+      if (!little()) own.stand();
+    };
     own.load = () => {
-      const small = request(photo, true), full = request(photo);
+      small = request(photo, true);
+      const full = request(photo);
       own.held = full;
       if (full) full.readers++;
-      const settle = async item => {
-        if (own.turn !== turn || gone()) return;
-        const image = copyOf(item);
-        try { await image.decode(); } catch { /* shown as it comes */ }
-        if (own.turn === turn && !gone()) mount(image, item === small);
+      if (small) small.ready.then(() => { if (given || own.iw <= SOFT) little(); });
+      const none = () => {
+        if (own.turn !== turn || own.image) return;
+        if (!little()) lost();
+        if (scheduled) scheduled();
       };
-      if (small) small.ready.then(() => { if (small.ok && !own.image && !(full && full.ok)) settle(small); });
-      if (!full) { lost(); return; }
-      full.ready.then(() => {
-        if (full.ok) return settle(full);
+      if (!full) { if (small) small.ready.then(none); else lost(); return; }
+      full.ready.then(async () => {
         if (own.turn !== turn || gone()) return;
-        return fetched(photo, {total: 6000, fresh: true}).then(image => { if (own.turn === turn) mount(image); }, () => {
-          if (own.turn !== turn || own.image) return;
-          lost();
-          if (scheduled) scheduled();
-        });
+        if (!full.ok) return fetched(photo, {total: 6000, fresh: true}).then(image => { if (own.turn === turn) mount(image); }, none);
+        const image = copyOf(full);
+        try { await image.decode(); } catch { /* shown as it comes */ }
+        if (own.turn === turn && !gone()) mount(image);
       });
     };
     own.drop = () => { own.turn = null; if (own.held) { own.held.readers--; own.held = null; } };
@@ -882,8 +898,11 @@ const tripFilm = page => {
             tile.replaceChildren(image);
           });
         };
-        if (photo.small) show(request(photo, true), true);
-        if (large) show(request(photo)); else if (!photo.small) heavy.push([photo, show]);
+        // A tile as wide as the screen waits for the photograph itself, which the film has just shown.
+        const wide_ = box.w > SOFT, full = large || wide_ ? request(photo) : null;
+        if (photo.small && !wide_) show(request(photo, true), true);
+        if (full) { show(full); if (wide_ && photo.small) full.ready.then(() => { if (!full.ok) show(request(photo, true), true); }); }
+        else if (!photo.small) heavy.push([photo, show]);
       });
       // Without small copies the photographs themselves are asked for, three at a time.
       const lane = async () => { while (heavy.length && tiles.length && tiles[0].tile.isConnected && !gone()) { const [photo, show] = heavy.shift(), item = request(photo); show(item); if (item) await item.ready; } };
@@ -1072,8 +1091,8 @@ const tripFilm = page => {
     if (scene.kind !== 'globe' && !scene.arrive) put(made.el, 'opacity', '1');
     put(made.el, 'zIndex', String(k + 1));
     for (const [n, one] of live) put(one.el, 'visibility', show.has(n) ? 'visible' : 'hidden');
-    // Behind the photographs the map is covered, not hidden: a map that was hidden may come back for a moment with
-    // the unfinished picture it had when it was last seen.
+    // Behind the photographs the map is covered, not hidden: a browser does not refresh what is hidden, and shows
+    // the old, unfinished picture for a moment when it comes back.
     const shut = covered && base_ < 0;
     if (shut) put($('story-ground'), 'opacity', '1');
     put($('story-ground'), 'visibility', shut || scene.kind === 'end' ? 'visible' : 'hidden');
@@ -1083,7 +1102,7 @@ const tripFilm = page => {
     // What comes next is made ready; what is past goes.
     for (const n of [k + 1, k + 2]) if (scenes()[n]) build(n);
     for (const n of [...live.keys()]) if (n < k - 2 || n > k + 3) drop(n);
-    if (keep.length && !['flash', 'title'].includes(scene.kind)) letGo();
+    if (fedAt !== k) feed(scenes(), k);
     // Nothing comes after the last picture. Whoever stood on a control that goes stands on the first action once
     // that is there.
     const on = document.activeElement, over = T >= film.long;
@@ -1138,22 +1157,19 @@ const tripFilm = page => {
     if (!running() || gone()) return;
     const passed = before ? Math.min(120, now - before) : 0, k = indexAt(T);
     before = now;
-    // A photograph still on its way is waited for on the screen before it, not on an empty one; after three seconds
-    // the film goes on, with the place on the map where the photograph would be.
+    // A photograph still on its way is waited for on the screen before it, not on an empty or a soft one.
     if (entering) {
-      if (!ready(k) && waited < 3000) { waited += passed; $('story-wait').hidden = waited < 700; frameAsked = requestAnimationFrame(tick); return; }
+      if (!ready(k) && waited < patience(k)) { waited += passed; $('story-wait').hidden = waited < 700; frameAsked = requestAnimationFrame(tick); return; }
       entered();
     }
     let next = Math.min(film.long, T + passed);
     const ahead = indexAt(next);
-    if (ahead !== k && !ready(ahead) && waited < 3000) {
+    if (ahead !== k && !ready(ahead) && waited < patience(ahead)) {
       waited += passed;
       next = T;
       $('story-wait').hidden = waited < 700;
     } else if (ahead !== k) {
-      if (waited) for (const one of live.get(ahead).panes) if (one.state === 'waiting') one.stand();
-      waited = 0;
-      $('story-wait').hidden = true;
+      arrive(ahead);
       if (empty(ahead)) next = Math.min(film.long, scenes()[ahead].start + scenes()[ahead].dur);
     }
     T = next;
@@ -1161,13 +1177,18 @@ const tripFilm = page => {
     if (running()) frameAsked = requestAnimationFrame(tick);
   };
   // A moment that was chosen, and not come to by playing, may ask for a photograph that is not there yet.
-  let entering = false;
-  const entered = () => {
-    entering = false;
-    for (const one of build(indexAt(T)).panes) if (one.state === 'waiting') one.stand();
+  let entering = false, delayed = 0;
+  // The film waits two and a half seconds for a photograph, and less once it has waited often. Its title waits half
+  // a second: it begins on the trip's map, and the photograph comes when it is there.
+  const patience = k => scenes()[k].kind === 'title' ? 500 : delayed > 6000 ? 700 : 2500;
+  // The waiting is over: whatever did not come has its small copy, or the map.
+  const arrive = k => {
+    for (const one of build(k).panes) if (one.state === 'waiting') { if (scenes()[k].kind === 'title') one.stand(); else one.late(); }
+    delayed += waited;
     waited = 0;
     $('story-wait').hidden = true;
   };
+  const entered = () => { entering = false; arrive(indexAt(T)); };
   // Something changed while nothing moves: the screen is drawn again where it stands.
   scheduled = () => {
     if (!open_ || running() || gone()) return;
@@ -1236,12 +1257,38 @@ const tripFilm = page => {
     buildApple();
     buildBars();
   };
-  // The photographs of the opening are held until it has passed.
-  const keep = [];
-  const hold = () => { for (const n of [...teasers, titleShot].filter(n => n >= 0)) { const item = request(shots[n].photo); if (item) { item.readers++; keep.push(item); } } };
-  const letGo = () => { for (const item of keep.splice(0)) item.readers--; };
+  // The photographs are fetched in the order of the film, a few at a time, and the next ones are always asked for
+  // before they are needed. One that does not answer does not keep the others waiting.
+  const AHEAD = 5, LANES = 3, onTheWay = new Map();
+  let fedAt = -1;
+  const feed = (list, k, most = AHEAD) => {
+    if (!list[k]) return;
+    fedAt = k;
+    // On the last screen, those of the opening: the film may be played again.
+    const coming = list[k].kind === 'end' ? list : list.slice(k), order = coming.flatMap(scene => scene.shots);
+    // The film can begin without its first cuts, and not without its title.
+    if (titleShot >= 0 && coming[0].kind === 'flash') order.unshift(titleShot);
+    const want = [...new Set(order)].slice(0, most), now = performance.now();
+    for (const [n, one] of [...onTheWay]) if (!want.includes(n)) { one.item.readers--; onTheWay.delete(n); }
+    let busy = [...onTheWay.values()].filter(({item, since}) => !item.done && now - since < 4000).length;
+    for (const n of want) {
+      if (onTheWay.has(n)) continue;
+      if (busy >= LANES) break;
+      const item = request(shots[n].photo);
+      if (!item) continue;
+      item.readers++;
+      onTheWay.set(n, {item, since: now});
+      if (item.done) continue;
+      busy++;
+      // When it has come, or has not answered for a while, the next one is asked for.
+      const more = () => { if (fedAt >= 0 && !gone()) feed(open_ ? film.scenes : list, fedAt, open_ ? AHEAD : most); };
+      item.ready.then(more);
+      setTimeout(() => { if (!item.done && onTheWay.has(n)) more(); }, 4100);
+    }
+  };
+  const letGo = () => { for (const {item} of onTheWay.values()) item.readers--; onTheWay.clear(); fedAt = -1; };
   // The first cuts are only shown when they are there: a film never waits for its opening.
-  const beginning = () => scenes()[0].kind === 'flash' && scenes()[0].shots.some(n => { const item = request(shots[n].photo); return !item || !item.ok; }) ? scenes()[0].dur : 0;
+  const beginning = () => scenes()[0].kind === 'flash' && scenes()[0].shots.some(n => { const one = onTheWay.get(n); return !one || !one.item.ok; }) ? scenes()[0].dur : 0;
   let asked = null;
   const chapter = ({stop, shot}) => scenes().find(scene => shot >= 0 ? scene.shots.includes(shot) && ['name', 'shot'].includes(scene.kind) : isPlace(scene) && scene.stop === stop);
   const open = (from, {stop = -1, shot = -1} = {}) => {
@@ -1259,8 +1306,10 @@ const tripFilm = page => {
       const scene = chapter({stop, shot}) || chapter({stop, shot: -1});
       if (scene) start = scene.start + (scene.kind === 'name' ? OPEN : 0);
     }
-    hold();
     if (start < 0) start = beginning();
+    // The programme may be another than the one its first photographs were asked for by.
+    fedAt = -1;
+    delayed = 0;
     held = shownOnce = false;
     told = '';
     waited = 0;
@@ -1327,10 +1376,10 @@ const tripFilm = page => {
   $('story-close').onclick = () => page.leave();
   $('story-pause').onclick = middle;
   $('story-again').onclick = () => {
-    if (film !== base) { clear(); film = base; asked = null; buildBars(); }
+    if (film !== base) { clear(); fedAt = -1; film = base; asked = null; buildBars(); }
     told = '';
     playing(true);
-    hold();
+    delayed = 0;
     seek(beginning());
     $('story-close').focus();
   };
@@ -1348,6 +1397,7 @@ const tripFilm = page => {
     if (!open_ || !measure()) return;
     const scene = scenes()[indexAt(T)], share = (T - scene.start) / scene.dur, ended = T >= film.long, stop = scene.stop, shot = scene.shots[0];
     clear();
+    fedAt = -1;
     base = programme();
     film = asked ? programme(asked) : base;
     const same = scenes().find(one => one.kind === scene.kind && one.stop === stop && one.to === scene.to && one.from === scene.from && (shot === undefined || one.shots.includes(shot))) ||
@@ -1378,13 +1428,15 @@ const tripFilm = page => {
     isOpen: () => open_,
     // How long the film is on this screen.
     seconds() { if (!open_) measure(); return Math.round(programme().long / 1000); },
-    // The photographs of its first seconds, asked for before they are needed.
-    prepare() { for (const n of [titleShot, ...teasers]) if (n >= 0) request(shots[n].photo); },
+    // Its first photographs, asked for before they are needed: the one of its title, or the first of them.
+    prepare(title) { if (!open_) { measure(); feed(programme().scenes, 0, title ? 1 : AHEAD); } },
     mapLost() { if (open_) { lostApple(); render(); } },
     // Fresh addresses have come. One that could not be had is asked for again; where it is not certain that a
     // photograph is the same one, every photograph on the screen is.
     renewed(again) {
-      if (!open_) return;
+      const from = fedAt;
+      letGo();
+      if (!open_) { if (from >= 0) feed(programme().scenes, 0); return; }
       for (const [k, made] of [...live]) if (again || made.panes.some(one => one.state === 'lost')) drop(k);
       render();
     }

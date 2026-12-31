@@ -1961,10 +1961,10 @@
       motion.addEventListener('change', sayPlay);
       $('play').onclick = () => film.open($('play'));
       $('play').hidden = false;
-      // The cover at once; the other photographs of the first seconds when the page has settled, or on the way to the press.
-      if (trip.cover && !document.hidden) { request(trip.cover, true); request(trip.cover); }
+      // The photograph of its title at once; the next ones when the page has settled, or on the way to the press.
+      if (!document.hidden) film.prepare(true);
       $('play').addEventListener('pointerdown', () => film.prepare());
-      if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => { if (!gone && !document.hidden) film.prepare(); }, 1800);
+      if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => { if (!gone && !document.hidden) film.prepare(); }, 900);
     }
     document.addEventListener('keydown', event => {
       if (!layers.length) return;
