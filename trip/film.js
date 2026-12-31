@@ -225,6 +225,7 @@ const tripFilm = page => {
       };
       image.onerror = () => { if (stock[n] !== one || gone()) { done(); return; } fetched(photo, {total: 9000, fresh: true}).then(copy => came(copy, 'here'), () => came(null, 'lost')).then(done); };
     });
+    if (first.includes(n)) image.fetchPriority = 'high';
     image.src = photo.src;
     return one;
   };
@@ -1326,7 +1327,7 @@ const tripFilm = page => {
   };
   const open = async (from_, where = {}) => {
     if (!stops.length || gone() || open_ || pressed) return;
-    // Play waits for the first photographs, and no longer than this.
+    // Play waits for the first photographs: this long, and on a slow line until a few are there (`whenReady`).
     pressed = true;
     if (page.waiting) page.waiting(from_, true);
     try { await whenReady(where, where.stop >= 0 ? 2500 : 4000); } finally { pressed = false; if (page.waiting) page.waiting(from_, false); }
@@ -1388,7 +1389,13 @@ const tripFilm = page => {
       list = all.slice(k, k + 2).flatMap(scene => scene.shots);
       for (const n of list) get(n);
     }
-    const until = performance.now() + most, look_ = () => { if (gone() || settled(list) >= list.length || performance.now() > until) done(); else setTimeout(look_, 50); };
+    // On a slow line the wait goes on until there is something to begin with: a film without photographs is only for
+    // a trip whose photographs do not come.
+    const from = performance.now(), enough = Math.min(where.stop >= 0 ? 1 : 3, list.length);
+    const look_ = () => {
+      const waited_ = performance.now() - from;
+      if (gone() || settled(list) >= list.length || waited_ > 10000 || waited_ > most && list.filter(here).length >= enough) done(); else setTimeout(look_, 50);
+    };
     look_();
   });
 
