@@ -690,7 +690,7 @@
     through();
 
     // ---- The trip in short: one row, as many figures as there are.
-    const tiles = [[trip.days, trip.days === 1 ? 'day' : 'days'], [words.places, words.places === 1 ? 'place' : 'places'],
+    const tiles = [[trip.length, trip.length === 1 ? 'day' : 'days'], [words.places, words.places === 1 ? 'place' : 'places'],
       [trip.photos || 0, trip.trimmed ? 'shared photos' : trip.photos === 1 ? 'photo' : 'photos']].filter(tile => tile[0]);
     for (const [figure, label] of tiles) {
       const tile = make('div', 'tile');
@@ -818,7 +818,7 @@
       return {top: $('head').offsetHeight, bottom, left: inL, right: inR, low: under < 260, beside: false};
     };
     // ---- The places on the map: one set of pins, placed by one rule, on whichever map is on screen.
-    const lengthOf = stop => stop.days ? ' · ' + stop.days + (stop.days === 1 ? ' day' : ' days') : '';
+    const lengthOf = stop => stop.length ? ' · ' + stop.length + (stop.length === 1 ? ' day' : ' days') : '';
     // A pin whose photograph came or went is another marker: measured again, and placed again.
     let refits = 0;
     const refit = () => { if (figures.length) { cancelAnimationFrame(refits); refits = requestAnimationFrame(() => { measure(); if (live && apple) apple.lay(); else layDrawn(); }); } };
@@ -829,7 +829,7 @@
     const faces = trip.stops.map((stop, i) => {
       const photo = (stop.photos || [])[0], pin = make('button', 'pin'), lift = make('span', 'lift'), face = make('span', 'face');
       pin.type = 'button';
-      pin.setAttribute('aria-label', (i + 1) + '. ' + stop.name + (stop.days ? ', ' + stop.days + (stop.days === 1 ? ' day' : ' days') : ''));
+      pin.setAttribute('aria-label', (i + 1) + '. ' + stop.name + (stop.length ? ', ' + stop.length + (stop.length === 1 ? ' day' : ' days') : ''));
       lift.append(face);
       if (photo) {
         const order = make('span', 'order', String(i + 1));
@@ -2292,7 +2292,7 @@
       board = {passing: marks.appendChild(make('span', 'passing')), context: marks.appendChild(make('span', 'departure')),
         ahead: line_('route faint'), casing: line_('route case'), done: line_('route'), head: node('circle', {class: 'head', r: 7, cx: -99, cy: -99}, svg),
         dots: trip.stops.map((stop, i) => {
-          const dot = make('span', 'dot'), days = stop.days ? ' · ' + stop.days + (stop.days === 1 ? ' day' : ' days') : '';
+          const dot = make('span', 'dot'), days = stop.length ? ' · ' + stop.length + (stop.length === 1 ? ' day' : ' days') : '';
           const name = make('span', 'name', stop.name);
           if (days) name.appendChild(make('i', '', days));
           if (stop.first) name.appendChild(make('span', 'first-time', 'First time here'));

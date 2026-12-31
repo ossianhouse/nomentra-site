@@ -5,7 +5,10 @@
 //   v1.<base64url of UTF-8 lines>
 //   line 1  countries in trip order, two capital letters each (1 to 12)
 //   line 2  first day: YYYYMM, or YYYYMMDD when the sender chose exact dates
-//   line 3  days, 1 to 999
+//   line 3  days from the first to the last, 1 to 999. A trip with long holes says them after it: in "298~10:287"
+//           nothing was recorded on the 287 days that follow the first 10. A hole is longer than 7 days and has
+//           a recorded day before and after it; a second one follows after ";". The dates run across a hole;
+//           no length and no day number counts it
 //   line 4  the sender's first name, or empty
 //   then    up to 24 stops in trip order: lat*100,lon*100,first,days,name
 //           (first: the day of the trip the stay began, 1 for the first day; 0 when not shared)
@@ -47,10 +50,24 @@ const tripLink = (() => {
     // One spelling only: a link that does not rebuild to itself is refused.
     return encode(trip) === fragment ? trip : null;
   }
+  // The trip's holes as line 3 says them, in order, or null.
+  function gone(text, days) {
+    const holes = [];
+    let least = 1;
+    for (const part of text.split(';')) {
+      const [at, long, more] = part.split(':'), after = whole(at, least, days), size = whole(long, 8, days);
+      if (after === null || size === null || more !== undefined || after + size >= days) return null;
+      holes.push({after, days: size});
+      least = after + size + 1;
+    }
+    return holes;
+  }
+  // How many of the trip's first `days` days count: those of its holes do not.
+  const counted = (holes, days) => holes.reduce((sum, h) => sum - Math.min(h.days, Math.max(0, days - h.after)), days);
   // The trip's rows, from a link or from a stored record: the same bounds for both.
   function parse(rows, most = stopsLimit) {
     if (!rows || rows.length < 4 || rows.length > 4 + most) return null;
-    const [codes, when, days, name, ...rest] = rows;
+    const [codes, when, run, name, ...rest] = rows, [calendar, away, more] = run.split('~');
     if (!/^([A-Z]{2}){1,12}$/.test(codes)) return null;
     const countries = codes.match(/../g).map(code => ({code, name: region(code)}));
     if (countries.some(c => !c.name) || new Set(countries.map(c => c.code)).size !== countries.length) return null;
@@ -58,8 +75,10 @@ const tripLink = (() => {
     const year = Number(when.slice(0, 4)), month = Number(when.slice(4, 6)), day = when.length === 8 ? Number(when.slice(6)) : null;
     if (year < 1970 || year > 2100 || month < 1 || month > 12) return null;
     if (day !== null && (day < 1 || day > new Date(Date.UTC(year, month, 0)).getUTCDate())) return null;
-    const length = whole(days, 1, 999);
-    if (length === null || (name !== '' && !plain(name, nameLimit))) return null;
+    // `days` runs from the first to the last day, for the trip and for a stay; `length` leaves the holes out.
+    const days = whole(calendar, 1, 999), holes = away === undefined ? [] : gone(away, days);
+    if (days === null || holes === null || more !== undefined || (name !== '' && !plain(name, nameLimit))) return null;
+    const length = counted(holes, days);
     const stops = [];
     let known = 0;
     for (const row of rest) {
@@ -69,18 +88,20 @@ const tripLink = (() => {
       const label = parts.slice(4).join(',');
       if (lat === null || lon === null || from === null || stay === null || !plain(label, labelLimit)) return null;
       // A stay that says when it began lies inside the trip.
-      if (stay > length || (from > 0 && (stay < 1 || from + stay - 1 > length))) return null;
+      if (from > 0 ? stay < 1 || from + stay - 1 > days : stay > length) return null;
       // Places come in the order of the trip: a stay never begins before the one named before it.
       if (from > 0 && from < known) return null;
       if (from > 0) known = from;
-      stops.push({lat: lat / 100, lon: lon / 100, from, days: stay, name: label});
+      stops.push({lat: lat / 100, lon: lon / 100, from, days: stay,
+        length: from > 0 ? counted(holes, from + stay - 1) - counted(holes, from - 1) : stay, name: label});
     }
-    return {countries, year, month, day, days: length, name, stops, fragment: null};
+    return {countries, year, month, day, days, holes, length, name, stops, fragment: null};
   }
   function encode(trip) {
     const two = n => String(n).padStart(2, '0');
     const rows = [trip.countries.map(c => c.code).join(''),
-      String(trip.year) + two(trip.month) + (trip.day ? two(trip.day) : ''), String(trip.days), trip.name || '',
+      String(trip.year) + two(trip.month) + (trip.day ? two(trip.day) : ''),
+      trip.days + (trip.holes.length ? '~' + trip.holes.map(h => h.after + ':' + h.days).join(';') : ''), trip.name || '',
       ...trip.stops.map(s => [Math.round(s.lat * 100), Math.round(s.lon * 100), s.from || 0, s.days, s.name].join(','))];
     const bytes = new TextEncoder().encode(rows.join('\n'));
     let raw = '';
@@ -118,7 +139,11 @@ const tripLink = (() => {
   // Never worked out from the lengths of the stays.
   function span(trip, stop) {
     if (!stop.from || !stop.days) return '';
-    if (!trip.day) return stop.days === 1 ? 'Day ' + stop.from : 'Days ' + stop.from + '–' + (stop.from + stop.days - 1);
+    if (!trip.day) {
+      // The day numbers leave the holes out, as the lengths do. A stay inside a hole has none.
+      const before = counted(trip.holes, stop.from - 1), last = counted(trip.holes, stop.from + stop.days - 1);
+      return last === before ? '' : last === before + 1 ? 'Day ' + last : 'Days ' + (before + 1) + '–' + last;
+    }
     const first = new Date(Date.UTC(trip.year, trip.month - 1, trip.day + stop.from - 1)), last = new Date(first.getTime() + (stop.days - 1) * 86400000);
     const day = d => d.getUTCDate(), month = d => months[d.getUTCMonth()], year = d => d.getUTCFullYear();
     // A trip over a new year says which year each stay was in.
@@ -132,13 +157,15 @@ const tripLink = (() => {
   // "12–15 April · 4 days". A trip shared by its month says the days once: "Day 9", "Days 9–11".
   const stay = (trip, stop) => {
     const when = span(trip, stop);
-    return when && !trip.day ? when : [when, stop.days ? count(stop.days, 'day', 'days') : ''].filter(Boolean).join(' · ');
+    return when && !trip.day ? when : [when, stop.length ? count(stop.length, 'day', 'days') : ''].filter(Boolean).join(' · ');
   };
   // Runs of days that no shared place covers, in trip order. Known only when every place says when it was.
+  // A hole is none of them: it is no part of the trip's length.
   function gaps(trip) {
     if (!trip.stops.length || trip.stops.some(s => !s.from || !s.days)) return [];
     const covered = new Set(), runs = [];
     for (const s of trip.stops) for (let d = s.from; d < s.from + s.days; d++) covered.add(d);
+    for (const h of trip.holes) for (let d = h.after + 1; d <= h.after + h.days; d++) covered.add(d);
     for (let d = 1; d <= trip.days; d++) {
       if (covered.has(d)) continue;
       const last = runs[runs.length - 1];
@@ -177,7 +204,7 @@ const tripLink = (() => {
     made.countries = many ? list(names) : '';
     // The distance is only ever said with what it measures.
     made.far = far ? 'About ' + far.toLocaleString('en-GB') + ' km in a straight line between stops.' : '';
-    made.line = [count(trip.days, 'day', 'days'), places ? count(places, 'place', 'places') : ''].filter(Boolean).join(' · ');
+    made.line = [count(trip.length, 'day', 'days'), places ? count(places, 'place', 'places') : ''].filter(Boolean).join(' · ');
     return made;
   }
   // A stored trip (one with photos and the sender's words) is untrusted too:
@@ -199,7 +226,7 @@ const tripLink = (() => {
         (p.smallId === undefined || (text(p.smallId) && p.smallId.length > 0 && p.smallId.length <= 128))
         ? {id: p.id || p.src, src: p.src, w: p.w, h: p.h, line: p.line || '', ...(p.small && p.small !== p.src ? {small: p.small, smallId: p.smallId || p.small} : {})} : null;
       if (!Array.isArray(record.countries) || !record.countries.every(c => text(c) && /^[A-Z]{2}$/.test(c)) || !text(record.when) || !count(record.days) ||
-          !(record.name === undefined || text(record.name)) || !Array.isArray(record.stops)) return null;
+          !(record.holes === undefined || text(record.holes)) || !(record.name === undefined || text(record.name)) || !Array.isArray(record.stops)) return null;
       if (!maybe(record.line, 280) || !(record.cover === undefined || record.cover === null || (typeof record.cover === 'object' && text(record.cover.src)))) return null;
       for (const s of record.stops) {
         // Where a place is, is checked as it was written, before it is rounded.
@@ -207,7 +234,8 @@ const tripLink = (() => {
             !text(s.name) || !count(s.days) || !(s.from === undefined || count(s.from)) || !plain(s.name, labelLimit) ||
             !maybe(s.line, 280) || !(s.photos === undefined || Array.isArray(s.photos)) || !(s.first === undefined || typeof s.first === 'boolean')) return null;
       }
-      const trip = parse([record.countries.join(''), record.when, String(record.days), record.name || '',
+      // The trip's holes, when it has any, are said as in a link, in a field of their own.
+      const trip = parse([record.countries.join(''), record.when, record.days + (record.holes === undefined ? '' : '~' + record.holes), record.name || '',
         ...record.stops.map(s => [Math.round(s.lat * 100), Math.round(s.lon * 100), s.from || 0, s.days, s.name].join(','))], storedStops);
       if (!trip || record.stops.length !== trip.stops.length) return null;
       trip.kept = true;
