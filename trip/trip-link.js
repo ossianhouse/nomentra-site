@@ -87,8 +87,8 @@ const tripLink = (() => {
       const lat = whole(parts[0], -9000, 9000), lon = whole(parts[1], -18000, 18000), from = whole(parts[2], 0, 999), stay = whole(parts[3], 0, 999);
       const label = parts.slice(4).join(',');
       if (lat === null || lon === null || from === null || stay === null || !plain(label, labelLimit)) return null;
-      // A stay that says when it began lies inside the trip.
-      if (from > 0 ? stay < 1 || from + stay - 1 > days : stay > length) return null;
+      // A stay that says when it began lies inside the trip. On a trip with a hole a stay's length depends on where it lies.
+      if (from > 0 ? stay < 1 || from + stay - 1 > days : stay > (holes.length ? 0 : days)) return null;
       // Places come in the order of the trip: a stay never begins before the one named before it.
       if (from > 0 && from < known) return null;
       if (from > 0) known = from;
