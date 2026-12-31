@@ -197,14 +197,18 @@ const tripFilm = page => {
   // ---- The photographs, large. They are fetched in the order of the film from the moment the page opens, a few at a
   // time; one that does not answer does not keep the others waiting. One that fails is asked for once more, at a fresh
   // address. The small copies are for the pins and for the small tiles of the last picture.
-  const LANES = 4, stock = shots.map(() => null);
-  let queue = [], busy = 0, first = [];
+  const LANES = 4, stock = shots.map(() => null), took = [];
+  let queue = [], watching = 0, first = [];
   const state = n => stock[n] ? stock[n].state : '';
   const here = n => state(n) === 'here', lost = n => state(n) === 'lost';
+  // One is late when it has been asked for much longer than the others took. The film is then made without it. When it
+  // does come it is taken in again, as far as its place has not gone by.
+  const patience = () => took.length ? clamp(3 * took.slice().sort((a, b) => a - b)[took.length >> 1], 1500, 7000) : 7000;
+  const waited = n => performance.now() - stock[n].since > patience(), late = n => state(n) === 'asked' && (stock[n].passed || waited(n)), out_ = n => lost(n) || late(n);
   const get = n => {
     if (stock[n]) return stock[n];
-    const {photo} = shots[n], one = stock[n] = {state: 'asked', image: null}, image = new Image();
-    const came = (found, how) => { if (stock[n] !== one || gone()) return; one.image = found; one.state = how; if (page.came) page.came(); if (scheduled) scheduled(); };
+    const {photo} = shots[n], one = stock[n] = {state: 'asked', image: null, since: performance.now()}, image = new Image();
+    const came = (found, how) => { if (stock[n] !== one || gone()) return; one.image = found; one.state = how; if (how === 'here') took.push(performance.now() - one.since); pump(); if (page.came) page.came(); if (scheduled) scheduled(); };
     image.decoding = 'async';
     one.ready = new Promise(done => {
       image.onload = async () => {
@@ -219,15 +223,12 @@ const tripFilm = page => {
     return one;
   };
   const pump = () => {
-    while (busy < LANES && queue.length && !gone()) {
-      const one = get(queue.shift());
-      if (one.state !== 'asked') continue;
-      let left = false;
-      const leave = () => { if (left) return; left = true; busy--; pump(); };
-      busy++;
-      one.ready.then(leave);
-      setTimeout(leave, 5000);
-    }
+    if (gone()) return;
+    // Where some do not come, others of the journey are asked for in their place.
+    if (!queue.length && shots.some((shot, n) => stock[n] && out_(n))) queue = shots.map((shot, n) => n).filter(n => !stock[n]).slice(0, 8);
+    while (queue.length && stock.filter((one, n) => one && one.state === 'asked' && !late(n)).length < LANES) get(queue.shift());
+    clearTimeout(watching);
+    if (stock.some(one => one && one.state === 'asked')) watching = setTimeout(pump, 500);
   };
   const small = n => { const item = request(shots[n].photo, true); return item && item.ok ? item : null; };
   // What the film begins with: its title, the first glimpses and the photographs that follow the map.
@@ -323,10 +324,11 @@ const tripFilm = page => {
   // What a photograph is worth, 0 to 3. The app may say it (`k`). Until it does, the record does: the sender's words,
   // the cover, the only photograph of a place, one that is higher than it is wide. After the first two of a place its
   // silent ones are details.
+  const points = n => { const {photo, stop} = shots[n]; return (lineOf(n) ? 1.2 : 0) + (photo === trip.cover && trip.chosenCover ? 1.1 : 0) + (shotsAt[stop].length === 1 ? 1 : 0) + (tall(n) ? 1 : 0); };
   const worth = n => {
     const {photo, stop} = shots[n];
     if (photo.k !== undefined) return photo.k;
-    const at_ = shotsAt[stop], score = (lineOf(n) ? 1 : 0) + (photo === trip.cover && trip.chosenCover ? 1 : 0) + (at_.length === 1 ? 1 : 0) + (tall(n) ? 1 : 0);
+    const at_ = shotsAt[stop], score = Math.floor(points(n));
     if (!lineOf(n) && at_.length > 3 && at_.filter(m => !lineOf(m)).indexOf(n) > 1) return 0;
     return score > 1 ? 2 : score || at_.length < 3 ? 1 : 0;
   };
@@ -336,7 +338,7 @@ const tripFilm = page => {
   // The photographs of one place in the order they are cut: the journey's own order, and those that belong together
   // next to each other. A place never begins with a detail.
   const orderOf = (i, title, wanted) => {
-    const own = shotsAt[i].filter(n => !lost(n)), list = distinct(own.filter(n => n !== title || lineOf(n) || own.length === 1 || n === wanted), wanted);
+    const own = shotsAt[i].filter(n => !out_(n)), list = distinct(own.filter(n => n !== title || lineOf(n) || own.length === 1 || n === wanted), wanted);
     if (list.length < 2) return list;
     const note = Boolean(stops[i].line), lead = list.find(n => worth(n) > 0 && !(note && lineOf(n))) ?? list.find(n => worth(n) > 0) ?? list[0];
     const made = [lead], rest = list.filter(n => n !== lead);
@@ -349,7 +351,7 @@ const tripFilm = page => {
   };
   const scenesOf = (i, title, wanted) => {
     const made = [], list = orderOf(i, title, wanted), note = brief(stops[i].line);
-    if (!list.length) return note ? [{kind: 'shot', stop: i, shots: [], look: 'field', first: true, words: note, k: 1}] : [];
+    if (!list.length) return note && !shotsAt[i].length ? [{kind: 'shot', stop: i, shots: [], look: 'field', first: true, words: note, k: 1}] : [];
     for (const n of list) {
       const first_ = !made.length, said = (first_ && note) || lineOf(n), k = worth(n), full = fills(shots[n].photo), prior = made[made.length - 1];
       // Two silent photographs that would each lose too much share the screen.
@@ -360,29 +362,33 @@ const tripFilm = page => {
   };
   const lengthOf = scene => beat(Math.max(TIMES[scene.k], scene.first ? 1500 : 0, scene.look === 'pair' ? 1500 : 0, scene.held ? 2000 : 0, scene.words ? reading(scene.words) + (scene.first ? 250 : 0) : 0));
   const isPlace = scene => Boolean(scene.first || scene.arrive);
-  const isMap = scene => scene.kind === 'globe' || scene.kind === 'route' || scene.kind === 'hop' || (scene.kind === 'end' && !shots.length);
+  const isMap = scene => scene.kind === 'globe' || scene.kind === 'route' || scene.kind === 'hop' || (scene.kind === 'end' && scene.from !== undefined);
   const MAPS = 0.15, FOLD = 700, ALONE = 2000;
   // What the film can begin with now: the title over its own photograph, or over another that is there; and three
   // glimpses of the journey, none of them alike.
   const sure = {title: titleShot, glimpses: null, bare: false};
   const glimpsesFor = (title, can) => {
-    const list = distinct(shots.map((shot, n) => n).filter(n => n !== title && !lost(n) && can(n)), -1).filter(n => !(title >= 0 && alike(title, n)));
+    const list = distinct(shots.map((shot, n) => n).filter(n => n !== title && !out_(n) && can(n)), -1).filter(n => !(title >= 0 && alike(title, n)));
     if (list.length < 4) return [];
-    const upright_ = list.filter(n => fills(shots[n].photo)), from = upright_.length > 2 ? upright_ : list, middle = spreadOver(from, 3);
-    return middle;
+    // Rather not a detail, and rather such as fill the screen.
+    const from = [n => worth(n) > 0 && fills(shots[n].photo), n => worth(n) > 0, () => true].map(good => list.filter(good)).find(some => some.length > 2);
+    return spreadOver(from, 3);
   };
   const compose = (chosen, must, all) => {
-    const calm = still(), title = sure.title, cap = chosen.length > 6 ? 30000 : 25000;
+    const calm = still(), title = sure.title, cap = Math.min(chosen.length > 6 ? 30000 : 25000, said || 60000);
     const places = chosen.map(i => scenesOf(i, title, must && must.stop === i ? must.shot : -1)).filter(list => list.length);
     // The best photograph of the journey: the one that is worth most, and of several the one two thirds of the way in.
     const flat = () => places.flat(), one = flat().filter(scene => scene.shots.length), top = Math.max(0, ...one.map(scene => scene.k));
-    const crown = one.map((scene, at_) => ({scene, off: Math.abs((at_ + 0.5) / one.length - 0.7)})).filter(({scene}) => scene.k === top && scene.look !== 'pair').sort((a, b) => a.off - b.off)[0];
+    const crown = one.map((scene, at_) => ({scene, off: Math.abs((at_ + 0.5) / one.length - 0.7), more: shots[scene.shots[0]].photo.k === undefined ? points(scene.shots[0]) : 0})).filter(({scene}) => scene.k === top && scene.look !== 'pair').sort((a, b) => b.more - a.more || a.off - b.off)[0];
     if (crown) { crown.scene.k = 3; crown.scene.best = true; }
+    // The first one opens out of its place on the map: where it is known what matters in it, it fills the screen.
+    const opens = one[0];
+    if (opens && opens.look === 'page' && shots[opens.shots[0]].photo.f) opens.look = 'full';
     // The last one stands still.
     const close_ = list => { for (const scene of list) scene.held = false; if (list.length) { const end = list[list.length - 1]; end.held = true; if (!end.k) end.k = 1; } };
     const flash = sure.glimpses || glimpsesFor(title, () => true), opening = [];
     if (flash.length) opening.push({kind: 'flash', shots: flash, dur: flash.length * 500});
-    opening.push({kind: 'title', shots: title < 0 ? [] : [title], dur: beat(trip.line ? clamp(700 + 200 * countWords(brief(trip.line)), 2000, 4000) : 2000)});
+    opening.push({kind: 'title', shots: title < 0 ? [] : [title], dur: beat(trip.line ? clamp(600 + 190 * countWords(brief(trip.line)), 2000, 4000) : 2000)});
     const end = {kind: 'end', shots: [], dur: calm ? 2600 : FOLD + ALONE + 500};
     const sum = list => list.reduce((all_, scene) => all_ + (scene.dur || lengthOf(scene)), 0);
     const mapFor = rest => clamp(Math.floor(rest * MAPS / (1 - MAPS) / 50) * 50, 1000, 3000);
@@ -395,6 +401,9 @@ const tripFilm = page => {
       const spare = places.filter(list => list.length > 1).flatMap(list => list.filter(scene => !scene.first && !scene.best && !(must && scene.shots.includes(must.shot))).map(scene => ({list, scene, value: scene.k + (scene.words ? 2 : 0) - list.length * 0.1})));
       if (!spare.length) break;
       spare.sort((a, b) => a.value - b.value);
+      // Before one goes, the silent ones become details, of half a second each.
+      const brief_ = spare.find(({scene}) => !scene.words && scene.k > 0 && scene.look !== 'pair' && !scene.held);
+      if (brief_) { brief_.scene.k = 0; continue; }
       spare[0].list.splice(spare[0].list.indexOf(spare[0].scene), 1);
     }
     const mapped = mapFor(sum(opening) + sum(flat()) + end.dur), globe = atlas && !calm && mapped >= 2200 ? 1000 : 0;
@@ -405,7 +414,7 @@ const tripFilm = page => {
   const lay = (scenes, part_ = 0, cap = 0) => {
     let start = 0;
     for (const scene of scenes) { if (!scene.dur) scene.dur = lengthOf(scene); scene.start = start; start += scene.dur; }
-    return {scenes, long: start, part: part_, over: cap && start > cap + 500};
+    return {scenes, long: start, part: part_, over: cap && start > cap + (said ? 0 : 500)};
   };
   // Without photographs the film stays on the map: each place is gone to and named where it is.
   const mapped_ = (list, most = 32000) => {
@@ -438,11 +447,8 @@ const tripFilm = page => {
   };
   const programme = must => {
     const asked_ = must && must.stop >= 0 ? must.stop : -1;
-    if (sure.bare || !shots.some((shot, n) => !lost(n))) return mapped_(stops.map((stop, i) => i), said || undefined);
-    const list = stops.map((stop, i) => i).filter(i => shotsAt[i].some(n => !lost(n)) || stops[i].line || i === asked_);
-    // One photograph at one place has been seen: the trip's title was on it.
-    const one = shots.length === 1 && stops.length === 1 && !stops[0].line && !lineOf(0) && !must;
-    if (one) return compose([], must, 0);
+    if (sure.bare || !shots.some((shot, n) => !out_(n))) return {...mapped_(stops.map((stop, i) => i), said || undefined), bare: true};
+    const list = stops.map((stop, i) => i).filter(i => shotsAt[i].some(n => !out_(n)) || stops[i].line || i === asked_);
     let made = null;
     for (let n = Math.min(list.length, 10); n > 0; n--) {
       made = compose(n < list.length ? chosenOf(list, n, asked_) : list, must, list.length);
@@ -451,7 +457,7 @@ const tripFilm = page => {
     return made;
   };
   // How long Play said it is. The film never is longer.
-  let said = 0;
+  let said = 0, sized = '';
 
   // ---- The map: Apple's from above, or a drawing of the same land in the same projection. There is one view of it,
   // the whole journey; the picture is moved under the film with its route and its pins.
@@ -734,8 +740,8 @@ const tripFilm = page => {
     put(element, 'clipPath', 'inset(' + [cy - v, W - cx - u, H - cy - v, cx - u].map(one => one.toFixed(1) + 'px').join(' ') + ' round ' + (8 * p / s).toFixed(1) + 'px)');
   };
 
-  const FIELDS = ['#0c3238', '#93402b', '#1b5366', '#7a5a1d', '#4b5a30', '#663a4c'];
-  const colourOf = i => FIELDS[i % FIELDS.length];
+  // Where the sender's words stand beside a photograph they stand on the dark of the page: the colour is the photograph's.
+  const PAGE = '#0b2a30';
   const OPEN = 460, CLOSE = 1.6;
   // Words stand low on a photograph. Where the point that matters would be under them, they go to the first other
   // corner that is free of it.
@@ -830,13 +836,13 @@ const tripFilm = page => {
       if (film.part) foot.appendChild(make('p', 'visit', film.part + ' of the ' + words.places + ' places are in this film'));
       for (const {number, name, one} of cells) { number.textContent = one[0].toLocaleString('en-GB'); name.textContent = named(one[0], one); }
       el.appendChild(foot);
-      const shade = shadeFor(el, foot, '', 'foot'), next = scenes().slice(k + 1).find(one => one.kind === 'shot' && one.shots.length);
+      const shade = shadeFor(el, foot, '', 'foot');
       return {panes: [], rest: scene.dur - 1, at(t, left = 0) {
         const p = inOut(part(t, begin, draw)), done = last > 0 ? reached(p) : 0;
         near([W / 2, H * 0.46], 1.08 - 0.08 * out(part(t, 0, scene.dur)), 1);
         drawLine(done);
         // The first photograph stands on its place before it opens.
-        const face = next && !film.bare && !still() ? part(t, scene.dur - 420, 360) : 0;
+        const next = scenes()[k + 1], face = next && next.kind === 'shot' && next.shots.every(here) && next.shots.length && !still() ? part(t, scene.dur - 420, 360) : 0;
         if (face > 0) faceOf(next.stop, next.shots[0]);
         stops.forEach((stop, i) => pinAs(i, face > 0 && i === next.stop ? 'face' : 'dot', face > 0 && i === next.stop ? face : i === 0 ? part(t, 40, 360) : part(done, i - (i === last ? 0.2 : 0.04), i === last ? 0.2 : 0.32)));
         for (const {number, name, one} of cells) {
@@ -890,7 +896,7 @@ const tripFilm = page => {
     },
     shot(scene, el) {
       const stop = stops[scene.stop], full = {x: 0, y: 0, w: W, h: H}, still_ = scene.held ? 'still' : '', panes = [];
-      el.style.background = scene.look === 'page' || scene.look === 'field' ? colourOf(scene.stop) : '#06131a';
+      el.style.background = scene.look === 'page' || scene.look === 'field' ? PAGE : '#06131a';
       if (scene.look === 'pair') {
         const gap = 3, boxes = upright() ? [{...full, h: (H - gap) / 2}, {...full, y: (H + gap) / 2, h: (H - gap) / 2}] : [{...full, w: (W - gap) / 2}, {...full, x: (W + gap) / 2, w: (W - gap) / 2}];
         scene.shots.forEach((n, k) => panes.push(pane(n, boxes[k], {move: still_ || 'push'})));
@@ -904,7 +910,7 @@ const tripFilm = page => {
         if (scene.words) block.appendChild(make('p', 'said', quoted(scene.words)));
         el.appendChild(block);
         if (page_) panes.push(beside(scene, block, el));
-        else if (scene.look === 'field') { trim(block, below(block)); shadeFor(el, block, colourOf(scene.stop)); }
+        else if (scene.look === 'field') { trim(block, below(block)); shadeFor(el, block, PAGE); }
         else settleWords(el, block, panes[0]);
       }
       return {panes, rest: Math.min(scene.dur - 1, 1200), at(t) { for (const one of panes) one.at(t); }};
@@ -915,8 +921,9 @@ const tripFilm = page => {
       for (const part_ of [$('story-card'), panel]) put(part_, 'transform', 'none');
       const rect = board.getBoundingClientRect(), ours = story.getBoundingClientRect(), wide = rect.width, high = rect.height, left = rect.left - ours.left, top = rect.top - ours.top;
       // Only what is there is in the picture. The best photograph is much larger than the others.
-      const there = shots.map((shot, n) => n).filter(n => here(n) || small(n)), big = there.filter(here), lead = scenes().find(one => one.best && here(one.shots[0]));
-      const hero = lead ? lead.shots[0] : big.sort((a, b) => worth(b) - worth(a))[0] ?? -1, list = there.filter(n => n !== hero), boxes = new Map(), gap = 5;
+      const there = shots.map((shot, n) => n).filter(n => here(n) || small(n)), big = there.filter(here), best_ = scenes().find(one => one.best);
+      // Of several that are worth as much, one that has the shape of its room, then the one the film stood on longest.
+      const hero = big.sort((a, b) => worth(b) - worth(a) || Number(tall(b)) - Number(tall(a)) || points(b) - points(a) || Number(tall(b)) - Number(tall(a)) || Number(Boolean(best_ && best_.shots.includes(b))) - Number(Boolean(best_ && best_.shots.includes(a))))[0] ?? -1, list = there.filter(n => n !== hero), boxes = new Map(), gap = 5;
       const ratio = n => n < 0 ? 1.1 : clamp(shapeOf(n), 0.62, 1.7), chart = make('div', 'piece chart');
       const lay_ = (some, area) => pack(some.map(ratio), area.w, area.h, gap).forEach((box, i) => boxes.set(some[i], {...box, x: box.x + area.x, y: box.y + area.y}));
       if (hero < 0) lay_([...list, -1], {x: 0, y: 0, w: wide, h: high});
@@ -1179,32 +1186,62 @@ const tripFilm = page => {
   const running = () => open_ && !paused && !held && T < film.long;
   const ask = () => { if (!frameAsked && running()) { before = 0; frameAsked = requestAnimationFrame(tick); } };
   const advance = next => {
-    const list = scenes(), k = cur, end = list.length - 1;
     T = Math.min(film.long, next);
-    const now = Math.max(k, indexAt(T));
-    if (now === k) return;
-    if (ready(now) && (now === end || list[now].start + list[now].dur - T >= Math.min(400, list[now].dur * 0.7))) { enterAt(now); return; }
-    const stayed = T - since, over = T - list[k].start - list[k].dur;
-    let next_ = now + 1;
-    while (next_ < end && !ready(next_)) next_++;
-    const coming = list.slice(k + 1).some(scene => scene.shots.length && !scene.shots.every(here) && !scene.shots.some(lost));
-    if (over < 700 || (next_ >= end && coming && stayed < 3200)) return;
-    if (next_ >= end && isMap(list[k]) && !list.some((scene, i) => i > k && scene.shots.length && scene.shots.every(here))) { goBare(); return; }
-    T = list[Math.min(next_, end)].start;
-    enterAt(Math.min(next_, end));
+    const k = cur, list = scenes(), one = list[k];
+    if (indexAt(T) <= k) return;
+    const coming_ = list[k + 1], over = T - one.start - one.dur, stayed = T - since;
+    if (coming_.shots.every(here)) {
+      // The end is only gone to while nothing better is on its way.
+      const waits = coming_.kind === 'end' && one.kind === 'shot' && one.shots.length && shots.some((shot, n) => shot.stop >= one.stop && state(n) === 'asked' && !waited(n)) && stayed < 2600 && T + coming_.dur < said;
+      if (!waits && (ready(k + 1) || over > 1200)) { enterAt(k + 1); replan(); }
+      return;
+    }
+    const seen_ = new Set(list.slice(0, k + 1).filter(scene => scene.kind === 'shot').flatMap(scene => scene.shots));
+    const other = shots.some((shot, n) => here(n) && !seen_.has(n) && n !== sure.title && shot.stop >= (one.stop ?? 0));
+    if (!other && stayed < 3200 && shots.some((shot, n) => state(n) === 'asked' && !waited(n))) return;
+    for (const n of coming_.shots) if (!here(n)) get(n).passed = true;
+    replan();
   };
-  // Not one photograph has come: the film goes on as that of a trip without photographs, on its map.
-  const goBare = () => {
-    const spent = T;
-    sure.bare = true;
-    for (const k of [...live.keys()]) drop(k);
-    base = film = programme();
-    const k = film.scenes.findIndex(scene => scene.kind === 'hop'), late = spent - film.scenes[k].start;
-    if (late > 0 && said && film.long + late > said) { said -= late; base = film = programme(); said += late; }
-    cur = Math.max(0, k - 1);
-    from = -1;
+  // The rest of the film, made from what is there by now. What has been seen stays as it was; a place says its name on
+  // the first photograph that is seen of it; and the whole never is longer than Play said.
+  const replan = () => {
+    const head = scenes().slice(0, cur + 1), one = head[cur], order = ['flash', 'title', 'globe', 'route'];
+    if (one.kind === 'end' || film.bare && one.kind === 'hop') return;
+    const fresh = programme(asked || undefined), shown = new Set(head.filter(scene => scene.kind === 'shot').flatMap(scene => scene.shots)), named_ = new Set(head.filter(scene => scene.first).map(scene => scene.stop));
+    let tail = (one.kind === 'shot' ? fresh.bare ? scenes().slice(-1) : fresh.scenes.filter(scene => scene.kind === 'end' || (scene.kind === 'shot' && scene.stop >= one.stop))
+      : fresh.scenes.filter(scene => !order.includes(scene.kind) || order.indexOf(scene.kind) > order.indexOf(one.kind))).map(scene => ({...scene}));
+    tail = tail.filter(scene => {
+      const had = scene.shots.length;
+      if (scene.kind !== 'shot') return true;
+      scene.shots = scene.shots.filter(n => !shown.has(n));
+      if (had > 1 && scene.shots.length === 1) scene.look = 'wide';
+      return scene.shots.length || (!had && !named_.has(scene.stop));
+    });
+    const start = Math.max(one.start + one.dur, T), settle_ = () => {
+      const told_ = new Set(named_);
+      let at_ = start, from_ = -1;
+      for (const scene of tail) {
+        if (scene.kind === 'shot') { scene.first = !told_.has(scene.stop); told_.add(scene.stop); scene.dur = lengthOf(scene); }
+        if (scene.kind === 'hop') { scene.from = from_; from_ = scene.to; }
+        if (scene.kind === 'end' && scene.from !== undefined) scene.from = from_;
+        scene.start = at_;
+        at_ += scene.dur;
+      }
+      return at_;
+    };
+    let long = settle_();
+    while (said && long > said + 1) {
+      const spare = tail.filter(scene => scene.kind === 'shot' || scene.kind === 'hop').map(scene => ({scene, value: (scene.k || 0) + (scene.words ? 2 : 0) + (scene.first ? 3 : 0) + (scene.best ? 3 : 0)})).sort((a, b) => a.value - b.value);
+      if (!spare.length) break;
+      const brief_ = spare.find(({scene}) => scene.kind === 'shot' && !scene.words && !scene.first && !scene.held && scene.k > 0 && scene.look !== 'pair');
+      if (brief_) brief_.scene.k = 0; else tail.splice(tail.indexOf(spare[0].scene), 1);
+      long = settle_();
+    }
+    const print = list => JSON.stringify(list.map(scene => [scene.kind, scene.stop, scene.shots, scene.first, scene.start, scene.dur]));
+    if (print(tail) === print(scenes().slice(cur + 1))) return;
+    for (const k of [...live.keys()]) if (k > cur) drop(k);
+    film = {...fresh, scenes: [...head, ...tail], long};
     buildBars();
-    enterAt(k, 0);
   };
   const tick = now => {
     frameAsked = 0;
@@ -1267,7 +1304,6 @@ const tripFilm = page => {
   // The film as it can be made now, from what is there.
   const prepare = () => {
     Object.assign(sure, {title: titleShot, glimpses: null, bare: false});
-    said = programme().long;
     if (!shots.length) return;
     if (!here(titleShot)) sure.title = shots.map((shot, n) => n).filter(here).sort((a, b) => Number(tall(b)) - Number(tall(a)) || a - b)[0] ?? -1;
     sure.glimpses = glimpsesFor(sure.title, here);
@@ -1318,7 +1354,6 @@ const tripFilm = page => {
     dropApple();
     mode = '';
     Object.assign(sure, {title: titleShot, glimpses: null, bare: false});
-    said = 0;
     for (const face of faces) { face.mark.replaceChildren(); face.shot = undefined; face.state = null; }
     $('story-mosaic').replaceChildren();
     hands.clear();
@@ -1435,7 +1470,14 @@ const tripFilm = page => {
     open, key,
     isOpen: () => open_,
     // How long the film is on this screen.
-    seconds() { if (!open_) measure(); return Math.round(programme().long / 1000); },
+    // It is rounded up, and it only ever becomes less: the film is never longer than what has been said.
+    seconds() {
+      if (open_) return Math.ceil(said / 1000);
+      measure();
+      const size = [W, H, still()].join();
+      if (size !== sized) { sized = size; said = 0; }
+      return (said = Math.ceil(programme().long / 1000 - 0.01) * 1000) / 1000;
+    },
     // Its photographs, asked for as soon as the page opens; with `only` no more than that many.
     load(only) { if (!open_ && shots.length) { measure(); load(only); } },
     // How much of what it begins with is there, from 0 to 1.
