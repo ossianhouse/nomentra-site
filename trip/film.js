@@ -328,7 +328,7 @@ const tripFilm = page => {
     const had = apple;
     apple = null;
     $('story-map').classList.remove('live');
-    if (had) { clearTimeout(had.late); try { had.map.destroy(); } catch { /* already gone */ } }
+    if (had) { clearTimeout(had.late); clearTimeout(had.clear); try { had.map.destroy(); } catch { /* already gone */ } }
     $('story-apple').replaceChildren();
   };
   const buildApple = () => {
@@ -339,9 +339,10 @@ const tripFilm = page => {
       map.padding = new mapkit.Padding(H * SPARE + EDGE, W * SPARE + EDGE, H * SPARE + EDGE, W * SPARE + EDGE);
       made.late = setTimeout(() => { if (apple === made && !made.ready) lostApple(); }, 15000);
       map.addEventListener('complete', () => {
-        made.ready = true;
         clearTimeout(made.late);
-        if (apple === made && !flying()) reveal();
+        clearTimeout(made.clear);
+        // Apple says this when its picture has come, which may still have to brighten from grey: that is waited for.
+        made.clear = setTimeout(() => { made.ready = true; if (apple === made && !flying()) reveal(); }, 380);
       });
     } catch { lostApple(); }
   };
@@ -430,6 +431,7 @@ const tripFilm = page => {
       if (apple.rect !== said) {
         // The new view is shown once Apple says that all of it is there. Until then the drawn map stands in its place.
         apple.ready = false;
+        clearTimeout(apple.clear);
         apple.rect = said;
         try { apple.map.visibleMapRect = new mapkit.MapRect(...rect); } catch { lostApple(); }
       }
@@ -1070,8 +1072,11 @@ const tripFilm = page => {
     if (scene.kind !== 'globe' && !scene.arrive) put(made.el, 'opacity', '1');
     put(made.el, 'zIndex', String(k + 1));
     for (const [n, one] of live) put(one.el, 'visibility', show.has(n) ? 'visible' : 'hidden');
-    put($('story-map'), 'visibility', !covered || base_ >= 0 ? 'visible' : 'hidden');
-    put($('story-ground'), 'visibility', scene.kind === 'end' ? 'visible' : 'hidden');
+    // Behind the photographs the map is covered, not hidden: a map that was hidden may come back for a moment with
+    // the unfinished picture it had when it was last seen.
+    const shut = covered && base_ < 0;
+    if (shut) put($('story-ground'), 'opacity', '1');
+    put($('story-ground'), 'visibility', shut || scene.kind === 'end' ? 'visible' : 'hidden');
     put($('story-end'), 'visibility', scene.kind === 'end' ? 'visible' : 'hidden');
     story.classList.toggle('is-end', scene.kind === 'end');
     story.classList.toggle('is-map', !covered);
