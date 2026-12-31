@@ -5,6 +5,8 @@
   background: #071c21; color: var(--cream); touch-action: none; -webkit-text-size-adjust: 100% }
 #story-scenes { isolation: isolate; z-index: 1 }
 #story-map, #story-land, #story-scenes, #story-ground, .scene, .scene canvas, #story-route, #story-pins, #story-drawn { position: absolute; inset: 0 }
+/* A canvas holds two or three dots for each point of the screen: its size on the screen is said here. */
+.scene canvas { width: 100%; height: 100% }
 #story-map { overflow: hidden; background: #0d3a4b }
 #story-land { transform-origin: 0 0; will-change: transform }
 /* The map is a quarter larger than the screen on every side: what comes into view is there before it is seen. */
