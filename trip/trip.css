@@ -44,8 +44,9 @@ h1 { margin: 0; font: 600 clamp(2rem, 8.6vw, 2.9rem)/1.05 var(--serif); letter-s
 #play svg { width: 22px; height: 22px; fill: #fff; flex: none }
 /* How much of the film's beginning has come: a thin line in the button, and nothing once it is there. */
 #play { position: relative; overflow: hidden }
-#play::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #fff; opacity: 0; transform: scaleX(var(--got, 0)); transform-origin: 0 50%; transition: transform .3s, opacity .3s }
-#play.getting::after { opacity: .5 } #play.waiting::after { opacity: .95 }
+#play::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #fff; opacity: 0; transform: scaleX(max(.08, var(--got, 0))); transform-origin: 0 50%; transition: transform .3s, opacity .3s }
+#play::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #06131a; opacity: 0; transition: opacity .3s }
+#play.getting::after { opacity: .6 } #play.waiting::after { opacity: 1 } #play.waiting::before { opacity: .35 }
 .waiting { cursor: progress }
 #rail .waiting { opacity: .75 }
 #play:focus-visible { outline: 3px solid #fff; outline-offset: 3px }

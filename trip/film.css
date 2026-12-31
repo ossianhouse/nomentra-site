@@ -19,6 +19,7 @@
 #story-drawn::before { content: ''; position: absolute; inset: -25%; background: #0d3a4b }
 #story-map.live #story-drawn { opacity: 0 }
 #story-drawn svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+#story-route, #story-pins, #story-drawn { pointer-events: none }
 #story-route { width: 100%; height: 100%; overflow: visible }
 #story-route path { fill: none; stroke-linecap: round }
 #story-route .case { stroke: #fffaf0; stroke-width: 8 }

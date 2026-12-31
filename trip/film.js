@@ -133,6 +133,12 @@ const tripFilm = page => {
     shade.style.top = top + 'px';
     shade.style.height = end - top + 'px';
     shade.style.background = 'linear-gradient(180deg, ' + stops_.join(', ') + ')';
+    // On a wide screen it is only where the words are: the rest of the photograph, or of the map, keeps its light.
+    if (!upright()) {
+      const left = block.classList.contains('right'), edge = left ? W - block.offsetLeft : block.offsetLeft + block.offsetWidth, mask = 'linear-gradient(' + (left ? 270 : 90) + 'deg, #000 ' + Math.round(edge + 16) + 'px, #0000 ' + Math.round(edge + W * 0.24) + 'px)';
+      shade.style.webkitMaskImage = mask;
+      shade.style.maskImage = mask;
+    }
     el.insertBefore(shade, block);
     return shade;
   };
@@ -140,7 +146,7 @@ const tripFilm = page => {
   // set a little smaller.
   const highOf = block => { const list = [...block.children], end = list[list.length - 1]; return end ? end.offsetTop + end.offsetHeight - list[0].offsetTop : 0; };
   const trim = (block, fits) => {
-    for (let k = 0; k < 14 && !(fits() && block.scrollWidth <= block.clientWidth + 1); k++) {
+    for (let k = 0; k < 14 && !(fits() && block.scrollWidth <= block.clientWidth + (upright() || block.classList.contains('page') ? 1 : 24)); k++) {
       for (const one of block.children) {
         const size = parseFloat(getComputedStyle(one).fontSize), least = one.classList.contains('main') ? 22 : 15;
         if (size > least) one.style.fontSize = Math.max(least, size * 0.93).toFixed(1) + 'px';
@@ -642,6 +648,13 @@ const tripFilm = page => {
     cam = {s, x, y};
     put(land, 'transform', 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')');
     hold_();
+    // Nothing is drawn over the name and the link of Apple's map.
+    let clip = 'none';
+    if (s > 1.12 && mode === 'sat') {
+      const [a, b, c, d] = [-x, H - inset('bottom') - 46 - y, inset('left') + 124 - x, H + 40 - y].map(v => (v / s).toFixed(1) + 'px');
+      clip = 'polygon(evenodd, -9999px -9999px, 9999px -9999px, 9999px 9999px, -9999px 9999px, -9999px -9999px, ' + [[a, b], [c, b], [c, d], [a, d], [a, b]].map(one => one.join(' ')).join(', ') + ', -9999px -9999px)';
+    }
+    for (const id of ['story-route', 'story-pins']) put($(id), 'clipPath', clip);
   };
   // The map closer by `s`, with the point `p` of it moved `k` of the way to the middle of the screen, or to `high`.
   const near = (p, s, k, high = 0.46) => moveMap(s, mix(p[0], W / 2, k) - p[0] * s, mix(p[1], H * high, k) - p[1] * s);
@@ -921,9 +934,12 @@ const tripFilm = page => {
       for (const part_ of [$('story-card'), panel]) put(part_, 'transform', 'none');
       const rect = board.getBoundingClientRect(), ours = story.getBoundingClientRect(), wide = rect.width, high = rect.height, left = rect.left - ours.left, top = rect.top - ours.top;
       // Only what is there is in the picture. The best photograph is much larger than the others.
-      const there = shots.map((shot, n) => n).filter(n => here(n) || small(n)), big = there.filter(here), best_ = scenes().find(one => one.best);
+      const best_ = scenes().find(one => one.best);
+      let there = shots.map((shot, n) => n).filter(n => here(n) || small(n));
+      // With very many, those that are worth most: the others would be too small to see.
+      if (there.length > 20) { const most = new Set([...there].sort((a, b) => Number(here(b)) - Number(here(a)) || worth(b) - worth(a) || a - b).slice(0, 20)); there = there.filter(n => most.has(n)); }
       // Of several that are worth as much, one that has the shape of its room, then the one the film stood on longest.
-      const hero = big.sort((a, b) => worth(b) - worth(a) || Number(tall(b)) - Number(tall(a)) || points(b) - points(a) || Number(tall(b)) - Number(tall(a)) || Number(Boolean(best_ && best_.shots.includes(b))) - Number(Boolean(best_ && best_.shots.includes(a))))[0] ?? -1, list = there.filter(n => n !== hero), boxes = new Map(), gap = 5;
+      const hero = there.filter(here).sort((a, b) => worth(b) - worth(a) || Number(tall(b)) - Number(tall(a)) || points(b) - points(a) || Number(tall(b)) - Number(tall(a)) || Number(Boolean(best_ && best_.shots.includes(b))) - Number(Boolean(best_ && best_.shots.includes(a))))[0] ?? -1, list = there.filter(n => n !== hero), boxes = new Map(), gap = 5;
       const ratio = n => n < 0 ? 1.1 : clamp(shapeOf(n), 0.62, 1.7), chart = make('div', 'piece chart');
       const lay_ = (some, area) => pack(some.map(ratio), area.w, area.h, gap).forEach((box, i) => boxes.set(some[i], {...box, x: box.x + area.x, y: box.y + area.y}));
       if (hero < 0) lay_([...list, -1], {x: 0, y: 0, w: wide, h: high});
