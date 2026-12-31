@@ -1,0 +1,164 @@
+/* Play the trip. The film is drawn by its script, moment by moment: here is only how its parts look.
+   Nothing here moves by itself. */
+#story { --cream: #f6f0e2; --mint: #a9ddd0; --red: #c4472d; --deep-sea: #0c3238;
+  --top: env(safe-area-inset-top, 0px); --right: env(safe-area-inset-right, 0px); --bottom: env(safe-area-inset-bottom, 0px); --left: env(safe-area-inset-left, 0px);
+  background: #071c21; color: var(--cream); touch-action: none; -webkit-text-size-adjust: 100% }
+#story-scenes { isolation: isolate; z-index: 1 }
+#story-map, #story-land, #story-scenes, #story-ground, .scene, .scene canvas, #story-route, #story-pins, #story-drawn { position: absolute; inset: 0 }
+#story-map { overflow: hidden; background: #0d3a4b }
+#story-land { transform-origin: 0 0; will-change: transform }
+/* The map is a quarter larger than the screen on every side: what comes into view is there before it is seen. */
+#story-apple { position: absolute; inset: -25%; opacity: 0; transition: opacity .35s }
+#story-map.live #story-apple { opacity: 1 }
+#story-drawn svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+#story-route { width: 100%; height: 100%; overflow: visible }
+#story-route path { fill: none; stroke-linecap: round }
+#story-route .case { stroke: #fffaf0; stroke-width: 8 }
+#story-route .way { stroke: var(--red); stroke-width: 4.5 }
+#story-route .head { fill: #fffaf0; stroke: var(--red); stroke-width: 3.5 }
+
+/* The places on the map: a dot with its name, or the place's own photograph. */
+.pinned { position: absolute; left: 0; top: 0; width: 0; height: 0 }
+.pinned.off { display: none }
+.pinned .mark { position: absolute; left: 0; top: 0; display: block; box-sizing: border-box; border-radius: 50%; overflow: hidden; background: var(--red); border: 2.5px solid #fffaf0 }
+.pinned .mark img { display: none; width: 100%; height: 100%; object-fit: cover }
+.pinned[class*="dot"] .mark, .pinned.by .mark { width: 15px; height: 15px; margin: -7.5px }
+.pinned.face .mark { width: 56px; height: 56px; margin: -28px; box-shadow: 0 6px 20px #0009 }
+.pinned.face .mark img { display: block }
+.pinned.face { z-index: 2 }
+.pinned.face.bare .mark { width: 28px; height: 28px; margin: -14px }
+.pinned .called { position: absolute; display: none; width: max-content; font: 650 15px/22px var(--sans); color: #fff; text-shadow: 0 1px 5px #06131a, 0 0 3px #06131acc }
+.pinned.to-right .called { display: block; left: 13px; top: -11px }
+.pinned.to-left .called { display: block; right: 13px; top: -11px }
+.pinned.to-over .called { display: block; left: 0; bottom: 12px; transform: translateX(-50%) }
+.pinned.to-under .called { display: block; left: 0; top: 12px; transform: translateX(-50%) }
+.pinned.named .called { display: block; left: 0; top: 34px; max-width: 46vw; transform: translateX(-50%); font: 600 21px/1.15 var(--serif); text-align: center; text-wrap: balance }
+
+/* A scene fills the screen. Every photograph in it fills the room it was given. */
+.scene { overflow: hidden; transform-origin: 50% 50%; will-change: transform }
+.pane { position: absolute; overflow: hidden; background: #ffffff14 }
+.pane img { position: absolute; left: 0; top: 0; display: block; max-width: none; object-fit: cover; transform-origin: 0 0; will-change: transform }
+.scene.tiled .pane { border-radius: 14px }
+/* The shade belongs to the words over a photograph and is no higher than they need. */
+.shade { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #06131a00, #06131a99 34%, #06131ab8); pointer-events: none }
+/* Over the map it is light enough at the bottom for Apple's own mark. */
+.shade.map { height: 44%; background: linear-gradient(180deg, #06131a00, #06131a99 46%, #06131a8c 78%, #06131a33) }
+
+/* Large type. Each letter or word rises from behind the edge of its own line. */
+.rise { font-family: var(--serif); letter-spacing: -.028em; color: var(--cream) }
+.rise .row { display: block; white-space: nowrap }
+.rise .row.loose { white-space: normal; overflow-wrap: anywhere }
+.rise .cell { display: inline-block; overflow: hidden; vertical-align: top; padding: .08em .06em .2em 0; margin: -.08em -.06em -.2em 0 }
+.rise .loose .cell { max-width: 100% }
+.rise i { display: inline-block; font-style: normal; will-change: transform }
+.rise .loose i { max-width: 100%; overflow-wrap: anywhere }
+.words { position: absolute; left: max(22px, var(--left)); right: max(22px, var(--right)); bottom: calc(max(30px, var(--bottom)) + 14px) }
+.words p { margin: 0 }
+.words .kicker { text-wrap: balance; font: 650 15px/1.35 var(--sans); color: var(--mint); margin-bottom: 8px; text-shadow: 0 0 10px #06131ab3, 0 1px 3px #06131a80 }
+.words.page .kicker, .words.between .kicker, .scene.is-hop .kicker { text-shadow: none }
+.words > p.said { margin-top: 14px; font: 500 20px/1.32 var(--serif); color: var(--cream) }
+.words .rise.lead { margin-bottom: 2px }
+.is-title .kicker { margin-bottom: 12px }
+
+/* The place's name between two photographs. */
+.words.between { top: 35.5%; bottom: 35.5%; display: flex; flex-direction: column; justify-content: center; left: 20px; right: 20px }
+/* A page: the photograph on one part of the screen, the words in the middle of the rest, on the place's colour. */
+.words.page { top: var(--edge, 0px); bottom: max(6px, var(--bottom)); display: flex; flex-direction: column; justify-content: center }
+.words.page.flip { top: calc(max(10px, var(--top)) + 34px); bottom: var(--edge) }
+
+/* The figures count while the line is drawn. */
+.words.foot { bottom: calc(max(26px, var(--bottom)) + 40px) }
+.counts { display: flex; gap: 30px; align-items: flex-start }
+.counts strong { display: block; font: 600 54px/1 var(--serif); letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums }
+.counts span { display: block; margin-top: 4px; font: 600 14px/1.3 var(--sans); color: var(--mint) }
+.words .visit { margin-top: 20px; font: 500 21px/1.3 var(--serif) }
+
+/* What is left of an interface: a thin line, a way out, and the parts of the screen that take a tap. */
+.zone { all: unset; position: absolute; top: 0; bottom: 0; z-index: 3; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent }
+#story-back { left: 0; width: 30% } #story-hold { left: 30%; width: 40% } #story-next { right: 0; width: 30% }
+.zone:focus-visible { outline: 3px solid #fff; outline-offset: -6px }
+#story-bars { position: absolute; z-index: 4; left: max(12px, var(--left)); right: max(12px, var(--right)); top: calc(max(10px, var(--top))); display: flex; gap: 4px; pointer-events: none }
+#story-bars span { flex: 1 1 0; min-width: 4px; height: 2.5px; border-radius: 3px; background: #ffffff4d; overflow: hidden }
+#story-bars i { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50% }
+#story-close, #story-pause { all: unset; box-sizing: border-box; position: absolute; z-index: 5; top: calc(max(10px, var(--top)) + 8px); height: 44px; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent }
+#story-close { right: max(6px, var(--right)); width: 44px }
+#story-close span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #06131a99 }
+#story-close svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none }
+#story-close:focus-visible span, #story-pause:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+/* The Pause button is there for a key and for VoiceOver, and to be seen while the film stands still. */
+#story-pause { left: 50%; transform: translateX(-50%); padding: 0 18px; border-radius: 99px; background: #06131a99; color: #fff; font: 650 15px/1 var(--sans); opacity: 0; pointer-events: none }
+#story-pause:focus-visible, #story.paused #story-pause { opacity: 1; pointer-events: auto }
+#story-hint { position: absolute; z-index: 5; left: 50%; top: calc(max(10px, var(--top)) + 60px); transform: translateX(-50%); margin: 0; padding: 7px 15px; border-radius: 99px; background: #06131a99; color: #fff; font: 600 14.5px/1.3 var(--sans); white-space: nowrap; pointer-events: none }
+#story-wait { position: absolute; z-index: 4; left: 50%; bottom: calc(max(20px, var(--bottom)) + 8px); transform: translateX(-50%); margin: 0; padding: 7px 15px; border-radius: 99px; background: #06131acc; color: #fff; font: 600 15px/1.3 var(--sans); white-space: nowrap; pointer-events: none }
+
+/* The last picture: every photograph with the route among them, the trip's name and figures, and what can be done. */
+#story-ground { background: var(--deep-sea); opacity: 0; pointer-events: none }
+#story-end { position: absolute; inset: 0; z-index: 4; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; pointer-events: none;
+  display: flex; flex-direction: column; gap: 18px; padding: calc(max(10px, var(--top)) + 52px) max(16px, var(--right)) calc(max(18px, var(--bottom)) + 4px) max(16px, var(--left)) }
+#story.scrolls.is-end #story-end { pointer-events: auto }
+#story-card { flex: 1 0 auto; display: flex; flex-direction: column; gap: 14px; min-height: 0 }
+#story-mosaic { position: relative; flex: 1 0 170px }
+.piece { position: absolute; overflow: hidden; border-radius: 8px; transform-origin: 50% 50%; will-change: transform }
+.piece img { width: 100%; height: 100%; object-fit: cover; display: block }
+.piece.chart { background: #0a272c }
+.piece.chart svg { display: block }
+#story .chart .land, #story-drawn .land { fill: #1f5a5a; stroke: #0a272c; stroke-width: 1 }
+#story .chart .land.here, #story-drawn .land.here { fill: #3f8a7f }
+#story-drawn .sea { fill: #0d3a4b }
+/* With no photograph the land is a lighter shade of the place's colour. */
+.chart.ground { position: absolute; inset: 0; transform-origin: 50% 36%; will-change: transform }
+#story .chart.ground .land { fill: #ffffff14; stroke: #ffffff1f }
+#story .chart.ground .land.here { fill: #ffffff2e; stroke: #ffffff52 }
+.chart.ground .way { stroke: var(--cream); stroke-width: 3.5 }
+.chart .way { fill: none; stroke: #e2694e; stroke-width: 3; stroke-linecap: round }
+.chart .stop { fill: #fffaf0; stroke: var(--red); stroke-width: 2 }
+.chart .stop.now { fill: var(--red); stroke: #fffaf0; stroke-width: 4 }
+#story-end p { margin: 0 }
+#story-end-title { font: 600 34px/1.04 var(--serif); letter-spacing: -.025em; overflow-wrap: anywhere }
+#story-end-when { margin-top: 6px !important }
+#story-end-when, #story-end-line { font: 600 15px/1.4 var(--sans); color: var(--mint) }
+#story-end-visit { margin-top: 4px !important; font: 500 17px/1.35 var(--serif) }
+#story-actions { flex: none; display: grid; gap: 9px }
+#story-actions .action { all: unset; box-sizing: border-box; pointer-events: auto; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; padding: 7px 16px; border-radius: 99px; background: #ffffff1f; color: var(--cream); font: 650 16.5px/1.2 var(--sans); text-align: center; overflow-wrap: anywhere }
+#story-more { display: flex; gap: 9px } #story-more .action { flex: 1 1 0; background: none; box-shadow: inset 0 0 0 1.5px #ffffff3d; min-height: 44px; padding: 4px 8px; font-size: 15.5px }
+#story-actions > .action:first-child { background: var(--red); color: #fff }
+#story-actions .action small { font: 500 13.5px/1.25 var(--sans); opacity: .92 }
+#story-actions .action:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
+#story-actions .action[hidden] { display: none }
+
+/* A small phone. */
+@media (max-height: 620px) and (orientation: portrait) {
+  .counts { gap: 22px } .counts strong { font-size: 40px }
+  #story-end { gap: 12px; padding-top: calc(max(10px, var(--top)) + 48px) }
+  #story-end-title { font-size: 26px } #story-end-when, #story-end-line { font-size: 14px }
+  #story-actions { gap: 6px } #story-actions .action { min-height: 44px; padding: 4px 14px; font-size: 15.5px }
+  #story-card { gap: 10px } #story-mosaic { flex-basis: 130px }
+  .words > p.said { font-size: 17px }
+}
+/* A screen wider than it is high: the picture on the left, the words and what can be done beside it. */
+@media (orientation: landscape) {
+  .words.between { top: 0; bottom: 0; left: calc(34% + 14px); right: calc(34% + 14px) }
+  .words.page { top: 0; bottom: 0; left: calc(var(--edge, 56%) + 26px); right: max(26px, var(--right)) }
+  #story-end { display: grid; grid-template-columns: 1.7fr minmax(280px, 1fr); grid-template-rows: 1fr 1fr; column-gap: 34px; row-gap: 22px; padding: calc(max(20px, var(--top)) + 12px) max(74px, var(--right)) max(24px, var(--bottom)) max(24px, var(--left)) }
+  #story-card { display: contents }
+  #story-mosaic { grid-row: 1 / span 2; align-self: stretch; min-height: 200px }
+  #story-about { align-self: end } #story-actions { align-self: start; max-width: 440px }
+}
+/* A phone held sideways. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .words { bottom: calc(max(16px, var(--bottom)) + 6px) }
+  .words > p.said { font-size: 17px; margin-top: 8px }
+  .words.foot { bottom: calc(max(16px, var(--bottom)) + 44px) } .pinned.named .called { font-size: 18px }
+  .counts strong { font-size: 40px }
+  .words .visit { margin-top: 10px; font-size: 18px }
+  #story-end { grid-template-columns: 1.25fr 1fr; grid-template-rows: auto auto; column-gap: 26px; row-gap: 14px; align-content: safe center; padding: calc(max(10px, var(--top)) + 12px) max(58px, var(--right)) max(12px, var(--bottom)) max(16px, var(--left)) }
+  #story-mosaic { min-height: min(330px, 100svh - 40px) }
+  #story-end-title { font-size: 27px } #story-actions, #story-more { gap: 7px } #story-actions .action { min-height: 44px; padding: 4px 10px; font-size: 15.5px }
+}
+/* The smallest phones held sideways. */
+@media (orientation: landscape) and (max-height: 350px) {
+  #story-end { grid-template-columns: 1fr 1fr; column-gap: 18px; row-gap: 9px }
+  #story-end-title { font-size: 21px } #story-end-when, #story-end-line { font-size: 13.5px } #story-end-visit { font-size: 15px }
+  #story-mosaic { min-height: 200px }
+}
+@media print { #story { display: none !important } }

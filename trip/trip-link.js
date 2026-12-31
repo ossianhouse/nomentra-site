@@ -203,6 +203,7 @@ const tripLink = (() => {
     // A title that counts the countries leaves their names to be written out.
     made.countries = many ? list(names) : '';
     // The distance is only ever said with what it measures.
+    made.km = far;
     made.far = far ? 'About ' + far.toLocaleString('en-GB') + ' km in a straight line between stops.' : '';
     made.line = [count(trip.length, 'day', 'days'), places ? count(places, 'place', 'places') : ''].filter(Boolean).join(' · ');
     return made;

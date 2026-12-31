@@ -264,9 +264,9 @@
       if (gone) throw Object.assign(new Error('gone'), {at: photo.src, late: false});
       return attempt(remains()).catch(follow);
     };
-    const stage = $('stage'), rail = $('rail'), story = $('story'), viewer = $('viewer');
+    const stage = $('stage'), rail = $('rail'), viewer = $('viewer');
     document.title = words.title + ' | Nomentra';
-    $('context').textContent = (trip.name ? 'From ' + trip.name + ' · ' : '') + words.when;
+    $('context').textContent = (trip.name && !words.title.includes(trip.name) ? 'From ' + trip.name + ' · ' : '') + words.when;
     $('title').textContent = words.title;
     // The person first: the sender's own line, then what their history knows, then the figures.
     $('lead').textContent = trip.line || '';
@@ -274,7 +274,6 @@
     $('visit').textContent = words.visit.replace(/\.$/, '');
     $('visit').hidden = !words.visit;
     $('facts').textContent = words.flags + '  ' + words.line;
-    $('play').hidden = !trip.stops.length;
     // A title that only counts the countries has their names under it.
     $('lands').textContent = words.countries;
     $('lands').hidden = !words.countries;
@@ -397,7 +396,7 @@
       }
       return placed;
     };
-    const base = (parent, view, label, quiet, only) => {
+    const base = (parent, view, label) => {
       const svg = node('svg', {viewBox: [view.left, view.top, view.width, view.height].join(' '), role: label ? 'img' : 'presentation',
         preserveAspectRatio: 'xMidYMid slice'}, parent);
       if (label) svg.setAttribute('aria-label', label);
@@ -405,7 +404,7 @@
       // Across the date line the land is drawn again on each side.
       for (const shift of wraps ? [-atlas.width, 0, atlas.width] : [0]) {
         const lands = shift ? node('g', {transform: 'translate(' + shift + ' 0)'}, svg) : svg;
-        if (!only) for (const code in atlas.paths) if (!here.has(code)) node('path', {class: quiet ? 'land quiet' : 'land', d: atlas.paths[code]}, lands);
+        for (const code in atlas.paths) if (!here.has(code)) node('path', {class: 'land', d: atlas.paths[code]}, lands);
         for (const code of here) if (atlas.paths[code]) node('path', {class: 'land here', d: atlas.paths[code]}, lands);
       }
       return svg;
@@ -502,52 +501,8 @@
       });
       return view;
     };
-    // The route with the place reached: one clear marker, and its name when there is room.
-    // The small map beside a photograph: the whole route, well inside its frame.
-    const plain = atlas && trip.stops.length ? frame(1.5, 0.2, 0.2, 0.2) : null;
-    const tracker = (parent, per, {named = false, lone = false} = {}, view = plain) => {
-      parent.replaceChildren();
-      // The small map is only the trip's own land, its coast, the route and the places.
-      const svg = base(parent, view, '', true, lone), radius = Math.min(view.width, view.height * 1.2) / per;
-      const whole = node('polyline', {class: 'route faint', points: line(points.length - 1)}, svg);
-      const done = node('polyline', {class: 'route', points: ''}, svg);
-      whole.setAttribute('visibility', trip.stops.length > 1 ? 'visible' : 'hidden');
-      const dots = points.map(([x, y]) => node('circle', {class: 'stop small', cx: x, cy: y, r: radius * (lone ? 0.34 : 0.42)}, svg));
-      const now = node('circle', {class: 'stop now', r: radius * (lone ? 0.8 : 1), visibility: 'hidden'}, svg);
-      const name = named ? node('text', {class: 'label', 'font-size': radius * 1.7, 'stroke-width': radius * 0.55}, svg) : null;
-      const go = reached => {
-        done.setAttribute('points', reached < 0 ? line(points.length - 1) : line(reached));
-        dots.forEach((dot, i) => dot.setAttribute('class', reached < 0 || i < reached ? 'stop small passed' : 'stop small'));
-        now.setAttribute('visibility', reached < 0 ? 'hidden' : 'visible');
-        if (name) name.textContent = '';
-        if (reached < 0) return;
-        const [x, y] = points[reached];
-        now.setAttribute('cx', x); now.setAttribute('cy', y);
-        if (!name) return;
-        // The name is measured as it is drawn: it goes to the side with room for it, and is cut only
-        // when neither side has.
-        const full = trip.stops[reached].name, long = () => { try { return name.getComputedTextLength(); } catch { return 0; } };
-        name.textContent = full;
-        const before = x - radius * 2.6 - view.left, after = view.left + view.width - x - radius * 2.6;
-        let left = x > view.left + view.width * 0.6;
-        if (long() > (left ? before : after)) left = before > after;
-        const cut = [...full];
-        while (cut.length > 4 && long() > (left ? before : after)) { cut.pop(); name.textContent = cut.join('').trimEnd() + '…'; }
-        name.setAttribute('x', x + (left ? -1 : 1) * radius * 1.9); name.setAttribute('y', y);
-        name.setAttribute('text-anchor', left ? 'end' : 'start');
-      };
-      return {pad() {}, go, settle: go};
-    };
-
-    // ---- The journey, place by place: the sender's words and photographs,
-    // and the days no place was shared for, in their order.
+    // ---- The journey, place by place: the sender's words and photographs.
     const shots = [], places = [];
-    const gaps = tripLink.gaps(trip);
-    const gap = run => {
-      const item = make('li', 'gap');
-      item.appendChild(make('p', '', tripLink.span(trip, run) + ' · No named place shared'));
-      $('journey').appendChild(item);
-    };
     // A photograph in the journal is asked for when the reader comes near it.
     const coming = new Map();
     const nearby = new IntersectionObserver(seen => {
@@ -559,7 +514,6 @@
       }
     }, {rootMargin: '700px 0px'});
     trip.stops.forEach((stop, i) => {
-      while (gaps.length && gaps[0].from < stop.from) gap(gaps.shift());
       const place = make('li', 'place'), photos = stop.photos || [];
       place.id = 'place-' + (i + 1);
       place.append(make('span', 'n', String(i + 1)), make('h2', '', stop.name));
@@ -671,7 +625,6 @@
       $('journey').appendChild(place);
       places[i] = place;
     });
-    gaps.forEach(gap);
     $('journey').hidden = !trip.stops.length;
     // The heading has the sender's line and which visit this was; the journal says the rest of what their history knows.
     const account = words.firsts;
@@ -735,6 +688,14 @@
     };
     // Where the reader is in the journal: the map comes back to that place.
     let reading = -1;
+    const toPlace = i => {
+      reading = i;
+      if (layers.length) { readJournal(places[i]); return; }
+      places[i].scrollIntoView({behavior: still() ? 'auto' : 'smooth', block: 'start'});
+      const heading = places[i].querySelector('h2');
+      heading.tabIndex = -1;
+      heading.focus({preventScroll: true});
+    };
     if (trip.stops.length) {
       const long = trip.stops.length > 10;
       trip.stops.forEach((stop, i) => {
@@ -742,18 +703,10 @@
         const count = photos.length ? photos.length + (photos.length === 1 ? ' photo' : ' photos') : '';
         card('', thumb(photos[0], String(i + 1)), stop.name, stay,
           [stop.first ? 'First time here' : '', count].filter(Boolean).join(' · '),
-          from => show(partFor(i), from, i),
-          {label: 'Read about ' + stop.name, act: () => {
-            reading = i;
-            if (layers.length) readJournal(places[i]);
-            else {
-              places[i].scrollIntoView({behavior: still() ? 'auto' : 'smooth', block: 'start'});
-              const heading = places[i].querySelector('h2');
-              heading.tabIndex = -1;
-              heading.focus({preventScroll: true});
-            }
-          }}, long ? 'Stop ' + (i + 1) + ' of ' + trip.stops.length : '',
-          ['Play the trip from ' + (trip.stops.length > 1 ? 'stop ' + (i + 1) + ' of ' + trip.stops.length + ', ' : '') + stop.name, stay,
+          from => { if (film) film.open(from, {stop: i}); else toPlace(i); },
+          // Only where the sender wrote something about the place.
+          !stop.line && !photos.some(photo => photo.line) ? null : {label: 'Read about ' + stop.name, act: () => toPlace(i)}, long ? 'Stop ' + (i + 1) + ' of ' + trip.stops.length : '',
+          [(typeof tripFilm === 'undefined' ? 'Read about ' : 'Play the trip from ') + (trip.stops.length > 1 ? 'stop ' + (i + 1) + ' of ' + trip.stops.length + ', ' : '') + stop.name, stay,
             stop.first ? 'first time here' : '', count].filter(Boolean).join(', ') + '.');
       });
       rail.hidden = false;
@@ -1398,8 +1351,6 @@
       else map.setRegionAnimated(new mapkit.CoordinateRegion(at[i], new mapkit.CoordinateSpan(reach, reach)), moving);
     };
     let film = null;
-    // Set by the player: puts the drawing, or the list of places, behind the screen it shows when its map is lost.
-    let reground = () => {};
     // The map full screen, while it is open.
     let fullLayer = null;
     const startApple = () => {
@@ -1407,7 +1358,7 @@
       const fail = () => {
         apple = null;
         live = false;
-        if (film) { film.end(); film = null; }
+        if (film) film.mapLost();
         stage.classList.remove('live');
         drawing(true);
         $('apple').hidden = true;
@@ -1425,12 +1376,10 @@
             else { const under = fullLayer; under.close(); under.close = () => {}; under.hollow = true; }
           }
           back();
-          reground();
           return;
         }
         $('expand').hidden = stage.classList.contains('full');
         drawStage();
-        reground();
       };
       mapkit.addEventListener('error', fail);
       mapkit.init({authorizationCallback: done => done(tripMapToken)});
@@ -1608,7 +1557,7 @@
     };
     // It never stands on the journal's words. Where it would, it takes the first clear spot, at the other side or a
     // little higher, and stays there while that is clear; with none it is put away until there is one.
-    const written = [...document.querySelectorAll('#opening, #history, #through, .place .n, .place h2, .place .stay, .place .said, .journal figcaption, .gap p, #short h2, .tile, #far, #print-row')];
+    const written = [...document.querySelectorAll('#opening, #history, #through, .place .n, .place h2, .place .stay, .place .said, .journal figcaption, #short h2, .tile, #far, #print-row')];
     // Where the whole of what it says has no room, it says "↑ Map" alone; to whoever hears it, it says the whole.
     // While the page is scrolled it stays as it is as long as it can; when the page rests it takes the best spot.
     let berth = 0, label = '', brief = false, resting = null;
@@ -1904,7 +1853,7 @@
       if (!on || pic.hidden) return;
       view(looking);
       quietViewer();
-      show(partFor(on.stop, looking), $('viewer-play'));
+      if (film) film.open($('viewer-play'), {stop: on.stop, shot: looking});
     };
     $('viewer-reset').onclick = () => { closer(1, table.clientWidth / 2, table.clientHeight / 2); $('viewer-close').focus(); };
     $('viewer-note').onclick = () => { noted = !noted; note(); };
@@ -1985,1389 +1934,44 @@
     table.addEventListener('pointerup', lift);
     table.addEventListener('pointercancel', lift);
 
-    // ---- Play the trip: a short film of the journey. It opens on the trip's photograph, flies over the map from
-    // place to place with the route growing under it, and shows the photographs filling the screen. It is a
-    // highlight: the journal keeps everything.
-    // Each selected photograph or written stay includes the flight leading to it.
-    const LONGEST = 59000, wordsIn = text => text ? text.trim().split(/\s+/).length : 0;
-    const dwell = text => text ? Math.min(7000, 5000 + Math.max(0, wordsIn(text) - 12) * 300) : 4000;
-    // The place's words stay with its first photograph, where that has none of its own.
-    const saidOf = shot => shot.photo.line || (shot.k === 0 ? trip.stops[shot.stop].line : '') || '';
-    const apartKm = (a, b) => {
+    // ---- Play the trip: the film of the journey has a file of its own (film.js). It is given the trip, the way every
+    // photograph is fetched, the maps and the page's layers; the journal keeps everything it leaves out.
+    const apart_km = (a, b) => {
       const rad = Math.PI / 180, h = Math.sin((b.lat - a.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lon - a.lon) * rad / 2) ** 2;
       return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
     };
-    // One second for a hop, rising to a second and a half at 300 km. Two stays at the same spot need no flight.
-    const hop = (a, b) => { const km = apartKm(trip.stops[a], trip.stops[b]); return km < 1 ? 200 : km <= 50 ? 1000 : Math.min(1500, 1000 + (km - 50) * 2); };
-    // From one place to another by way of all between them, which are flown through. -1 is the whole trip.
-    const legsOf = (from, to, through) => {
-      const made = [];
-      if (from < 0) {
-        const far = trip.stops.length > 1 ? Math.max(...trip.stops.map(s => apartKm(trip.stops[0], s))) : 0;
-        made.push({from: -1, to: 0, ms: Math.min(1500, 1200 + far)});
-        from = 0;
-      }
-      for (let i = from; i < to; i++) made.push({from: i, to: i + 1, ms: through || i + 1 < to ? Math.min(600, hop(i, i + 1)) : hop(i, i + 1)});
-      const passed = made.length - (through ? 0 : 1);
-      if (passed >= 3) {
-        const total = made.reduce((sum, leg) => sum + leg.ms, 0);
-        const minimum = Math.ceil(passed / 2) * 1240 + 350;
-        if (total < minimum) for (const leg of made) leg.ms = Math.ceil(leg.ms * minimum / total);
-      }
-      return made;
-    };
-    // Prefer the sender's cover and captioned pictures within each stay.
-    // Restore journal order after choosing the highlights.
-    const coverShot = shots.find(shot => shot.photo === trip.cover);
-    const pick = () => {
-      const score = n => (trip.chosenCover && shots[n] === coverShot ? 4 : 0) + (shots[n].photo.line ? 2 : saidOf(shots[n]) ? 1 : 0);
-      const ranked = (a, b) => score(b) - score(a) || a - b;
-      const by = trip.stops.map((stop, i) => shots.map((shot, n) => n).filter(n => shots[n].stop === i).sort(ranked)).filter(list => list.length);
-      const taken = spreadOver(by, 10).map(list => list[0]);
-      const seconds = by.filter(list => list.length > 1).map(list => list[1]).sort(ranked);
-      taken.push(...seconds.slice(0, Math.max(0, 7 - taken.length)));
-      return taken.sort((a, b) => a - b);
-    };
-    const lay = (chosen, readings) => {
-      const parts = [{kind: 'title', legs: [], hold: 0, arrive: 0, stay: trip.cover ? 2500 : 2000}], last = trip.stops.length - 1;
-      let from = -1;
-      for (const n of chosen) {
-        const {stop, photo, k, of} = shots[n], same = stop === from, text = saidOf(shots[n]);
-        parts.push({kind: 'photo', shot: n, stop, photo, k, of, legs: same ? [] : legsOf(from, stop), hold: from < 0 ? 400 : 0,
-          arrive: same ? 0 : 900, stay: dwell(text), least: text ? 4000 : 3000});
-        from = stop;
-      }
-      if (!chosen.length) for (const i of readings) {
-        const stop = trip.stops[i];
-        parts.push({kind: 'place', stop: i, legs: legsOf(from, i), hold: 0, words: Boolean(stop.line), arrive: stop.line ? 900 : 0,
-          stay: stop.line ? dwell(stop.line) : 1600, least: stop.line ? 4000 : i === last ? 1150 : 600});
-        from = i;
-      }
-      // The places after the last photograph are flown through on the way to the last screen.
-      parts.push({kind: 'end', legs: chosen.length ? legsOf(from, last, true) : [], hold: 0, arrive: 0, stay: 0});
-      return parts;
-    };
-    const flightOf = part => part.hold + part.legs.reduce((sum, leg) => sum + leg.ms, 0);
-    const lengthOf_ = parts => parts.reduce((sum, part) => sum + flightOf(part) + part.arrive + part.stay, 0);
-    // Keep both endpoints. If even the shortest stays do not fit, spread
-    // fewer reading stops across the route and rebuild every intervening leg.
-    const spreadOver = (list, n) => n >= list.length ? list :
-      Array.from({length: n}, (_, i) => list[Math.round(i * (list.length - 1) / Math.max(1, n - 1))]);
-    const shorten = (parts, over) => {
-      if (over <= 0) return;
-      const give = parts.reduce((sum, p) => sum + Math.max(0, p.stay - (p.least ?? p.stay)) + (p.arrive ? 300 : 0), 0);
-      const share = Math.min(1, over / Math.max(1, give));
-      for (const p of parts) {
-        if (p.least) p.stay -= Math.ceil(Math.max(0, p.stay - p.least) * share);
-        if (p.arrive) p.arrive -= Math.ceil(300 * share);
-      }
-    };
-    const programme = (() => {
-      const selected = pick(), stops = trip.stops.map((_, i) => i);
-      let count = selected.length || stops.length;
-      for (;;) {
-        const parts = lay(spreadOver(selected, count), spreadOver(stops, count));
-        const typical = selected.length && stops.length <= 6;
-        shorten(parts, lengthOf_(parts) - (typical ? 45000 : LONGEST));
-        // At most 60 stops, with only the first and last held, always fit.
-        if (lengthOf_(parts) <= LONGEST) return parts;
-        count--;
-      }
-    })();
-    // Asked not to move, the film cuts from place to place: it is shorter by its flights.
-    const filmLength = () => lengthOf_(programme) - (still() ? programme.reduce((sum, part) => sum + flightOf(part), 0) : 0);
-    // Manual entry uses the complete journal. An extra stop or picture belongs only
-    // to this showing. The next flight sets off from the place actually reached.
-    let slides = programme;
-    const partFor = (i, n = shots.findIndex(shot => shot.stop === i)) => {
-      const index = programme.findIndex(part => part.kind === 'end' ||
-        part.stop > i || (part.stop === i && (n < 0 || part.shot >= n)));
-      const next = programme[index];
-      if (next.stop === i && (n < 0 || next.shot === n)) {
-        slides = programme;
-      } else {
-        const stop = trip.stops[i], previous = programme[index - 1].stop ?? -1;
-        const extra = n < 0
-          ? {kind: 'place', stop: i, words: Boolean(stop.line), arrive: stop.line ? 900 : 0, stay: stop.line ? dwell(stop.line) : 1600}
-          : {kind: 'photo', shot: n, stop: i, photo: shots[n].photo, k: shots[n].k, of: shots[n].of,
-            arrive: previous === i ? 0 : 900, stay: dwell(saidOf(shots[n]))};
-        extra.hold = 0;
-        extra.least = n < 0 ? (stop.line ? 4000 : 600) : saidOf(shots[n]) ? 4000 : 3000;
-        extra.legs = legsOf(previous, i);
-        const after = {...next, hold: 0, legs: legsOf(i, next.stop ?? trip.stops.length - 1, next.kind === 'end')};
-        if (next.stop === i) after.arrive = 0;
-        const tail = [extra, after, ...programme.slice(index + 1).map(part => ({...part}))];
-        // Entry goes straight to this arrival, without its incoming flight.
-        // Keep the same ceiling even when the first picture was an extra.
-        const duration = () => lengthOf_(tail) - flightOf(extra);
-        shorten(tail, duration() - LONGEST);
-        if (duration() > LONGEST) {
-          const reading = tail.reduce((total, part) => total + part.stay, 0);
-          const fraction = (duration() - LONGEST) / reading;
-          for (const part of tail) part.stay -= Math.ceil(part.stay * fraction);
-        }
-        slides = [...programme.slice(0, index), ...tail];
-      }
-      makeBars();
-      return index;
-    };
-    const resetProgramme = () => { slides = programme; makeBars(); };
-
-    // ---- The button that plays it says how long it is.
-    const highlights = programme.filter(part => part.kind === 'photo').length < shots.length ||
-      new Set(programme.filter(part => part.stop !== undefined).map(part => part.stop)).size < trip.stops.length;
-    const sayPlay = () => {
-      const seconds = Math.round(filmLength() / 1000);
-      $('play-long').textContent = (highlights ? ' highlights' : '') + ' · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
-      $('play').setAttribute('aria-label', (highlights ? 'Play highlights, ' : 'Play the trip, ') + (seconds >= 60 ? '1 minute' + (seconds > 60 ? ' ' + (seconds - 60) + ' seconds' : '') : seconds + ' seconds'));
-    };
-    const prepare = photo => {
-      if (!photo) return;
-      request(photo, true);
-      request(photo);
-    };
-    if (trip.stops.length) {
+    // Without the film nothing on the page says that it plays: a card leads to the place in the journal.
+    if (typeof tripFilm === 'undefined') document.documentElement.classList.add('no-film');
+    let sayPlay = () => {};
+    if (trip.stops.length && typeof tripFilm !== 'undefined') {
+      film = tripFilm({trip, words, shots, atlas, lons, wraps, request, fetched, copyOf, still, motion, calm, enter, leave,
+        apart: apart_km, closed: () => sayPlay(), gone: () => gone, returning: () => Boolean(toJournal), maps: () => Boolean(apple),
+        readJournal: () => readJournal(shots.length ? places[shots[0].stop]
+          : ['opening', 'history', 'through'].map($).find(item => !item.hidden) || $('journey').firstElementChild)});
+      uses.push(again => film.renewed(again));
+      // The button that plays it says how long it is, on this screen.
+      sayPlay = () => {
+        const seconds = film.seconds();
+        $('play-long').textContent = ' · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+        $('play').setAttribute('aria-label', 'Play the trip, ' + seconds + ' seconds');
+      };
       sayPlay();
-      $('play').onclick = () => { resetProgramme(); show(0, $('play')); };
-      $('play').addEventListener('pointerdown', () => prepare(trip.cover));
-      if (!document.hidden) prepare(trip.cover);
+      let resized = null;
+      addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(() => { if (!film.isOpen()) sayPlay(); }, 200); });
+      motion.addEventListener('change', sayPlay);
+      $('play').onclick = () => film.open($('play'));
+      $('play').hidden = false;
+      // The cover at once; the other photographs of the first seconds when the page has settled, or on the way to the press.
+      if (trip.cover && !document.hidden) { request(trip.cover, true); request(trip.cover); }
+      $('play').addEventListener('pointerdown', () => film.prepare());
+      if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => { if (!gone && !document.hidden) film.prepare(); }, 1800);
     }
-
-    // `at` is the part asked for, at once; `onScreen` the one that is shown. `aloft`: it is on its way there, over the
-    // map. Whatever acts on what the reader sees goes by the second.
-    let at = 0, onScreen = -1, aloft = false, playing = false, paused = false, armed = false, timer = null, started = 0, left = 0, turn = 0, opener = null, hinted = false;
-    let touching = false, taken = false, lostFilm = false, waiting = null, mayInset = false;
-    // An arrival already has its own clock, even if only the map is ready.
-    let pending = null, noteKept = false, span = 2;
-    // The current spoken description can change when a photograph arrives.
-    let saidOn = '', telling = () => '';
-    const say = text => { if ($('story-status').textContent !== text) $('story-status').textContent = text; };
-    // A finger lifted on a button or a link of the screen: the press the browser reports for it is still to come.
-    let due = null;
-    const held = () => hands.size > 0 || taken;
-    const kindOn = () => aloft ? 'fly' : (slides[onScreen] || slides[at]).kind;
-    const small = plain ? tracker($('story-inset-map'), 13, {lone: true}) : null;
-    const bar = () => Math.max(0, story.querySelector('.story-top').getBoundingClientRect().bottom - story.getBoundingClientRect().top);
-    // What stands at the top, measured: the bar, and "Photo unavailable" under it.
-    const upper = () => $('story-missing').hidden ? bar() : Math.max(bar(), $('story-missing').getBoundingClientRect().bottom - story.getBoundingClientRect().top);
-    // The wait stands beside the list of places or under "Photo unavailable". Gives where the last of them ends.
-    const notices = listed => {
-      const from = story.getBoundingClientRect().top, wait = $('story-loading');
-      let low = upper();
-      wait.classList.toggle('stacked', listed || !$('story-missing').hidden);
-      if (!wait.hidden && wait.classList.contains('stacked')) {
-        wait.style.setProperty('--told', Math.round(low + 8) + 'px');
-        low = wait.getBoundingClientRect().bottom - from;
-      }
-      return low;
-    };
-    // The player's maps are pictures: nothing in them is to be reached.
-    $('story-map').inert = true;
-    $('story-map').setAttribute('aria-hidden', 'true');
-
-    // ---- The camera. Both maps are flat pictures of the world: a place is a point on them, and what is seen is a
-    // point (`x`, `y`), which stands in the middle of the screen a little above its centre, and a width (`w`).
-    // The film moves it itself, frame by frame, and the end of the line goes with it.
-    const HIGH = 0.46;
-    const screenOf = () => ({wide: story.clientWidth || innerWidth || 1, tall: story.clientHeight || innerHeight || 1});
-    const planeOf = (pts, least, nearest) => {
-      const {wide, tall} = screenOf(), ratio = wide / tall;
-      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-      const whole_ = {x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: Math.max((x1 - x0) / 0.66, (y1 - y0) / 0.56 * ratio, least)};
-      const near_ = Math.min(whole_.w * 0.72, nearest(whole_.w));
-      return {pts, whole: whole_, near: near_, fit(a, b, km) {
-        const dx = b[0] - a[0], dy = b[1] - a[1];
-        if (km >= 1 && km <= 50) return Math.max(Math.hypot(dx, dy) * 390 / 102, Math.abs(dy) * ratio / 0.58);
-        return Math.max(near_, Math.abs(dx) / 0.7, Math.abs(dy) / 0.58 * ratio);
-      }};
-    };
-    const flat = s => [(s.lon + 180) / 360, (1 - Math.log(Math.tan(Math.PI / 4 + Math.min(85, Math.max(-85, s.lat)) * Math.PI / 360)) / Math.PI) / 2];
-    let planes = {};
-    const plane = () => {
-      const kind = onApple ? 'apple' : 'drawn';
-      if (planes[kind]) return planes[kind];
-      const satellite = () => planeOf(trip.stops.map(flat), 0.6 / 360, w => Math.max(0.16 / 360, Math.min(2 / 360, w * 0.3)));
-      if (onApple) planes.apple = satellite();
-      else if (!trip.cover && apple && !wraps) {
-        // Match the route's north/south and east/west extents across the
-        // two projections while the opening changes underneath the pins.
-        const other = planes.apple || (planes.apple = satellite());
-        const range = ys => Math.max(...ys) - Math.min(...ys);
-        const ys = points.map(p => p[1]), middle = (Math.max(...ys) + Math.min(...ys)) / 2;
-        const scale = range(ys) ? range(other.pts.map(p => p[1])) * atlas.width / range(ys) || 1 : 1;
-        const aligned = points.map(([x, y]) => [x, middle + (y - middle) * scale]);
-        planes.drawn = planeOf(aligned, atlas.width * 0.6 / 360, w => Math.max(9, Math.min(60, w * 0.5)));
-        planes.drawn.vertical = y => middle + (y - middle) / scale;
-      } else planes.drawn = planeOf(points, 14, w => Math.max(9, Math.min(60, w * 0.5)));
-      return planes[kind];
-    };
-    // A soft start, an even middle, a soft end: how much of the way is done after `t` of `T`.
-    const eased = (t, T) => {
-      const r = Math.min(T / 2, 500), up = t => { const x = t / r; return r * (x * x * x - x * x * x * x / 2); };
-      if (t <= 0) return 0;
-      if (t >= T) return 1;
-      return (t < r ? up(t) : t > T - r ? T - r - up(T - t) : r / 2 + t - r) / (T - r);
-    };
-    const gentle = x => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
-    const REST = 0.93;
-    // A flight: gives where the camera is and how far the line has come at every moment of it.
-    const flightPlan = (map, legs, through = false) => {
-      const enter = legs[0].from < 0 ? legs[0] : null, rest = enter ? legs.slice(1) : legs, {pts, near: near_, whole: all} = map;
-      const lead = enter ? enter.ms : 0, long = rest.reduce((sum, leg) => sum + leg.ms, 0), T = lead + long;
-      const wide = rest.map(leg => map.fit(pts[leg.from], pts[leg.to], apartKm(trip.stops[leg.from], trip.stops[leg.to])));
-      const passing = legs.slice(0, through ? legs.length : -1).map(leg => trip.stops[leg.to].name);
-      const groups = [];
-      if (passing.length >= 3) {
-        for (let i = 0; i < passing.length; i += 2) groups.push(passing.slice(i, i + 2).join(' · '));
-      }
-      // How high it flies: back just enough for the two places in the middle of each leg, and in again at the end.
-      const knots = enter ? [[0, all.w], [lead, rest.length ? wide[0] : near_]] : [[0, near_ * REST]];
-      let b = lead;
-      rest.forEach((leg, i) => {
-        const first = i === 0 && !enter, last = i === rest.length - 1, w = wide[i];
-        if (first && last) knots.push([b + leg.ms * 0.4, w], [b + leg.ms * 0.6, w]);
-        else if (first) knots.push([b + Math.min(leg.ms, 520), w]);
-        else if (last) knots.push([b + leg.ms - Math.min(leg.ms, 520), w]);
-        else knots.push([b + leg.ms / 2, w]);
-        b += leg.ms;
-      });
-      if (rest.length) knots.push([T, near_]);
-      const height = t => {
-        let k = 0;
-        while (k + 2 < knots.length && t > knots[k + 1][0]) k++;
-        const [t0, w0] = knots[k], [t1, w1] = knots[k + 1], part = t1 > t0 ? gentle((t - t0) / (t1 - t0)) : 1;
-        return Math.exp(Math.log(w0) + (Math.log(w1) - Math.log(w0)) * part);
-      };
-      // The line sets out a moment before the camera has quite come down to the first place.
-      const over = enter && rest.length ? Math.min(250, lead / 3) : 0, run_ = long + over;
-      const headAt = s => {
-        let k = 0, done = Math.max(0, Math.min(long, s));
-        while (k + 1 < rest.length && done > rest[k].ms) done -= rest[k++].ms;
-        if (!rest.length) return {p: pts[legs[legs.length - 1].to], reached: legs[legs.length - 1].to, share: 0};
-        const leg = rest[k], share = Math.min(1, done / leg.ms), a = pts[leg.from], z = pts[leg.to];
-        return {p: [a[0] + (z[0] - a[0]) * share, a[1] + (z[1] - a[1]) * share], reached: share >= 1 ? leg.to : leg.from, share: share >= 1 ? 0 : share};
-      };
-      return {T, at(t) {
-        const w = height(Math.max(0, Math.min(T, t))), s = rest.length ? eased(t - lead + over, run_) * long : 0, head = headAt(s);
-        let [x, y] = head.p;
-        // Where the way turns, the camera turns softly.
-        if (rest.length > 1) {
-          const reach_ = Math.min(170, s, long - s);
-          x = y = 0;
-          for (let k = -2; k <= 2; k++) { const p = headAt(s + k * reach_ / 2).p; x += p[0] / 5; y += p[1] / 5; }
-        }
-        let ahead = 0;
-        if (enter && t < lead) {
-          const w1 = knots[1][1], first = pts[0], part = Math.abs(all.w - w1) > w1 * 0.02 ? Math.max(0, Math.min(1, (w - w1) / (all.w - w1))) : 1 - gentle(t / lead);
-          x += (all.x - first[0]) * part; y += (all.y - first[1]) * part;
-          ahead = 1 - gentle(t / lead * 1.5);
-        }
-        return {x, y, w, reached: head.reached, share: head.share, ahead, named: enter && t < lead * 0.7 ? -1 : head.reached,
-          departure: legs[0].from, names: groups.length ? groups[Math.min(groups.length - 1, Math.floor(Math.max(0, t - FADE) / (T - FADE) * groups.length))] : '',
-          by: groups.length ? -1 : rest.length && head.reached !== rest[0].from && (head.share ? head.share < 0.75 : through) || enter && rest.length && t >= lead * 0.7 && head.reached === 0 && head.share < 0.75 ? head.reached : -1};
-      }};
-    };
-
-    // ---- What the camera looks at: the drawing, made of the lands around the trip, or Apple's map; and over
-    // either, on the page itself, the route travelled and its places.
-    let onApple = false, sheet = null, board = null;
-    const buildSheet = () => {
-      if (sheet || !atlas || !points.length) return;
-      const own = onApple; onApple = false;
-      const all = plane().whole, {wide, tall} = screenOf(), w = all.w * 2.4, h = Math.max(all.w * 2.4 * tall / wide, w);
-      onApple = own;
-      sheet = base($('story-drawn'), {left: all.x - w / 2, top: all.y - h / 2, width: w, height: h}, '', true, false);
-      // Only the lands that can come into view are kept, so that every frame is drawn quickly.
-      for (const land of [...sheet.querySelectorAll('.land')]) {
-        const box = land.getBBox(), shift = land.parentNode === sheet ? 0 : Number(/-?[0-9.]+/.exec(land.parentNode.getAttribute('transform') || '0')[0]);
-        if (box.x + shift > all.x + w || box.x + box.width + shift < all.x - w || box.y > all.y + h || box.y + box.height < all.y - h) land.remove();
-      }
-    };
-    const buildBoard = () => {
-      if (board) return;
-      const svg = $('story-route'), marks = $('story-marks');
-      svg.replaceChildren();
-      marks.replaceChildren();
-      const line_ = kind => node('polyline', {class: kind, points: ''}, svg);
-      board = {passing: marks.appendChild(make('span', 'passing')), context: marks.appendChild(make('span', 'departure')),
-        ahead: line_('route faint'), casing: line_('route case'), done: line_('route'), head: node('circle', {class: 'head', r: 7, cx: -99, cy: -99}, svg),
-        dots: trip.stops.map((stop, i) => {
-          const dot = make('span', 'dot'), days = stop.length ? ' · ' + stop.length + (stop.length === 1 ? ' day' : ' days') : '';
-          const name = make('span', 'name', stop.name);
-          if (days) name.appendChild(make('i', '', days));
-          if (stop.first) name.appendChild(make('span', 'first-time', 'First time here'));
-          dot.append(make('b', '', String(i + 1)), name);
-          marks.appendChild(dot);
-          return {dot, name, kind: ''};
-        })};
-    };
-    // How the maps stand at one moment. `named`: the place whose name is said over the map, large when the film has
-    // arrived there (`here`), small while it flies through.
-    let seen_ = null;
-    // Measure the arrival against the controls, the actual number and the
-    // other visible pins. For extreme type sizes the existing scrollable
-    // caption can carry the name instead of clipping it inside the map.
-    const fitArrival = () => {
-      if (!seen_?.here || !seen_.spots || kindOn() === 'end') return;
-      const {view, spots} = seen_, i = view.reached, {dot, name} = board.dots[i];
-      const [x, y] = spots[i], rect = story.getBoundingClientRect(), controls = story.querySelector('.story-top').getBoundingClientRect();
-      const left = Math.max(12, controls.left - rect.left), right = Math.min(rect.width - 12, controls.right - rect.left);
-      const top = controls.bottom - rect.top + 12;
-      const bottom = ($('story-hint').hidden ? rect.height : $('story-hint').getBoundingClientRect().top - rect.top) - 12;
-      const gap = dot.firstChild.offsetHeight / 2 + 12;
-      const obstacles = board.dots.flatMap((other, k) => {
-        if (k === i || other.kind === 'off') return [];
-        return [{x: spots[k][0], y: spots[k][1], w: other.dot.firstChild.offsetWidth / 2 + 6, h: other.dot.firstChild.offsetHeight / 2 + 6}];
-      });
-      story.classList.remove('arrival-words');
-      name.style.visibility = '';
-      name.style.maxWidth = Math.floor(right - left) + 'px';
-      for (const size of ['', '1.5rem']) {
-        name.style.fontSize = size;
-        const w = name.offsetWidth, h = name.offsetHeight;
-        const mid = Math.max(left + w / 2, Math.min(right - w / 2, x));
-        for (const start of [y + gap, y - gap - h]) {
-          if (start < top || start + h > bottom || w > right - left) continue;
-          if (obstacles.some(p => Math.abs(p.x - mid) < w / 2 + p.w && Math.abs(p.y - start - h / 2) < h / 2 + p.h)) continue;
-          name.style.left = (13 + mid - x) + 'px';
-          name.style.top = (13 + start - y) + 'px';
-          if (aloft || kindOn() === 'place') $('story-caption').hidden = true;
-          return;
-        }
-      }
-      name.style.visibility = 'hidden';
-      story.classList.add('arrival-words');
-      if (aloft) {
-        const stop = trip.stops[i];
-        $('story-place').textContent = stop.name;
-        $('story-stay').textContent = tripLink.stay(trip, stop);
-        $('story-visit').textContent = stop.first ? 'First time here' : '';
-        $('story-visit').hidden = !stop.first;
-        for (const id of ['story-n', 'story-location', 'story-said', 'story-note', 'story-noted']) $(id).hidden = true;
-      }
-      $('story-caption').hidden = false;
-      fit();
-    };
-    const put = (view, {here = false, whole: all = false} = {}) => {
-      const prior = seen_;
-      seen_ = {view, here, all};
-      if (!board) return;
-      const {wide, tall} = screenOf(), high = view.w * tall / wide, left_ = view.x - view.w / 2, top_ = view.y - high * HIGH;
-      let spots;
-      if (onApple && film) {
-        film.look(left_, top_, view.w, high);
-        spots = film.spots();
-      } else {
-        if (sheet) {
-          const vertical = plane().vertical;
-          const top = vertical ? vertical(top_) : top_, height = vertical ? vertical(top_ + high) - top : high;
-          sheet.setAttribute('preserveAspectRatio', 'none');
-          sheet.setAttribute('viewBox', [left_, top, view.w, height].join(' '));
-        }
-        spots = plane().pts.map(p => [(p[0] - left_) / view.w * wide, (p[1] - top_) / high * tall]);
-      }
-      const passed = view.names || '';
-      if (board.passing.textContent !== passed) board.passing.textContent = passed;
-      // The drawing has no built-in place names. Keep the departure and
-      // country separate from the changing names under the controls.
-      let context = '';
-      if (!onApple && view.departure !== undefined) {
-        const land = trip.countries.length === 1 ? trip.countries[0] : lands.find(country =>
-          country.tries.some(([x, y]) => x > left_ && x < left_ + view.w && y > top_ && y < top_ + high));
-        context = [land?.name, trip.stops[view.departure]?.name].filter(Boolean).join(' · ');
-      }
-      if (board.context.textContent !== context) board.context.textContent = context;
-      // Where the film is, for whoever measures it: places reached and the share of the way to the next, and the width seen.
-      $('story-route').dataset.at = ((all ? -1 : view.reached) + (view.share || 0)).toFixed(4) + ' ' + view.w.toPrecision(5);
-      const text = list => list.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-      const ahead = all ? 1 : view.ahead || 0, reached = all ? -1 : view.reached;
-      board.ahead.setAttribute('points', ahead > 0.01 && spots.length > 1 ? text(spots) : '');
-      board.ahead.style.opacity = ahead * 0.9;
-      let head = null;
-      const road = reached < 0 ? [] : spots.slice(0, reached + 1);
-      if (reached >= 0 && view.share > 0 && reached + 1 < spots.length) {
-        const a = spots[reached], b = spots[reached + 1];
-        head = [a[0] + (b[0] - a[0]) * view.share, a[1] + (b[1] - a[1]) * view.share];
-        road.push(head);
-      }
-      const drawn_ = road.length > 1 ? text(road) : '';
-      board.casing.setAttribute('points', drawn_);
-      board.done.setAttribute('points', drawn_);
-      board.head.setAttribute('cx', head ? head[0].toFixed(1) : -99);
-      board.head.setAttribute('cy', head ? head[1].toFixed(1) : -99);
-      const crowded = trip.stops.length > 10, now = all ? -1 : view.named === undefined ? reached : view.named;
-      board.dots.forEach((one, i) => {
-        const [x, y] = spots[i], out = x < -60 || y < -60 || x > wide + 60 || y > tall + 60;
-        const kind = out ? 'off' : i === now ? (here ? 'now here' : i === view.by ? 'passed by' : 'passed')
-          : i <= reached && now >= 0 ? 'passed' : ahead > 0.02 ? (crowded ? 'mini' : 'plain') : 'off';
-        if (kind !== one.kind) {
-          if (one.kind === 'now here') one.name.removeAttribute('style');
-          one.kind = kind;
-          one.dot.className = 'dot ' + kind;
-        }
-        if (kind !== 'off') one.dot.style.transform = 'translate(' + (x - 13).toFixed(1) + 'px,' + (y - 13).toFixed(1) + 'px)';
-        one.dot.style.opacity = kind === 'mini' || kind === 'plain' ? ahead : '';
-      });
-      if (here) {
-        seen_.spots = spots;
-        // During the slight arrival zoom the label stays anchored to its
-        // pin. Only remeasure when a marker has moved enough to matter.
-        const last = prior?.layout;
-        if (journey && prior?.here && prior.view.reached === view.reached && last &&
-            spots.every(([x, y], i) => board.dots[i].kind === 'off' || Math.hypot(x - last[i][0], y - last[i][1]) < 4)) {
-          seen_.layout = last;
-        } else {
-          seen_.layout = spots;
-          fitArrival();
-        }
-      }
-    };
-    const SPARE = 0.25, PULL = 550;
-    const startFilm = () => {
-      const where = trip.stops.map(s => new mapkit.Coordinate(s.lat, s.lon));
-      const map = new mapkit.Map($('story-apple'), calm());
-      let ready = false, ended = false;
-      // Apple's own mark stays in the corner of the screen.
-      const pad = () => {
-        const {wide, tall} = screenOf();
-        map.padding = new mapkit.Padding(tall * SPARE, wide * SPARE, tall * SPARE, wide * SPARE);
-      };
-      pad();
-      const made_ = {
-        pad, drawn: () => ready,
-        // The map is a quarter larger than the screen on every side, so that what comes into view was
-        // fetched before; its padding keeps this view to the screen itself.
-        look(x, y, w, h) { map.visibleMapRect = new mapkit.MapRect(x, y, w, h); },
-        spots() {
-          const box = story.getBoundingClientRect();
-          return where.map(spot => { const p = map.convertCoordinateToPointOnPage(spot); return [p.x - scrollX - box.left, p.y - scrollY - box.top]; });
-        },
-        end() {
-          if (ended) return;
-          ended = true;
-          clearTimeout(late);
-          $('story-map').classList.remove('live');
-          try { map.destroy(); } catch { /* already gone */ }
-          $('story-apple').replaceChildren();
-        }
-      };
-      // This map shows itself once it has drawn. If it never does, the drawing is the map.
-      const late = setTimeout(() => { if (!ready && film === made_) { film = null; lostFilm = true; onApple = false; made_.end(); ground(); } }, 9000);
-      map.addEventListener('complete', () => {
-        if (ready || ended) return;
-        ready = true;
-        clearTimeout(late);
-        if (film === made_) landApple();
-      });
-      return made_;
-    };
-    // Change behind an opaque photograph. With no pictures, the only
-    // handover is on the stationary, whole-route opening.
-    const landApple = () => {
-      if (story.hidden || onApple || !film || !film.drawn() || kindOn() === 'end' || (onScreen >= 0 && !slides[onScreen])) return;
-      if (sheet) {
-        if (journey || paused || touching || fade || onScreen < 0) return;
-        if (trip.cover ? $('story-photo').hidden :
-          kindOn() !== 'title' || (timer && left - (performance.now() - started) < 400)) return;
-      }
-      onApple = true;
-      if (mapOnScreen()) ground();
-      else if (seen_) settleMap();
-      $('story-map').classList.add('live');
-      rehearse();
-    };
-    const charts = () => Boolean((atlas && points.length) || (onApple && film && film.drawn()));
-    const readyMaps = () => {
-      buildBoard();
-      buildSheet();
-      if (!film && apple && !lostFilm) {
-        try {
-          film = startFilm();
-          film.look(...appleWhole());
-        } catch {
-          if (film) film.end();
-          film = null;
-          lostFilm = true;
-        }
-      }
-      landApple();
-    };
-    const appleWhole = () => {
-      const own = onApple; onApple = true;
-      const all = plane().whole, {wide, tall} = screenOf(), high = all.w * tall / wide;
-      onApple = own;
-      return [all.x - all.w / 2, all.y - high * HIGH, all.w, high];
-    };
-    const mapOnScreen = () => onScreen >= 0 && kindOn() !== 'end' && $('story-photo').hidden;
-    // The map at rest: at a place (with its name or without), or on the whole trip.
-    let rested = {stop: -1, here: false};
-    const settleMap = (stop = rested.stop, here = rested.here) => {
-      rested = {stop, here};
-      if (!trip.stops.length) return;
-      const map = charts() ? plane() : null;
-      if (!map) return;
-      if (stop < 0) put({...map.whole, reached: -1, share: 0, ahead: 1}, {whole: true});
-      else put({x: map.pts[stop][0], y: map.pts[stop][1], w: map.near * REST, reached: stop, share: 0}, {here});
-    };
-    // While a photograph covers the screen the map behind it flies the next flight once, slowly, so that every
-    // part of it has been fetched when the viewer sees it.
-    let practice = null;
-    const rest_ = () => { clearTimeout(practice); practice = null; };
-    const rehearse = () => {
-      rest_();
-      if (!onApple || !film || !playing || paused || touching || still() || story.hidden || journey || mapOnScreen() || kindOn() === 'end') return;
-      const next = slides[onScreen + 1];
-      if (!next || !next.legs.length) return;
-      const plan_ = flightPlan(plane(), next.legs), mine = turn, stops = [0.08, 0.16, 0.24, 0.32, 0.4, 0.5, 0.6, 0.68, 0.76, 0.84, 0.92, 1];
-      let k = 0;
-      const go = () => {
-        if (mine !== turn || journey || !film) return;
-        if (k < stops.length) { const view = plan_.at(plan_.T * stops[k++]); put({...view, w: view.w * 1.18}); practice = setTimeout(go, 165); } else { practice = null; settleMap(); }
-      };
-      practice = setTimeout(go, 420);
-    };
-
-    // ---- One flight at a time, with its own clock: it stands still while the film does.
-    let journey = null;
-    const endJourney = () => { if (journey) cancelAnimationFrame(journey.frame); journey = null; };
-    const step_ = now => {
-      const j = journey;
-      if (!j) return;
-      j.t += Math.max(0, now - j.last);
-      j.last = Math.max(j.last, now);
-      showJourney(j);
-      if (j.t >= j.whole) { endJourney(); j.landed(j.last - (j.t - j.whole)); return; }
-      j.frame = requestAnimationFrame(step_);
-    };
-    const showJourney = j => {
-      if (j.pull) { travelled(gentle(j.t / j.whole)); return; }
-      if (still() && !j.legs.length) {
-        if (charts() && j.map !== plane()) { j.map = plane(); settleMap(j.stop, j.here); }
-        return;
-      }
-      if (!j.legs.length || !charts()) { if (charts()) glideIn(j, j.t); return; }
-      if (j.map !== plane()) { j.map = plane(); j.plan = flightPlan(j.map, j.legs, j.through); }
-      const t = j.t - j.hold;
-      if (t < 0) put({...j.map.whole, reached: -1, share: 0, ahead: 1}, {whole: true});
-      else if (t < j.plan.T) put(j.plan.at(t));
-      else glideIn(j, t - j.plan.T);
-    };
-    // At the place the camera goes on coming closer, very slowly.
-    const glideIn = (j, t) => {
-      const map = plane(), p = map.pts[j.stop];
-      put({x: p[0], y: p[1], w: map.near * (1 - (1 - REST) * (j.arrive ? gentle(t / j.arrive) : 1)), reached: j.stop, share: 0}, {here: j.here});
-    };
-    // Borrow the last 550 ms from the final stay, including a written one.
-    const pullsBack = () => !trip.cover && !still();
-    const stayTime = part => part.kind === 'place' && part.stop === trip.stops.length - 1 && pullsBack() ? part.stay - PULL : part.stay;
-    const depart = (part, start, landed, since) => {
-      rest_();
-      landApple();
-      const goal = part.stop === undefined ? trip.stops.length - 1 : part.stop, through = part.kind === 'end';
-      const legs = still() ? [] : start === undefined ? part.legs : legsOf(start, goal, through);
-      const hold = legs.length && legs[0].from < 0 ? part.hold : 0, flown = legs.reduce((sum, leg) => sum + leg.ms, 0);
-      // Without a map the sequence gets the same time as the flight.
-      const pull = through && pullsBack();
-      const arrive = pull ? PULL : part.kind === 'place' && !part.words ? stayTime(part) : through ? 0 : part.arrive || (start === undefined ? 0 : 900);
-      journey = {pull, legs, hold, arrive, whole: hold + flown + arrive, t: 0, last: since, landed, stop: goal, here: !through, through, map: null, plan: null, frame: 0};
-      showJourney(journey);
-      if (!paused && !touching) journey.frame = requestAnimationFrame(step_);
-      return hold + flown + arrive;
-    };
-
-    // ---- The photographs. The complete frame and its background fade together.
-    let moving_ = null, barRun = null, fade = null, captionFade = null;
-    const stopCaptionFade = () => {
-      if (!captionFade) return;
-      captionFade.onfinish = null;
-      captionFade.cancel();
-      captionFade = null;
-    };
-    const FADE = 350;
-    const shape = (image, photo, fixed, ms, begun = 0) => {
-      if (moving_) { moving_.cancel(); moving_ = null; }
-      const {wide, tall} = screenOf(), ratio = photo.w / photo.h;
-      const w = Math.max(wide, tall * ratio), h = Math.max(tall, wide / ratio);
-      const frame = image.parentNode, entire = wide / w < 0.4 || tall / h < 0.4;
-      frame.querySelector('canvas')?.remove();
-      const scale = entire ? Math.min(wide / w, tall / h) : 1;
-      const dx = w * scale - wide, dy = h * scale - tall;
-      if (entire) {
-        // A dim copy from the decoded pixels. No second image request.
-        const back = make('canvas');
-        back.width = Math.round(wide / 2);
-        back.height = Math.round(tall / 2);
-        back.setAttribute('aria-hidden', 'true');
-        back.getContext('2d')?.drawImage(image, (wide - w) / 4, (tall - h) / 4, w / 2, h / 2);
-        frame.prepend(back);
-      }
-      image.style.width = w * scale + 'px';
-      image.style.height = h * scale + 'px';
-      const translate = (x, y) => 'translate(' + (x - dx / 2) + 'px,' + (y - dy / 2) + 'px)';
-      const centre = translate(0, 0);
-      image.style.transform = centre;
-      if (entire || fixed || still()) return;
-      let frames;
-      if (ms > 1000 && (dx > wide * 0.25 || dy > tall * 0.25)) {
-        // Centre to one side, then across: 3 offsets travelled in total.
-        const side = onScreen % 2 ? 1 : -1, hold = 500 / ms;
-        const x = side * Math.min(dx / 2, wide / 6), y = side * Math.min(dy / 2, tall / 6);
-        const end = translate(x, y);
-        frames = [{transform: centre, offset: 0}, {transform: centre, offset: hold, easing: 'ease-in-out'},
-          {transform: translate(-x, -y), offset: hold + (1 - 2 * hold) / 3, easing: 'ease-in-out'},
-          {transform: end, offset: 1 - hold}, {transform: end, offset: 1}];
-      } else frames = [{transform: centre + ' scale(1)'}, {transform: centre + ' scale(1.08)'}];
-      moving_ = image.animate(frames, {duration: ms, fill: 'both'});
-      moving_.currentTime = begun;
-      if (!playing || paused || touching) moving_.pause();
-    };
-    const finishFade = () => {
-      if (fade) { fade.onfinish = null; fade.cancel(); fade = null; }
-      $('story-photos').querySelector('.leaving')?.remove();
-    };
-    const swap = (image, animate) => {
-      finishFade();
-      const old = $('story-photo'), previous = old.hidden ? old : old.parentNode;
-      if (moving_) {
-        old.style.transform = getComputedStyle(old).transform;
-        moving_.cancel();
-        moving_ = null;
-      }
-      if (old === image) return;
-      old.removeAttribute('id');
-      previous.setAttribute('aria-hidden', 'true');
-      previous.classList.add('leaving');
-      image.id = 'story-photo';
-      const layer = image.hidden ? image : make('div', 'picture');
-      if (!image.hidden) layer.appendChild(image);
-      $('story-photos').appendChild(layer);
-      if (!animate || still() || paused || kindOn() === 'end') { previous.remove(); return; }
-      fade = image.hidden ? previous.animate([{opacity: 1}, {opacity: 0}], {duration: FADE, fill: 'both'})
-        : layer.animate([{opacity: 0}, {opacity: 1}], {duration: FADE, easing: 'ease-out'});
-      fade.onfinish = () => { finishFade(); landApple(); };
-    };
-    const mount = (image, photo, kind, ms, begun) => {
-      image.draggable = false;
-      image.hidden = false;
-      image.className = kind;
-      swap(image, !$('story-photo').hidden || onScreen > 0);
-      shape(image, photo, !playing || kindOn() === 'end', ms, begun);
-      image.shown_ = {photo, ms};
-    };
-    const unmount = () => {
-      if ($('story-photo').hidden) { finishFade(); return; }
-      const empty = make('img');
-      empty.hidden = true;
-      empty.alt = '';
-      swap(empty, true);
-    };
-
-    // One mark for each photograph, or for each place of a trip without any. A flight belongs to what follows it.
-    let bars = [];
-    const makeBars = () => {
-      if (barRun) { barRun.cancel(); barRun = null; }
-      $('story-bars').replaceChildren();
-      bars = slides.map(part => part.kind === 'photo' || part.kind === 'place' ? $('story-bars').appendChild(make('span')) : null);
-      for (const bar of bars) if (bar) bar.appendChild(make('i'));
-    };
-    const showBars = () => { if (barRun && !bars[onScreen]) { barRun.cancel(); barRun = null; } bars.forEach((bar, i) => { if (bar) bar.className = i < onScreen || (!playing && i === onScreen) ? 'done' : ''; }); };
-    const runBar = (total, begun = 0) => {
-      if (barRun) barRun.cancel();
-      barRun = null;
-      const bar = bars[onScreen];
-      if (!bar || !playing) return;
-      bar.className = 'run';
-      barRun = bar.firstChild.animate([{transform: 'scaleX(0)'}, {transform: 'scaleX(1)'}], {duration: Math.max(1, total), fill: 'both'});
-      barRun.currentTime = begun;
-      if (paused || touching) barRun.pause();
-    };
-    // ---- The last screen.
-    $('story-end-title').textContent = words.title;
-    $('story-end-line').textContent = [words.when, words.line].filter(Boolean).join(' · ');
-    $('story-all').textContent = trip.photos ? (trip.photos === 1 ? 'See the photo' : 'See all ' + trip.photos + (trip.trimmed ? ' shared photos' : ' photos')) : 'See the whole trip';
-    $('story-all').onclick = () => {
-      opener = null;
-      const first = shots.length ? places[shots[0].stop]
-        : ['opening', 'history', 'through'].map($).find(item => !item.hidden) || $('journey').firstElementChild;
-      readJournal(first);
-    };
-    $('story-title').textContent = words.title;
-    const noteName = trip.name ? trip.name + '’s note' : 'The note';
-    // Carry the scheduled boundary into the next part. Layout and the
-    // last fraction of a frame must not accumulate once per stop.
-    const run = (since = performance.now()) => {
-      clearTimeout(timer);
-      started = since;
-      const deadline = since + left;
-      timer = setTimeout(() => move(1, deadline), Math.max(0, deadline - performance.now()));
-      story.classList.remove('held');
-    };
-    // The clock stops, and with it everything that moves: a flight stands where it is.
-    const freeze = () => {
-      rest_();
-      if (timer) { clearTimeout(timer); timer = null; left = Math.max(0, left - (performance.now() - started)); }
-      if (journey) cancelAnimationFrame(journey.frame);
-      if (moving_) moving_.pause();
-      if (fade) fade.pause();
-      if (captionFade) captionFade.pause();
-      if (barRun) barRun.pause();
-      story.classList.add('held');
-    };
-    const goOn = () => {
-      if (moving_ && moving_.playState === 'paused') moving_.play();
-      if (fade && fade.playState === 'paused') fade.play();
-      if (captionFade && captionFade.playState === 'paused') captionFade.play();
-      if (barRun && barRun.playState === 'paused' && (journey || armed)) barRun.play();
-      if (journey) {
-        cancelAnimationFrame(journey.frame);
-        journey.last = performance.now();
-        journey.frame = requestAnimationFrame(step_);
-      }
-      story.classList.remove('held');
-      landApple();
-    };
-    const thaw = () => {
-      if (touching || due) return;
-      if (waiting && !noteKept && (!paused || pending?.manual)) {
-        const accept = waiting;
-        waiting = null;
-        accept();
-      }
-      if (paused) return;
-      if (!playing || (kindOn() === 'end' && !aloft)) return;
-      goOn();
-      // Only a clock that was stopped starts again: one that is running keeps the time it has left.
-      if (armed && !timer) run();
-    };
-    const pause = hold => {
-      if (!playing || (kindOn() === 'end' && !aloft)) return;
-      paused = hold;
-      if (!hold) noteKept = false;
-      $('story-pause').textContent = hold ? 'Resume' : 'Pause';
-      dismissHint();
-      if (hold) freeze(); else thaw();
-    };
-    // With neither map, a place arrives in the trip's own order: the place before it, the place itself with its
-    // number, the place after it. The first screen names where the trip begins.
-    // `most` is how many names stand around the one that matters: both its neighbours, the next one only, or
-    // none. Before the first place it is how many of the first names are said after the first.
-    // `listed_`: the names the first screen shows, and how many it says are more.
-    let listed_ = null;
-    const sequence = (reached, most = 2) => {
-      const list = $('story-sequence');
-      list.hidden = reached === null;
-      listed_ = null;
-      if (reached === null) return;
-      list.classList.toggle('opening', reached < 0);
-      const all = trip.stops.length, whole = all > 4 ? 3 : all, first = most > 1 ? whole : Math.min(whole, most + 1);
-      // Where not even the one name has room, its number stands alone: the words under it say the name whole.
-      if (most < 0) { list.replaceChildren(make('li', 'now', reached < 0 ? all + (all === 1 ? ' stop' : ' stops') : (reached + 1) + ' of ' + all)); return; }
-      listed_ = reached < 0 ? {names: trip.stops.slice(0, first).map(stop => stop.name), more: all - first} : null;
-      const from = reached < 0 ? 0 : Math.max(0, reached - (most > 1 ? 1 : 0)), to = reached < 0 ? first : Math.min(all, reached + (most > 0 ? 2 : 1));
-      list.replaceChildren(...trip.stops.slice(from, to).map((stop, k) =>
-        make('li', from + k === reached ? 'now' : '', from + k === reached ? (reached + 1) + ' · ' + stop.name : stop.name)));
-      if (reached < 0 && all > first) list.appendChild(make('li', 'more', 'and ' + (all - first) + ' more'));
-    };
-    const reachedOn = () => { const part = slides[onScreen]; return part.kind === 'title' ? -1 : part.stop === undefined ? trip.stops.length - 1 : part.stop; };
-    const fit = () => {
-      const box = $('story-words'), long = box.scrollHeight > box.clientHeight + 2;
-      $('story-caption').classList.toggle('long', long);
-      if (long) box.tabIndex = 0;
-      else box.removeAttribute('tabindex');
-    };
-    // Where things stand on the screen as it is now: the dark under the words, the list of places, the way back at the end.
-    const place_ = () => {
-      if (onScreen < 0) return;
-      const part = slides[onScreen], tall = story.clientHeight, end = part.kind === 'end' && !aloft;
-      const from = story.getBoundingClientRect().top, listed = !$('story-sequence').hidden, box = $('story-words');
-      $('story-inset').hidden = !mayInset;
-      box.style.maxHeight = '';
-      const captioned = !$('story-caption').hidden;
-      let floor = end ? $('story-end').offsetTop : captioned ? $('story-caption').getBoundingClientRect().top - from : tall;
-      if (captioned && listed) {
-        const spare = floor - notices(true);
-        if (spare < 140) {
-          box.style.maxHeight = Math.max(72, box.clientHeight - (140 - spare)) + 'px';
-          floor = $('story-caption').getBoundingClientRect().top - from;
-        }
-      }
-      // The darkening belongs to the words: it starts just above them.
-      const rise = 110;
-      if (!aloft) story.style.setProperty('--shade', (floor < tall ? Math.round(tall - floor) + rise : 0) + 'px');
-      story.style.setProperty('--rise', rise + 'px');
-      // The list of places has the part between what stands at the top and the words for itself. It is measured
-      // whole, again after each name taken away: where it does not fit fewer of the names around the one that
-      // matters are shown, then that one alone, then its number alone.
-      const top_ = notices(listed || !$('story-loading').hidden);
-      story.style.setProperty('--controls', Math.ceil(bar()) + 'px');
-      if (listed) {
-        const list = $('story-sequence'), reached = reachedOn(), room = Math.max(0, floor - top_ - 16);
-        list.style.setProperty('--from', Math.round(top_ + 8) + 'px');
-        const tallOf = () => { list.style.setProperty('--room', 'auto'); return list.offsetHeight; };
-        span = 2;
-        sequence(reached, span);
-        while (span > -1 && tallOf() > room) sequence(reached, --span);
-        list.style.visibility = tallOf() > room ? 'hidden' : '';
-        list.style.setProperty('--room', Math.round(room) + 'px');
-      }
-      fit();
-      // At the end the screen above the last words leads back; with no room there, a button does.
-      story.style.setProperty('--end-top', (end ? $('story-end').offsetTop : 0) + 'px');
-      story.classList.toggle('way-back', end && $('story-end').offsetTop >= 96);
-      $('story-previous').hidden = !end || $('story-end').offsetTop >= 96;
-    };
-    const placeTold = (stop, i) => (trip.stops.length > 1 ? 'Stop ' + (i + 1) + ' of ' + trip.stops.length + ', ' : '') + stop.name + '. '
-      + (i > 0 ? 'From ' + trip.stops[i - 1].name + '. ' : '') + (i + 1 < trip.stops.length ? 'Next, ' + trip.stops[i + 1].name + '. ' : '');
-    // The film is on its way over the map: no words but the names on it.
-    const take_off = (mine, index, start, landed, since) => {
-      const part = slides[index], stop = part.stop === undefined ? null : trip.stops[part.stop];
-      onScreen = index;
-      aloft = true;
-      mayInset = false;
-      showBars();
-      story.className = 'is-fly playing' + (paused || touching ? ' held' : '');
-      for (const id of ['story-end', 'story-missing', 'story-inset']) $(id).hidden = true;
-      // The words leave with their photograph.
-      const words_ = $('story-caption');
-      if (start === undefined && part.legs.length && slides[index - 1].kind === 'photo' && !words_.hidden && !still()) {
-        captionFade = words_.animate([{opacity: 1}, {opacity: 0}], {duration: 220, fill: 'forwards'});
-        captionFade.onfinish = () => {
-          if (mine === turn && aloft && !seen_?.here) words_.hidden = true;
-          stopCaptionFade();
-        };
-      } else words_.hidden = true;
-      $('story-pause').hidden = false;
-      $('story-pause').textContent = 'Pause';
-      $('story-hold').setAttribute('aria-label', 'Pause or resume');
-      $('story-map').classList.toggle('off', !charts());
-      const total = depart(part, start, landed, since);
-      unmount();
-      sequence(charts() || !trip.stops.length ? null : reachedOn(), 2);
-      place_();
-      runBar(total + (part.kind === 'photo' || part.words ? stayTime(part) : 0));
-      if (stop) { telling = () => placeTold(stop, part.stop) + (tripLink.stay(trip, stop) ? tripLink.stay(trip, stop) + '.' : '') + (stop.first ? ' First time here.' : ''); saidOn = telling(); say(saidOn); }
-      ahead_(index);
-      return total;
-    };
-    // Preload through the same requests used on arrival.
-    const ahead_ = index => {
-      let ahead = 0;
-      for (let i = index + 1; i < slides.length && ahead < 2; i++) {
-        if (slides[i].kind === 'photo') { prepare(slides[i].photo); ahead++; }
-      }
-    };
-    const screen = (mine, index, part, stop, photo, probe, flown, since) => {
-      stopCaptionFade();
-      onScreen = index;
-      aloft = false;
-      const live = playing && part.kind !== 'end';
-      story.className = 'is-' + part.kind + (live ? ' playing' : '') + (live && (paused || touching) ? ' held' : '');
-      showBars();
-      $('story-hold').setAttribute('aria-label', playing ? 'Pause or resume' : 'Next');
-
-      let place = words.title, stay = words.when, said = '', note = '';
-      if (part.kind === 'place') {
-        place = stop.name;
-        stay = tripLink.stay(trip, stop);
-        said = stop.line || '';
-      }
-      if (part.kind === 'photo') {
-        place = stop.name;
-        stay = [tripLink.stay(trip, stop), stop.first && (part.k === 0 || slides[index - 1].stop !== part.stop) ? 'First time here' : ''].filter(Boolean).join(' · ');
-        // With a caption of its own on the place's first photograph, the place's words are one press away.
-        said = saidOf(shots[part.shot]);
-        note = (part.k === 0 || slides[index - 1].stop !== part.stop) && stop.line && said !== stop.line ? stop.line : '';
-      }
-      // A place that is named on the map is not named again under it.
-      const named = part.kind === 'place' && charts() && !said;
-      $('story-said').textContent = said;
-      $('story-said').hidden = !said;
-      $('story-caption').hidden = part.kind === 'end' || named;
-      $('story-n').hidden = !stop;
-      $('story-n').textContent = stop ? String(part.stop + 1) : '';
-      $('story-place').textContent = place;
-      $('story-stay').textContent = stay;
-      const visit = part.kind === 'title' ? words.visit.replace(/\.$/, '') : part.kind === 'place' && stop.first ? 'First time here' : '';
-      $('story-visit').textContent = visit;
-      $('story-visit').hidden = !visit;
-      $('story-location').textContent = part.kind === 'title' && coverShot ? 'Photo · ' + trip.stops[coverShot.stop].name : '';
-      $('story-location').hidden = !$('story-location').textContent;
-      // The place's note opens under the photograph's own words, and closes again. Reading it stops the clock.
-      const noting = open => {
-        $('story-note').hidden = !note;
-        $('story-noted').hidden = !note || !open;
-        $('story-noted').textContent = note;
-        $('story-note').textContent = open ? 'Hide note' : noteName;
-        $('story-note').setAttribute('aria-expanded', String(Boolean(note) && open));
-        place_();
-      };
-      // A note keeps the current picture until explicit Resume or navigation.
-      $('story-note').onclick = () => {
-        const open = $('story-noted').hidden;
-        if (open) { pause(true); noteKept = true; }
-        noting(open);
-      };
-      $('story-words').scrollTop = 0;
-      $('story-end').hidden = part.kind !== 'end';
-      $('story-pause').hidden = !live;
-      $('story-pause').textContent = paused ? 'Resume' : 'Pause';
-      const missed = () => Boolean(photo) && !$('story-missing').hidden;
-      telling = () => {
-        const count = 'Screen ' + (index + 1) + ' of ' + slides.length + '.', lost = missed() ? 'Photo unavailable. ' : '';
-        const before = stop && part.stop > 0 ? trip.stops[part.stop - 1].name : '';
-        const after = stop && part.stop + 1 < trip.stops.length ? trip.stops[part.stop + 1].name : '';
-        const opening = part.kind !== 'title' || !trip.stops.length ? '' : !listed_ ? 'First place, ' + trip.stops[0].name + '. '
-          : (listed_.more ? 'First stop' + (listed_.names.length > 1 ? 's' : '') : listed_.names.length > 1 ? 'Stops' : 'One stop') + ', ' + tripLink.list(listed_.names) + (listed_.more ? ', and ' + listed_.more + ' more' : '') + '. ';
-        return part.kind === 'photo' ? stop.name + '. Photo ' + (part.k + 1) + ' of ' + part.of + '. '
-            + (missed() ? lost + (before ? 'From ' + before + '. ' : '') + (after ? 'Next stop, ' + after + '. ' : '') : '') + (said ? said + (/[.!?…]$/.test(said) ? ' ' : '. ') : '') + count
-          : part.kind === 'place' ? placeTold(stop, part.stop) + [stay, visit, said].filter(Boolean).join('. ')
-          : [words.title, stay, visit, !$('story-photo').hidden && $('story-location').textContent].filter(Boolean).join('. ') + '. ' + lost + opening + count;
-      };
-
-      // Start the reading time on the map, preview or full photograph.
-      const arm = () => {
-        if (mine !== turn) return;
-        armed = true;
-        if (!live) return;
-        // The title's two seconds are counted from here.
-        story.classList.add('timed');
-        // A place already flown to and named has had its time, unless it has words to read.
-        left = part.kind === 'place' && flown && !part.words ? 0 : stayTime(part);
-        runBar(flown + left, flown);
-        if (!paused && !touching) run(since);
-      };
-      const stage_ = $('story-map');
-      $('story-missing').hidden = !photo || Boolean(probe) || Boolean(pending) || part.kind === 'end';
-      stage_.classList.toggle('off', !charts() || (part.kind === 'end' && Boolean(probe)));
-      span = 2;
-      sequence(!charts() && !probe && part.kind !== 'end' && trip.stops.length ? (stop ? part.stop : -1) : null, span);
-      if (probe) {
-        probe.alt = part.kind === 'photo' ? (photo.line || stop.name) : words.title;
-        mount(probe, photo, part.kind === 'photo' ? '' : 'cover', part.kind === 'end' ? 6000 : part.stay, 0);
-      } else {
-        unmount();
-      }
-      landApple();
-      // Behind a photograph the map waits at its place; where it stands in for one, the place is marked on it.
-      if (part.kind !== 'end') settleMap(stop ? part.stop : -1, named);
-      mayInset = Boolean(probe && smallMapAvailable(part));
-      if (small && stop) { small.go(part.stop); $('story-inset-name').textContent = stop.name; }
-      noting(false);
-      saidOn = telling();
-      say(saidOn);
-      arm();
-      ahead_(index);
-      if (live && !mapOnScreen()) rehearse();
-      if (part.kind === 'end') {
-        armed = false;
-        dismissHint();
-        stopDownloads();
-        if (due) { clearTimeout(due.timer); due = null; }
-        $('story-end').scrollTop = 0;
-        // A visible route stays on its own provider, with no flight,
-        // rehearsal, timeout or further handover. Close disposes of it.
-        if (probe || !onApple) closeMaps();
-        if (probe) seen_ = null;
-        if (!probe) travelled();
-      }
-    };
-    const travelled = (share = 1) => {
-      if (!charts() || !trip.stops.length) return;
-      const map = plane(), all = map.whole, {wide, tall} = screenOf(), width = all.w * 1.35;
-      const last = trip.stops.length - 1, [x, y] = map.pts[last];
-      const w = map.near * REST + (width - map.near * REST) * share;
-      put({x: x + (all.x - x) * share, y: y + (all.y + width * tall / wide * 0.17 - y) * share,
-        w, reached: last, share: 0});
-    };
-    const closeMaps = () => {
-      rest_();
-      endJourney();
-      if (film) { film.end(); film = null; }
-      onApple = false;
-      $('story-map').classList.remove('live');
-    };
-    const stopDownloads = () => {
-      for (const cache of [fullSize, previews]) for (const [photo, item] of cache) {
-        if (!item.done && !item.readers) discard(cache, photo);
-      }
-    };
-    // Once a flight has landed, a late image can only improve this screen.
-    // It never starts another stay, changes the caption or closes a note.
-    const resolvePicture = (mine, part, photo, manual) => {
-      const full = request(photo), small = request(photo, true);
-      const state = pending = {photo, manual, full, small};
-      waiting = null;
-      const improve = () => {
-        if (gone || mine !== turn || pending !== state) return;
-        const best = full.ok ? full : small?.ok ? small : null;
-        const complete = full.ok || (full.done && (!small || small.done));
-        if (best && best.image !== $('story-photo')) {
-          if (held() || touching || due || noteKept || (paused && !state.manual)) {
-            waiting = improve;
-            return;
-          }
-          const elapsed = part.stay - left + (timer ? performance.now() - started : 0);
-          best.image.alt = part.kind === 'photo' ? photo.line || trip.stops[part.stop].name : words.title;
-          mount(best.image, photo, part.kind === 'photo' ? '' : 'cover', part.stay, Math.max(0, elapsed));
-          sequence(null);
-          mayInset = Boolean(smallMapAvailable(part));
-          landApple();
-          rehearse();
-        }
-        if (complete) { pending = null; waiting = null; }
-        $('story-loading').hidden = Boolean(best) || complete;
-        $('story-missing').hidden = Boolean(best) || !complete;
-        place_();
-        saidOn = telling();
-        say(saidOn);
-      };
-      for (const item of [full, small]) if (item && !item.done) item.ready.then(improve);
-      if (full.ok || (full.done && (!small || small.done))) pending = null;
-      return full.ok ? full.image : small?.ok ? small.image : null;
-    };
-    const smallMapAvailable = part => small && part.kind === 'photo' && trip.stops.length > 1;
-    const paint = ({fly = false, start, since = performance.now()} = {}) => {
-      const mine = ++turn, index = at, part = slides[index], stop = part.stop === undefined ? null : trip.stops[part.stop];
-      const photo = part.kind === 'photo' ? part.photo : part.kind === 'place' ? null : trip.cover;
-      clearTimeout(timer);
-      timer = null;
-      armed = false;
-      pending = waiting = null;
-      noteKept = false;
-      stopCaptionFade();
-      rest_();
-      endJourney();
-      $('story-loading').hidden = true;
-      if (part.kind !== 'end') {
-        readyMaps();
-        prepare(photo);
-      }
-      const flies = fly && playing && !paused && (start !== undefined || part.arrive > 0 || part.kind === 'place' || (part.kind === 'end' && pullsBack()) || (part.legs.length > 0 && !still()));
-      let flown = 0;
-      const landed = (boundary = since) => {
-        if (mine !== turn || gone) return;
-        let probe = null;
-        if (photo && part.kind === 'end') {
-          const full = fullSize.get(photo), preview = previews.get(photo);
-          probe = full?.ok ? full.image : preview?.ok ? preview.image : null;
-        } else if (photo) probe = resolvePicture(mine, part, photo, paused);
-        $('story-loading').hidden = Boolean(probe) || !pending;
-        screen(mine, index, part, stop, photo, probe, flown, boundary);
-      };
-      if (flies) flown = take_off(mine, index, start, landed, since);
-      else landed();
-    };
-    // Forward flights start on the preceding deadline. Back and paused steps cut directly.
-    const move = (by, since) => {
-      // Accept this arrival before advancing past a held, still missing image.
-      if (by > 0 && paused && pending && $('story-photo').hidden && (!pending.manual || waiting)) {
-        noteKept = false;
-        pending.manual = true;
-        thaw();
-        return;
-      }
-      const from = onScreen < 0 ? at : onScreen;
-      if (aloft && by > 0 && journey?.here && slides[from].kind === 'place' && !slides[from].words &&
-          journey.t >= journey.whole - journey.arrive) {
-        at = from + 1;
-        paint({fly: true});
-        return;
-      }
-      if (aloft) {
-        // A flight in progress ends at once: at the photograph it leads to, or at the one it came from.
-        if (by > 0) { if (journey) { settleMap(journey.stop, journey.here); at = from; paint(); } return; }
-        at = Math.max(0, from - 1);
-        paint();
-        return;
-      }
-      const next = from + by;
-      if (next < 0) return;
-      if (next >= slides.length) {
-        // The player closes from its last screen, and from no screen that is still on its way.
-        if (onScreen === slides.length - 1) leave();
-        return;
-      }
-      at = next;
-      paint({fly: by > 0, since});
-    };
-    // From place to place, from the screen the reader sees: the first photograph of the next place, or of the one
-    // before. Before the first place is the opening, after the last one the ending. A pause stays a pause.
-    const leap = by => {
-      const part = slides[onScreen < 0 ? at : onScreen];
-      let goal = (part.kind === 'title' ? -1 : part.stop ?? trip.stops.length) + by;
-      if (journey?.legs.length && seen_ && charts()) {
-        const first = journey.legs[0], {reached, share} = seen_.view;
-        if (first.from < 0 && journey.t < journey.hold + first.ms) goal = by > 0 ? 0 : -1;
-        else goal = reached + (by < 0 && share > 0 ? 0 : by);
-      }
-      if (goal < -1 || goal > trip.stops.length) return;
-      if (goal === -1 || goal === trip.stops.length) {
-        resetProgramme();
-        at = goal < 0 ? 0 : slides.length - 1;
-        paint();
-      } else {
-        at = partFor(goal);
-        paint({fly: true, start: goal});
-      }
-    };
-    // The map was lost, or came, while its screen is shown: the drawing, or the list of places, stands in for it at
-    // once. The screen, its words, an open note and a pause stay as they are.
-    const ground = () => {
-      if (story.hidden || onScreen < 0 || !slides[onScreen]) return;
-      const part = slides[onScreen], bare = $('story-photo').hidden, any = charts();
-      if (!film) { onApple = false; $('story-map').classList.remove('live'); }
-      $('story-map').classList.toggle('off', !any || (part.kind === 'end' && !aloft && !bare));
-      sequence(!any && bare && !(part.kind === 'end' && !aloft) && trip.stops.length ? reachedOn() : null, span);
-      if (journey) { if (any) { buildSheet(); showJourney(journey); } } else if (part.kind === 'end') travelled(); else settleMap();
-      place_();
-    };
-    reground = ground;
-    // A renewal can change just a preview. Replace that file in place,
-    // without restarting the clock or losing a pause.
-    uses.push(again => {
-      if (again && !viewer.hidden && looking >= 0 && !pic.hidden && wanted === looking) { looking = -1; pic.hidden = true; view(wanted); }
-      if (story.hidden || !armed || aloft || kindOn() === 'end') return;
-      const part = slides[onScreen], photo = part.kind === 'title' ? trip.cover : part.photo;
-      if (!photo || (!again && !pending && fullSize.get(photo)?.ok)) return;
-      const shown = $('story-photo'), manual = pending?.manual || false;
-      if (!shown.hidden && shown !== fullSize.get(photo)?.image && shown !== previews.get(photo)?.image) unmount();
-      const ready = resolvePicture(turn, part, photo, manual);
-      if (ready && ready !== $('story-photo')) {
-        ready.alt = part.kind === 'title' ? words.title : photo.line || trip.stops[part.stop].name;
-        mount(ready, photo, part.kind === 'title' ? 'cover' : '', part.stay, part.stay - left + (timer ? performance.now() - started : 0));
-      }
-      mayInset = Boolean(ready && smallMapAvailable(part));
-      $('story-loading').hidden = Boolean(ready) || !pending;
-      $('story-missing').hidden = Boolean(ready) || Boolean(pending);
-      ground();
-    });
-    // `start`: the place the film begins at. Without it, it begins on the part itself.
-    function show(index, from, start) {
-      at = index;
-      onScreen = -1;
-      aloft = false;
-      pending = waiting = null;
-      taken = false;
-      press = null;
-      own = null;
-      many = false;
-      spent = null;
-      if (due) { clearTimeout(due.timer); due = null; }
-      playing = true;
-      paused = false;
-      opener = from || null;
-      planes = {};
-      seen_ = null;
-      rested = {stop: start === undefined ? -1 : start, here: false};
-      story.hidden = false;
-      prepare(trip.cover);
-      enter(() => {
-        clearTimeout(timer);
-        timer = null;
-        playing = false;
-        dismissHint();
-        pending = waiting = null;
-        stopDownloads();
-        if (due) { clearTimeout(due.timer); due = null; }
-        turn++;
-        closeMaps();
-        stopCaptionFade();
-        finishFade();
-        for (const one of [moving_, barRun]) if (one) one.cancel();
-        moving_ = barRun = null;
-        story.hidden = true;
-        if (!toJournal && !gone && opener) opener.focus({preventScroll: true});
-      }, 'body > header, main, #to-map, #viewer, body > footer');
-      touching = false;
-      hands.clear();
-      // Nothing of an earlier showing is left on the screen while the first photograph is fetched.
-      story.className = '';
-      const empty = make('img');
-      empty.id = 'story-photo';
-      empty.alt = '';
-      empty.hidden = true;
-      $('story-photos').replaceChildren(empty);
-      for (const id of ['story-caption', 'story-end', 'story-inset', 'story-missing', 'story-pause', 'story-sequence']) $(id).hidden = true;
-      $('story-map').classList.add('off');
-      showBars();
-      paint({fly: start !== undefined, start});
-      if (!hinted) {
-        hinted = true;
-        $('story-hint').hidden = false;
-        hintTimer = setTimeout(dismissHint, 3000);
-      }
-      $('story-close').focus();
-    }
-    let hintTimer = null;
-    function dismissHint() {
-      clearTimeout(hintTimer);
-      $('story-hint').hidden = true;
-    }
-    $('story-close').onclick = leave;
-    $('story-pause').onclick = () => pause(!paused);
-    // What a finger did is known when it lifts, and is done then: a tap acts where it landed and moves one
-    // screen, a swipe moves to the next place or the one before, a hold only waited. Nothing waits for the press that the browser reports after a tap; that press
-    // says nothing more. A press that is no finger's (a key, a switch, VoiceOver) acts by itself.
-    // That report is known by what it is: it comes from a pointer, soon after, where the finger lifted.
-    // `own`: the button or link, other than the three parts of the screen, that a finger landed on.
-    let press = null, own = null, spent = null, many = false;
-    const hear = event => { spent = {at: Date.now(), x: event.clientX, y: event.clientY}; };
-    // A side tap steps through the current film. A swipe uses the full journal.
-    const step = by => {
-      dismissHint();
-      move(by);
-    };
-    // The middle of the screen pauses and resumes; while nothing plays by itself it moves on.
-    const centre = () => { if (playing && kindOn() !== 'end') pause(!paused); else step(1); };
-    const keyed = act => event => {
-      const echo = spent && event.detail > 0 && Date.now() - spent.at < 700 && Math.hypot(event.clientX - spent.x, event.clientY - spent.y) < 40;
-      spent = null;
-      if (!echo) act();
-    };
-    // A finger lifted on a button or a link: its press comes first, on the screen it was pressed on, and what
-    // was held back comes after it. A press that never comes is not waited for long.
-    const pressDone = () => {
-      if (!due) return;
-      clearTimeout(due.timer);
-      due = null;
-      lifted(null);
-    };
-    story.addEventListener('click', event => { if (due && due.control.contains(event.target)) pressDone(); });
-    $('story-previous').onclick = () => step(-1);
-    $('story-back').onclick = keyed(() => step(-1));
-    $('story-next').onclick = keyed(() => step(1));
-    $('story-hold').onclick = keyed(centre);
-    $('story-again').onclick = () => { resetProgramme(); at = 0; playing = true; paused = false; rested = {stop: -1, here: false}; paint(); $('story-close').focus(); };
-    // Any finger on the screen stops the clock the moment it lands: on the photograph, on the words,
-    // on the note. It starts again when the last finger has lifted. What one finger was is known when
-    // it lifts: a tap acts, a swipe goes from place to place, a hold only waited. A pause asked for stays a pause.
-    const hands = new Set();
-    // The last finger has lifted. What it did is done first; then the clock goes on, or a screen that became
-    // ready under the finger comes. While a finger is still on the screen, nothing does.
-    const lifted = act => {
-      if (hands.size || taken) return;
-      touching = false;
-      if (act) act();
-      thaw();
-    };
-    story.addEventListener('pointerdown', event => {
-      spent = null;
-      taken = false;
-      // The buttons at the top act by themselves.
-      if (event.target.closest('.story-top')) return;
-      hands.add(event.pointerId);
-      if (playing && !paused && !touching && kindOn() !== 'end') { touching = true; freeze(); }
-      // A second finger is neither a tap nor a swipe.
-      if (hands.size > 1) { press = null; many = true; return; }
-      // The screen under the last words can be swiped too, away from its buttons.
-      const zone = event.target.closest('.zone'), control = zone ? null : event.target.closest('a, button');
-      const sheet_ = !zone && kindOn() === 'end' && !control;
-      own = control ? {id: event.pointerId, control} : null;
-      if (!zone && !sheet_) return;
-      press = {id: event.pointerId, x: event.clientX, y: event.clientY, began: Date.now(), moved: false, zone: zone ? zone.id : ''};
-    });
-    story.addEventListener('pointermove', event => {
-      if (press && event.pointerId === press.id && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12) press.moved = true;
-    });
-    story.addEventListener('pointerup', event => {
-      // A finger that landed on the buttons at the top was never on the screen: its lifting changes nothing.
-      if (!hands.has(event.pointerId)) return;
-      const mine = press && event.pointerId === press.id ? press : null;
-      const on = own && own.id === event.pointerId ? own.control : null;
-      hands.delete(event.pointerId);
-      if (mine) press = null;
-      if (on) own = null;
-      if (many && !hands.size) { many = false; hear(event); }
-      // Lifted on the button or link it landed on: the press belongs to that control.
-      if (on && kindOn() !== 'end' && !hands.size && !taken && on.contains(document.elementFromPoint(event.clientX, event.clientY))) {
-        if (due) clearTimeout(due.timer);
-        due = {control: on, timer: setTimeout(pressDone, 700)};
-        return;
-      }
-      let act = null;
-      if (mine) {
-        hear(event);
-        const dx = event.clientX - mine.x, dy = event.clientY - mine.y;
-        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) act = () => leap(dx < 0 ? 1 : -1);
-        // A hold, or a finger that wandered, was not a tap.
-        else if (Date.now() - mine.began < 280 && !mine.moved && mine.zone) act = mine.zone === 'story-back' ? () => step(-1) : mine.zone === 'story-next' ? () => step(1) : centre;
-      }
-      if (act || (mine && !mine.moved && Date.now() - mine.began >= 280)) dismissHint();
-      lifted(act);
-    });
-    // A touch the browser took over, to scroll the words, is still a finger on the screen, whether or not the
-    // clock was running under it: nothing moves until that finger has really lifted, and it was neither a tap
-    // nor a swipe. Any other cancelled contact has ended.
-    story.addEventListener('pointercancel', event => {
-      if (!hands.has(event.pointerId)) return;
-      if (event.pointerType === 'touch') taken = true;
-      hands.delete(event.pointerId);
-      if (own && own.id === event.pointerId) own = null;
-      if (press && press.id === event.pointerId) { press = null; hear(event); }
-      lifted(null);
-    });
-    const released = event => {
-      if (!taken || event.touches.length) return;
-      taken = false;
-      lifted(null);
-    };
-    story.addEventListener('touchend', released, {passive: true});
-    story.addEventListener('touchcancel', released, {passive: true});
-    // A finger that left the window is no longer on the screen.
-    addEventListener('blur', () => {
-      taken = false;
-      hands.clear();
-      press = null;
-      own = null;
-      many = false;
-      lifted(null);
-    });
-    // A page put away while it plays waits for its reader.
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && !story.hidden && playing && !paused && kindOn() !== 'end') pause(true);
-    });
-    // Words being read are not taken away: scrolling them stops the clock until Resume.
-    $('story-words').addEventListener('scroll', () => { if ($('story-words').scrollTop > 2 && playing && !paused) pause(true); }, {passive: true});
-    // A screen that turns, or text made larger, is laid out again where it stands: the map, and the photograph at
-    // the same moment of its movement.
-    new ResizeObserver(() => {
-      if (story.hidden) return;
-      planes = {};
-      if (film) film.pad();
-      if (journey) { journey.map = null; showJourney(journey); }
-      else if (kindOn() === 'end') { if ($('story-photo').hidden) travelled(); }
-      else if (seen_) settleMap();
-      if (film && !onApple) film.look(...appleWhole());
-      const image = $('story-photo');
-      if (!image.hidden && image.shown_) shape(image, image.shown_.photo, !playing || kindOn() === 'end', image.shown_.ms, moving_ ? moving_.currentTime : 0);
-      place_();
-    }).observe(story);
-    // Words that take more or less room (a larger text size, a narrower screen) move what stands above them.
-    const resizeWords = new ResizeObserver(() => {
-      if (story.hidden) return;
-      if (seen_?.here) fitArrival();
-      place_();
-    });
-    for (const part of [$('story-caption'), story.querySelector('.story-top'), $('story-hint')]) resizeWords.observe(part);
-    // Asked to stop moving while it plays, it cuts from there on: a flight ends at once, a photograph stands still.
-    motion.addEventListener('change', () => {
-      if (trip.stops.length) sayPlay();
-      if (!still() || story.hidden) return;
-      finishFade();
-      if (captionFade) { stopCaptionFade(); $('story-caption').hidden = true; }
-      rest_();
-      if (journey) {
-        if (journey.legs.length || journey.pull) { at = onScreen; paint(); }
-        return;
-      }
-      if (moving_) { moving_.cancel(); moving_ = null; }
-    });
     document.addEventListener('keydown', event => {
       if (!layers.length) return;
       if (event.key === 'Escape') { leave(); return; }
+      if (film && film.isOpen()) { film.key(event); return; }
       const by = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
-      if (!by) return;
-      if (!story.hidden) step(by); else if (!viewer.hidden) view(wanted + by);
+      if (by && !viewer.hidden) view(wanted + by);
     });
 
     // ---- The sender's own travels, when they sent their figures along: the same invitation a comparison link

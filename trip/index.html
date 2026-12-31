@@ -12,19 +12,24 @@
 <meta property="og:url" content="https://nomentra.app/trip/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nomentra">
-<meta property="og:title" content="A trip, shared with you">
-<meta property="og:description" content="Follow a friend’s trip, with the places, notes and photos they chose to share. No account needed.">
-<meta property="og:image" content="https://nomentra.app/assets/icon-512.png">
-<meta property="og:image:alt" content="Nomentra">
+<meta property="og:title" content="My trip, on a map">
+<meta property="og:description" content="The route, place by place, with a short film to play.">
+<meta property="og:image" content="https://nomentra.app/assets/og-trip.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A globe with a route drawn from place to place, and the words See where I went.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="trip.css">
+<link rel="stylesheet" href="film.css">
 <script defer src="../calculators/world.js"></script>
 <script defer src="../compare/challenge.js"></script>
 <script defer src="trip-link.js"></script>
 <script defer src="samples.js"></script>
 <script defer src="map-token.js"></script>
 <script defer src="cloud-token.js"></script>
+<script defer src="film.js"></script>
 <script defer src="trip.js"></script>
 </head>
 <body>
@@ -88,7 +93,7 @@
 
   <section class="discover" id="discover" aria-labelledby="discover-title" hidden>
     <h2 id="discover-title">See where your photos have taken you</h2>
-    <p>Choose to scan the photos already on your iPhone. Nomentra uses their dates and locations to map your past trips, with the places you visited and the days you spent there. You choose what to share.</p>
+    <p>Nomentra turns the photos already on your iPhone into a map of your trips, with the places and the days you spent there.</p>
     <p class="small eg">An example from Nomentra</p>
     <div class="app-shots">
       <figure><img src="../assets/travel-map-example.png" width="1080" height="1350" loading="lazy" alt="A travel map made by Nomentra: 18 countries on 6 continents coloured on a world map, with their flags."><figcaption>Your map, from your own photos</figcaption></figure>
@@ -128,45 +133,37 @@
   <p id="viewer-status" class="sr" role="status"></p>
 </div>
 
+<!-- Play the trip: the film is drawn by film.js. -->
 <div id="story" role="dialog" aria-modal="true" aria-label="The trip, played" hidden>
-  <div id="story-stage">
-    <div id="story-map" class="off"><div id="story-drawn"></div><div id="story-apple"></div><svg id="story-route"></svg><div id="story-marks"></div></div>
-    <div id="story-photos"><img id="story-photo" alt="" hidden></div>
-    <p id="story-missing" class="told" hidden>Photo unavailable</p>
-    <p id="story-loading" class="told" hidden>Loading photo…</p>
-    <ol id="story-sequence" aria-hidden="true" hidden></ol>
-  </div>
-  <figure id="story-inset" aria-hidden="true" hidden><div id="story-inset-map"></div><figcaption id="story-inset-name"></figcaption></figure>
+  <div id="story-map" aria-hidden="true" inert><div id="story-land"><div id="story-drawn"></div><div id="story-apple"></div><svg id="story-route"></svg><div id="story-pins"></div></div></div>
+  <div id="story-ground"></div>
+  <div id="story-scenes" aria-hidden="true"></div>
+  <p id="story-wait" hidden>Loading photo…</p>
   <button type="button" id="story-back" class="zone" aria-label="Previous"></button>
-  <button type="button" id="story-hold" class="zone" aria-label="Pause or resume"></button>
+  <button type="button" id="story-hold" class="zone" aria-label="Pause"></button>
   <button type="button" id="story-next" class="zone" aria-label="Next"></button>
   <div id="story-bars" aria-hidden="true"></div>
-  <div class="story-top">
-    <span id="story-title"></span>
-    <button type="button" id="story-pause" hidden>Pause</button>
-    <button type="button" id="story-close">Close</button>
-  </div>
-  <p id="story-hint" aria-hidden="true" hidden>Tap the sides to step · Swipe between stops<br>Hold to pause</p>
-  <div id="story-caption">
-    <span class="n" id="story-n"></span>
-    <div id="story-words">
-      <strong id="story-place"></strong>
-      <span id="story-stay"></span>
-      <span id="story-visit" hidden></span>
-      <span id="story-location" hidden></span>
-      <p id="story-said" hidden></p>
-      <button type="button" id="story-note" aria-controls="story-noted" hidden></button>
-      <p id="story-noted" hidden></p>
-    </div>
-  </div>
+  <button type="button" id="story-pause" tabindex="-1" aria-hidden="true">Pause</button>
+  <p id="story-hint" hidden>Tap the sides to step · Swipe for places</p>
+  <button type="button" id="story-close" aria-label="Close"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></span></button>
   <div id="story-end" hidden>
-    <p id="story-end-title"></p>
-    <p id="story-end-line"></p>
-    <button type="button" id="story-all" class="action"></button>
-    <button type="button" id="story-again" class="action clear">Play again</button>
-    <a class="action clear" id="story-app" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=shared_trip&amp;mt=8"><span>Map your past trips from your photos</span><small>Get Nomentra on the App Store</small></a>
-    <a class="action clear" id="story-compare" href="../compare/" hidden>Compare</a>
-    <button type="button" id="story-previous" class="quiet light" hidden>Previous</button>
+    <div id="story-card">
+      <div id="story-mosaic" aria-hidden="true"></div>
+      <div id="story-about">
+        <p id="story-end-title" class="late"></p>
+        <p id="story-end-when" class="late"></p>
+        <p id="story-end-line" class="late"></p>
+        <p id="story-end-visit" class="late" hidden></p>
+      </div>
+    </div>
+    <div id="story-actions">
+      <button type="button" id="story-all" class="action"></button>
+      <a class="action" id="story-app" href="https://apps.apple.com/app/apple-store/id6806285118?pt=129376137&amp;ct=shared_trip&amp;mt=8"><span>Make your own from your photos</span><small>Nomentra on the App Store</small></a>
+      <div id="story-more">
+        <button type="button" id="story-again" class="action">Play again</button>
+        <a class="action" id="story-compare" href="../compare/" hidden>Compare</a>
+      </div>
+    </div>
   </div>
   <p id="story-status" class="sr" role="status"></p>
 </div>

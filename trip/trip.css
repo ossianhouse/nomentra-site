@@ -93,6 +93,7 @@ h1 { margin: 0; font: 600 clamp(2rem, 8.6vw, 2.9rem)/1.05 var(--serif); letter-s
 }
 .card .kick { display: block; margin-bottom: .1rem; font: 700 .7rem/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2) }
 /* A place's photograph plays the trip from there: it says so. */
+.no-film .card .thumb::after, .no-film #viewer-play { display: none !important }
 .card .thumb::after { content: "▶"; position: absolute; right: 5px; bottom: 5px; box-sizing: border-box; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
   padding-left: 2px; background: #06131acc; color: #fff; font: 400 .62rem/1 var(--sans) }
 .card strong { display: block; font: 600 1.18rem/1.2 var(--serif); letter-spacing: -.01em; color: var(--ink) }
@@ -199,29 +200,6 @@ h1 { margin: 0; font: 600 clamp(2rem, 8.6vw, 2.9rem)/1.05 var(--serif); letter-s
 #pins .land-name[hidden] { display: none }
 .land-name { display: block; font: 650 .7rem/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: #ffffffb3; text-shadow: 0 1px 6px #06131a; white-space: nowrap; pointer-events: none }
 .pin:focus-visible .face { outline: 3px solid #fff; outline-offset: 2px }
-/* The spot is 26 points wide for the map; the number on it is as wide as its figures, centred there. */
-.dot { position: absolute; left: 0; top: 0; width: 26px; height: 26px; will-change: transform }
-.dot.off { display: none }
-.dot b { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; min-width: 26px; min-height: 26px; width: max-content; padding: 1px 4px; border-radius: 99px; white-space: nowrap; display: grid; place-items: center; background: #fffaf0; color: var(--deep); border: 2px solid var(--deep); font: 900 .78rem/1 var(--sans) }
-.dot .name { position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); width: max-content; max-width: min(84vw, 340px); text-align: center; overflow-wrap: anywhere; color: #fff; display: none }
-.dot .name i { font-style: normal }
-.dot .first-time { display: none }
-.dot.now .first-time, #story-visit, #story-location { display: block; margin-top: .3rem; font: 600 1rem/1.3 var(--sans); letter-spacing: normal }
-#story:has(#story-photo[hidden]) #story-location { display: none }
-.dot.mini b { min-width: 11px; min-height: 11px; width: 11px; height: 11px; padding: 0; font-size: 0; background: var(--route); border-color: #fffaf0 }
-.dot.passed b { background: var(--deep); color: #fff; border-color: #fffaf0 }
-/* Flown through: its name for the moment the line passes. */
-.dot.by .name { display: block; font: 650 .95rem/1.25 var(--sans); padding: 3px 11px; border-radius: 99px; background: #06131ab8 }
-.dot.by .name i { display: none }
-/* Arrived: the pin drops and pulses, the name with its days stands large over the map. */
-.dot.now { z-index: 2 }
-.dot.now b { min-width: 38px; min-height: 38px; background: var(--coral-deep); color: #fff; border: 3px solid #fffaf0; font-size: 1.05rem; box-shadow: 0 4px 14px #000a; animation: drop .32s cubic-bezier(.2, 1.4, .5, 1) both }
-.dot.now::before { content: ""; position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px; border-radius: 50%; background: #d55d4599; animation: pulse 1s ease-out both }
-#story.held .dot.now::before { animation-play-state: paused }
-.dot.now .name { display: block; top: calc(100% + 14px); font: 600 2.1rem/1.1 var(--serif); letter-spacing: -.015em; text-shadow: 0 2px 14px #06131a, 0 0 4px #06131acc; animation: appear .3s ease-out both }
-@keyframes appear { from { opacity: 0 } to { opacity: 1 } }
-@keyframes drop { from { transform: translate(-50%, -110%) scale(.6); opacity: 0 } to { transform: translate(-50%, -50%) scale(1); opacity: 1 } }
-@keyframes pulse { from { transform: scale(1); opacity: 1 } to { transform: scale(3.2); opacity: 0 } }
 
 /* The journal: the sender's words and photographs, place by place. */
 .said { font: 500 1.24rem/1.42 var(--serif); color: var(--ink); margin: 0 }
@@ -232,16 +210,14 @@ h1 { margin: 0; font: 600 clamp(2rem, 8.6vw, 2.9rem)/1.05 var(--serif); letter-s
 /* The countries written out stand in the journal's own margins, like the lines above them. */
 #through { margin: 0; padding: .5rem clamp(22px, 5vw, 38px) 0 }
 #journey { list-style: none; margin: 0; padding: clamp(22px, 5vw, 32px) clamp(18px, 4.5vw, 34px) 0 }
-.place, .gap { position: relative; padding: 0 0 clamp(22px, 5vw, 30px) calc(var(--n, 34px) + 12px); scroll-margin-top: 16px }
-.place::before, .gap::before { content: ""; position: absolute; left: calc(var(--n, 34px) / 2 - 1px); top: 34px; bottom: 0; width: 3px; border-radius: 3px; background: var(--route) }
-.gap::before { top: 0; background: none; border-left: 3px dotted var(--route); width: 0; border-radius: 0 }
+.place { position: relative; padding: 0 0 clamp(22px, 5vw, 30px) calc(var(--n, 34px) + 12px); scroll-margin-top: 16px }
+.place::before { content: ""; position: absolute; left: calc(var(--n, 34px) / 2 - 1px); top: 34px; bottom: 0; width: 3px; border-radius: 3px; background: var(--route) }
 #journey > li:last-child::before { display: none }
 /* The widest number of the journal, as it is drawn, is the room they all have (--n). */
 .place .n { position: absolute; left: calc(var(--n, 34px) / 2); top: 0; transform: translateX(-50%); box-sizing: border-box; min-width: 34px; min-height: 34px; width: max-content; padding: 1px 4px; border-radius: 99px; white-space: nowrap; display: grid; place-items: center; background: #fffaf0; color: var(--deep); border: 2.5px solid var(--deep); font: 700 .98rem/1 var(--sans) }
 .place h2 { font-size: clamp(1.45rem, 5vw, 1.75rem); line-height: 1.2; letter-spacing: -.015em; margin: 0; padding-top: 2px }
 .place .stay { margin: .1rem 0 0; font: 600 .92rem/1.3 var(--sans); color: var(--ink-2) }
 .place .said { font-size: 1.12rem; margin: .7rem 0 0 }
-.gap p { margin: 0; font: 600 .95rem/1.4 var(--sans); color: var(--ink-2) }
 figure { margin: 0 }
 .shot { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: zoom-in; position: relative; overflow: hidden; background: #e9e1cf; border-radius: 14px }
 .shot img { width: 100%; height: 100%; object-fit: cover; display: block }
@@ -328,7 +304,7 @@ body.viewing #to-map { display: none }
 #viewer-stage { position: absolute; inset: 0; touch-action: none; display: grid; place-items: center }
 #viewer-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 50%; transition: transform .2s, opacity .2s }
 #viewer.moving #viewer-photo { transition: none }
-#viewer-missing p, .told { position: relative; margin: 0; padding: 8px 16px; border-radius: 99px; background: #06131acc; font: 600 1.05rem/1.3 var(--sans) }
+#viewer-missing p { position: relative; margin: 0; padding: 8px 16px; border-radius: 99px; background: #06131acc; font: 600 1.05rem/1.3 var(--sans) }
 #viewer-missing { position: relative; display: grid; gap: 10px; justify-items: center }
 #viewer-missing[hidden] { display: none }
 #viewer-again { all: unset; box-sizing: border-box; min-height: 44px; padding: 0 18px; border-radius: 99px; display: inline-flex; align-items: center; background: #fff; color: #06131a; font: 650 .95rem/1.2 var(--sans); cursor: pointer }
@@ -367,141 +343,14 @@ body.viewing #to-map { display: none }
 .arrow[hidden] { display: none }
 #viewer.quiet .arrow:not(:focus-visible) { opacity: 0; pointer-events: none }
 
-/* Play the trip: one screen at a time. */
-#story { touch-action: pan-y }
-#story-stage { position: absolute; inset: 0; display: grid; place-items: center }
-#story-map { position: absolute; inset: 0; width: 100%; height: 100%; isolation: isolate }
-#story-map.off { visibility: hidden }
-#story-drawn { position: absolute; inset: 0 }
-#story-apple { position: absolute; inset: -25% }
-#story-drawn svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
-/* Apple's map shows itself when it has drawn; the drawing is the map until then. */
-#story-apple { opacity: 0; transition: opacity .35s }
-#story-map.live #story-apple { opacity: 1 }
-/* The drawing stays underneath until the new map is opaque. */
-#story-map.live #story-drawn { visibility: hidden; transition: visibility 0s .35s }
-/* Every photograph fills the screen. The script gives it its size and moves it; the one before it fades under it. */
-#story-photos { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
-#story-photos .picture, #story-photos canvas { position: absolute; inset: 0; width: 100%; height: 100% }
-#story-photos canvas { opacity: .32 }
-#story-photos .picture { background: #06131a }
-#story-photos img { position: absolute; left: 0; top: 0; max-width: none; object-fit: cover; transform-origin: 50% 50%; will-change: transform; background: #06131a }
-/* The route travelled, with its places, over whichever map is there. */
-#story-route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden }
-#story-route .head { fill: var(--coral-deep); stroke: #fffaf0; stroke-width: 3 }
-#story-route .route { stroke-width: 4.5 } #story-route .route.case { stroke-width: 9 } #story-route .route.faint { stroke-width: 3; stroke-dasharray: 1 8 }
-#story-marks { position: absolute; inset: 0; overflow: hidden }
-#story-marks .passing, #story-marks .departure { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); width: max-content; text-align: center; overflow-wrap: anywhere; border-radius: 18px; background: #06131ab8; padding: 6px 12px; font: 600 1rem/1.25 var(--sans); box-sizing: border-box }
-#story-marks .passing { top: calc(var(--controls, 68px) + 12px) }
-#story-marks .departure { bottom: max(12%, 64px); font-size: .875rem; color: #fffe }
-#story-marks .passing:empty, #story-marks .departure:empty { display: none }
-/* What is said of a photograph stands over the stage and takes no room in it: a photograph that cannot be had above
-   the place's marker, a wait in the middle. Beside the list of places, or together, they stand one under the other
-   at the top (`--told`, measured), and the list begins under them. */
-.told { position: absolute; z-index: 1; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 36px); box-sizing: border-box; text-align: center }
-#story-missing { top: calc(max(12px, env(safe-area-inset-top)) + 76px) }
-#story-loading { top: 50%; transform: translate(-50%, -50%) }
-#story-loading.stacked { top: var(--told, 27%); transform: translateX(-50%) }
-#story-inset { position: absolute; z-index: 2; right: max(12px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 64px); width: 26%; max-width: 150px; margin: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 24px -8px #000a; border: 2px solid #fffaf0; background: var(--sea) }
-#story-inset svg { width: 100%; height: auto; display: block }
-/* The small map is only the trip's country and its route. */
-#story-inset .land.quiet { fill: #ffffff12 }
-#story-inset .land.here { fill: #ffffff26; stroke: #fffaf0b3; stroke-width: 1 }
-#story-inset .route { stroke: #ffd9cf; stroke-width: 2.5 }
-#story-inset .stop.small { fill: #fffaf0; stroke: none }
-#story-inset .stop.small.passed { fill: #ffd9cf }
-#story-inset .stop.now { fill: var(--coral-deep); stroke: #fff; stroke-width: 2 }
-#story-inset .route.faint { stroke: #fffaf0; opacity: .55 }
-#story-inset-name { margin: 0; padding: 4px 8px 5px; background: var(--coral-deep); color: #fff; font: 650 .82rem/1.25 var(--sans); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-/* The darkening belongs to the words: it starts just above them, where the script measured them to begin. */
-#story::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--shade, 46%); background: linear-gradient(180deg, #06131a00, #06131ab8 var(--rise, 40px), #06131aeb); pointer-events: none; z-index: 1; transition: opacity .3s }
-#story.is-fly::after { opacity: 0 }
-#story.is-end::after, #story.is-end #story-apple, #story.is-end #story-drawn { transition: none }
-#story.is-end .dot b, #story.is-end .dot::before, #story.is-end .dot .name { animation: none }
-/* Over the map the shade stays light enough for Apple's own mark. */
-#story:not(.is-end):not(.is-fly):has(#story-photo[hidden])::after { opacity: .6 }
-#story::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 22%; background: linear-gradient(0deg, #06131a00, #06131a99); pointer-events: none; z-index: 1 }
-/* The last screen: the photograph stays clear above, the words sit on the dark below. */
-#story.is-end::after { height: 100%; background: linear-gradient(180deg, #06131a33, #06131a73 34%, #06131ae0 58%, #06131af2) }
-.zone { all: unset; position: absolute; top: 0; bottom: 0; z-index: 2; cursor: pointer; -webkit-tap-highlight-color: transparent }
-#story-back { left: 0; width: 30% } #story-hold { left: 30%; width: 40% } #story-next { right: 0; width: 30% }
-#story.is-end .zone { display: none }
-/* At the end the screen above the last words still leads back. */
-#story.is-end.way-back #story-back { display: block; width: 100%; bottom: auto; height: calc(var(--end-top, 0px) - 8px); top: 0 }
-#story.is-end #story-title { visibility: hidden }
-.zone:focus-visible { outline: 3px solid #fff; outline-offset: -6px }
-#story-bars { position: absolute; z-index: 3; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); display: flex; gap: 3px }
-#story-bars span { flex: 1; height: 3px; border-radius: 3px; background: #ffffff55; overflow: hidden }
-#story-bars i { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50% }
-#story-bars .done i { transform: none }
-#story.held .dot.here b, #story.held .dot.here .name, #story.held #story-caption { animation-play-state: paused }
+/* The bar of the photograph viewer. */
 .story-top { position: absolute; z-index: 4; left: max(14px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 12px); display: flex; align-items: center; gap: 8px }
 .story-top.plain { top: max(12px, env(safe-area-inset-top)) }
-#story-title { flex: 1; min-width: 0; font: 650 .98rem/1.2 var(--sans); text-shadow: 0 1px 6px #0009; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-/* The first screen says the trip's name large, once. */
-#story.is-title #story-title { visibility: hidden }
-/* The title stands for two seconds, and leaves. */
-#story.is-title.timed #story-caption, #story.is-title.timed::after { animation: leave .4s 2s ease-in forwards }
-#story.is-title.timed.held #story-caption, #story.is-title.timed.held::after { animation-play-state: paused }
-@keyframes leave { to { opacity: 0 } }
 .story-top button { all: unset; box-sizing: border-box; min-height: 44px; padding: 0 16px; border-radius: 99px; display: inline-flex; align-items: center; background: #06131a99; font: 650 .92rem/1 var(--sans); cursor: pointer; white-space: nowrap }
 .story-top button:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
 .story-top button:disabled { opacity: .45; cursor: default }
 /* The viewer's bar takes a second row when its words are large: the count, then what can be pressed. */
 #viewer .story-top { flex-wrap: wrap; justify-content: flex-end }
-/* With neither map, a place arrives in the trip's own order. */
-/* Its space is measured: from what stands at the top to where the words begin. */
-#story-sequence { position: absolute; z-index: 1; left: 0; right: 0; top: var(--from, 0); height: var(--room, 100%); box-sizing: border-box; margin: 0; padding: 0 28px; list-style: none; display: grid; align-content: center; gap: .55rem; justify-items: center; text-align: center;
-  font: 600 1.05rem/1.3 var(--sans); color: #ffffffb8; overflow-wrap: anywhere }
-#story-sequence .now { font: 600 1.9rem/1.15 var(--serif); letter-spacing: -.015em; color: #fff }
-/* Before the first place: the first names of the trip, in the title's own letters. */
-#story-sequence.opening li { font: 500 1.45rem/1.2 var(--serif); letter-spacing: -.01em; color: #fffffff0 }
-#story-sequence.opening li.more { font: 600 .95rem/1.3 var(--sans); letter-spacing: 0; color: #ffffffa8 }
-#story-hint { position: absolute; z-index: 3; left: 0; right: 0; bottom: max(12px, env(safe-area-inset-bottom)); margin: 0; padding: 0 8px; font: 600 14px/1.3 var(--sans); color: #fff; text-shadow: 0 1px 5px #000c; text-align: center; pointer-events: none }
-#story:has(#story-hint:not([hidden])) #story-caption { bottom: max(60px, calc(env(safe-area-inset-bottom) + 50px)) }
-/* Over the map it stands above Apple's own mark. */
-#story.is-fly #story-hint { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 26px) }
-#story.is-fly:has(#story-hint:not([hidden])) #story-caption { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 70px) }
-#story.is-title #story-caption { bottom: max(46px, calc(env(safe-area-inset-bottom) + 34px)) }
-#story-caption { position: absolute; z-index: 3; left: max(18px, env(safe-area-inset-left)); right: max(18px, env(safe-area-inset-right)); bottom: max(26px, env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: flex-start; pointer-events: none }
-#story-caption .n { flex: none; box-sizing: border-box; min-width: 34px; min-height: 34px; padding: 1px 4px; border-radius: 99px; white-space: nowrap; display: grid; place-items: center; background: var(--coral-deep); color: #fff; font: 700 .98rem/1 var(--sans) }
-#story-words { min-width: 0; max-height: min(46svh, calc(100svh - var(--controls, 68px) - 82px)); overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere }
-#story-words:focus-visible { outline: 2px solid #fff; outline-offset: 3px }
-#story.is-fly #story-caption { text-shadow: 0 1px 6px #06131a, 0 1px 3px #06131a }
-#story.arrival-words #story-place { font-size: 1.5rem }
-#story.arrival-words #story-words { max-height: max(64px, calc(54svh - 112px)) }
-#story-caption.long { pointer-events: auto }
-#story-place { display: block; font: 600 1.7rem/1.12 var(--serif); letter-spacing: -.015em }
-#story-stay { display: block; margin-top: .15rem; font: 600 .95rem/1.3 var(--sans); opacity: .9 }
-#story-said { margin: .55rem 0 0; font: 500 1.14rem/1.4 var(--serif) }
-#story-said::before { content: "“" } #story-said::after { content: "”" }
-#story-note { all: unset; box-sizing: border-box; margin-top: .5rem; min-height: 44px; padding: 0 14px; border-radius: 99px; display: inline-flex; align-items: center; background: #ffffff2e; font: 650 .9rem/1 var(--sans); cursor: pointer; pointer-events: auto }
-#story-note { max-width: 100%; overflow-wrap: anywhere; line-height: 1.25 }
-#story-note:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
-#story-noted { margin: .5rem 0 0; padding-left: 12px; border-left: 2px solid #ffffff66; font: 500 1.05rem/1.45 var(--serif); pointer-events: auto }
-#story.is-title #story-place { font-size: 2.7rem; line-height: 1.05 }
-#story.is-title #story-stay { margin-top: .4rem; font-size: 1.08rem }
-#story-end { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; box-sizing: border-box; max-height: 100%; overflow-y: auto; padding: 40px max(20px, calc(50% - 230px)) max(26px, env(safe-area-inset-bottom)); display: grid; gap: .7rem; text-align: left }
-#story-end p { margin: 0 }
-#story-end { overflow-wrap: anywhere; max-height: calc(100% - var(--controls, 68px) - 12px) }
-#story-end > * { min-width: 0 }
-#story-end-title { font: 600 2.2rem/1.08 var(--serif); letter-spacing: -.02em }
-#story-end-line { font: 600 .98rem/1.4 var(--sans); opacity: .92; margin: -.3rem 0 .5rem !important }
-#story-end .action { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: .6rem 1rem; border-radius: 99px; font: 650 1.05rem/1.2 var(--sans); text-align: center; background: var(--coral-deep); color: #fff }
-#story-end .action.clear { background: #ffffff24; box-shadow: inset 0 0 0 1.5px #ffffff59 }
-#story-end #story-app { flex-direction: column; gap: 3px; font: 600 1rem/1.2 var(--sans); min-height: 60px }
-#story-app small { font: 500 .8125rem/1.25 var(--sans) }
-#story-end .action:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
-#story-end .action[hidden] { display: none }
-#story-end .quiet { justify-self: center }
-
-/* A phone held sideways: the last screen's words cover the photograph, so all of it is dimmed. */
-@media (max-height: 520px) and (orientation: landscape) {
-  #story.is-end::after { height: 100%; background: linear-gradient(180deg, #06131aa6, #06131aeb) }
-  #story-end { padding-top: 64px; grid-template-columns: 1fr 1fr }
-  #story-end-title, #story-end-line { grid-column: 1 / -1 }
-  #story-end-title { font-size: 1.7rem }
-}
 
 /* On paper: the map as a drawing on light paper, the journal, nothing else. */
 @media print {
@@ -533,8 +382,5 @@ body.viewing #to-map { display: none }
 
 /* Asked not to move, nothing decorative moves. */
 @media (prefers-reduced-motion: reduce) {
-  #drawn, .pin .lift, .pin .face, .pin .name, .card, #viewer-photo, #viewer-caption, .arrow, #story-apple, #story-map.live #story-drawn { transition: none !important }
-  .dot b, .dot::before, .dot .name { animation: none !important }
-  .dot.now::before { display: none }
-  #story.is-title.timed #story-caption, #story.is-title.timed::after { animation: leave .01s 2s linear forwards }
+  #drawn, .pin .lift, .pin .face, .pin .name, .card, #viewer-photo, #viewer-caption, .arrow{ transition: none !important }
 }
