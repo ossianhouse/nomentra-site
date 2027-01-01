@@ -121,10 +121,10 @@
     const uses = [];
     // Card, pin and film share a single preview request. Keep the number
     // visible until its preview has decoded, including after a renewal.
-    const little = (photo, show, without) => {
+    const little = (photo, show, without, allowOriginal = false) => {
       let current;
       const mount = () => {
-        const item = request(photo, true);
+        const item = request(photo, !allowOriginal || Boolean(photo.small));
         if (current === item) return;
         current = item;
         without();
@@ -340,6 +340,24 @@
       else if (layers[layers.length - 1].hollow) history.back();
     });
 
+    // Cards and journal entries are visits. Both maps use the same towns as
+    // the place count in trip-link.js, in order of first visit.
+    const towns = [], byPlace = new Map();
+    const townOf = trip.stops.map((stop, i) => {
+      const key = stop.name + '|' + stop.lat + '|' + stop.lon;
+      if (!byPlace.has(key)) {
+        byPlace.set(key, towns.length);
+        towns.push({stop, visits: [], photo: null});
+      }
+      const index = byPlace.get(key), town = towns[index];
+      town.visits.push(i);
+      for (const photo of stop.photos || []) {
+        if (!town.photo || (!town.photo.small && photo.small)) town.photo = photo;
+      }
+      return index;
+    });
+    for (const town of towns) town.numbers = town.visits.map(i => i + 1).join(' · ');
+
     // ---- The drawn map: the site's country shapes, cut to the trip. It is
     // on screen at once, stays when Apple's map cannot load, and is the map
     // on paper. The route always runs through the places themselves; only a
@@ -356,9 +374,18 @@
       lons.push(lon);
     });
     const wraps = lons.some((lon, i) => lon !== trip.stops[i].lon);
-    const points = atlas ? trip.stops.map((s, i) => project(s.lat, lons[i])) : [];
+    const visitPoints = atlas ? trip.stops.map((stop, i) => project(stop.lat, lons[i])) : [];
+    const points = atlas ? towns.map(({visits}) => visitPoints[visits[0]]) : [];
+    // Build legs in visit order, keeping the first direction of each road.
+    const legs = [], roads = new Set();
+    for (let i = 1; i < townOf.length; i++) {
+      const from = townOf[i - 1], to = townOf[i], key = Math.min(from, to) + ':' + Math.max(from, to);
+      if (from === to || roads.has(key)) continue;
+      roads.add(key);
+      legs.push({from, to, start: lons[i - 1], path: [visitPoints[i - 1], visitPoints[i]], pending: false});
+    }
     // A trip with no named place is framed by its countries.
-    const bounds = points.slice();
+    const bounds = visitPoints.slice();
     if (atlas && !bounds.length) {
       for (const code of here) {
         for (const pair of (atlas.paths[code] || '').match(/-?[0-9.]+,-?[0-9.]+/g) || []) bounds.push(pair.split(',').map(Number));
@@ -409,7 +436,14 @@
       }
       return svg;
     };
-    const line = upto => points.slice(0, upto + 1).map(p => p.join(',')).join(' ');
+    const trace = leg => {
+      if (!leg.lines) return;
+      const path = leg.path.map(p => p.join(',')).join(' ');
+      for (const line of leg.lines) {
+        line.setAttribute('points', path);
+        line.setAttribute('opacity', leg.pending ? 0.35 : 1);
+      }
+    };
     let made = 0;
     // The drawn map. On the screen it is the land and the route, under the same pins as Apple's map (`bare`).
     // On paper it carries its own markers: each place with its first photograph or its number, and its name.
@@ -417,25 +451,32 @@
       parent.replaceChildren();
       const svg = base(parent, view, bare ? '' : 'Map of ' + words.where +
         (trip.stops.length ? ' with the route through ' + tripLink.list(trip.stops.map(s => s.name)) : ''));
-      // On a wide, low map the pins follow its height, not its width. A long trip is small numbered dots: the pages under it name them.
-      const many = trip.stops.length > 10, radius = Math.min(view.width, view.height * 1.2) / per * (many ? 0.5 : 1);
-      const placed = spread(radius * (many ? 0.62 : 1)), size = radius * 0.6, spots = [], written = [], key = 'pin' + (++made) + '-';
-      if (trip.stops.length > 1) {
-        node('polyline', {class: 'route case', points: line(points.length - 1)}, svg);
-        node('polyline', {class: 'route', points: line(points.length - 1)}, svg);
+      // All the pale edges go under all the coloured strokes, including at junctions.
+      for (const leg of legs) leg.lines = [node('polyline', {class: 'route case'}, svg)];
+      for (const leg of legs) {
+        leg.lines.push(node('polyline', {class: 'route'}, svg));
+        trace(leg);
       }
-      if (!bare) trip.stops.forEach((stop, i) => {
-        const [x, y] = placed[i], [tx, ty] = points[i], photo = (stop.photos || [])[0];
+      if (bare) return view;
+      // On a wide, low map the pins follow its height, not its width. A long trip is small numbered dots: the pages under it name them.
+      const many = towns.length > 10, radius = Math.min(view.width, view.height * 1.2) / per * (many ? 0.5 : 1);
+      const placed = spread(radius * (many ? 0.62 : 1)), size = radius * 0.6, written = [], key = 'pin' + (++made) + '-';
+      towns.forEach(({stop, photo, numbers, visits}, i) => {
+        const [x, y] = placed[i], [tx, ty] = points[i];
         if (Math.hypot(x - tx, y - ty) > radius * 0.3) {
           node('line', {class: 'tether', x1: tx, y1: ty, x2: x, y2: y}, svg);
           node('circle', {class: 'true', cx: tx, cy: ty, r: radius * 0.2}, svg);
         }
         const spot = node('g', {class: 'spot'}, svg);
-        if (many) {
-          node('circle', {class: 'stop', cx: x, cy: y, r: radius * 0.62}, spot);
-          node('text', {class: 'number', x, y, 'font-size': radius * 0.66}, spot).textContent = String(i + 1);
-          return;
-        }
+        const numbered = (parent = spot, cx = x, cy = y) => {
+          const badge = parent !== spot, r = radius * (badge ? 0.44 : 0.62);
+          const style = badge ? 'badge-dot' : 'stop', font = radius * (badge ? 0.52 : many ? 0.66 : 0.7);
+          if (visits.length === 1) node('circle', {class: style, cx, cy, r}, parent);
+          else node('rect', {class: style, x: cx - radius, y: cy - r, width: radius * 2, height: r * 2, rx: r}, parent);
+          node('text', {class: badge ? 'number light' : 'number', x: cx, y: cy,
+            'font-size': Math.min(font, radius * 3.2 / numbers.length)}, parent).textContent = numbers;
+        };
+        if (many) return numbered();
         // The name is measured as it is drawn, and stands where nothing else does: to the right of its marker,
         // to the left, under it or over it, clear of the other markers and of the names already written. It is
         // cut only when no side has room for it.
@@ -481,23 +522,16 @@
             label.setAttribute('text-anchor', 'middle');
           }
         }
-        const numbered = () => {
-          node('circle', {class: 'stop', cx: x, cy: y, r: radius * 0.62}, spot);
-          node('text', {class: 'number', x, y, 'font-size': radius * 0.7}, spot).textContent = String(i + 1);
-        };
-        if (photo && photo.small) {
+        if (photo) {
           const group = node('g', {}, spot), clip = node('clipPath', {id: key + i}, group);
           node('circle', {cx: x, cy: y, r: radius}, clip);
-          const picture = node('image', {href: photo.small, x: x - radius, y: y - radius, width: radius * 2, height: radius * 2,
+          const picture = node('image', {href: photo.small || photo.src, x: x - radius, y: y - radius, width: radius * 2, height: radius * 2,
             preserveAspectRatio: 'xMidYMid slice', 'clip-path': 'url(#' + key + i + ')'}, group);
           node('circle', {class: 'ring', cx: x, cy: y, r: radius}, group);
-          const bx = x - radius * 0.72, by = y - radius * 0.72;
-          node('circle', {class: 'badge-dot', cx: bx, cy: by, r: radius * 0.44}, group);
-          node('text', {class: 'number light', x: bx, y: by, 'font-size': radius * 0.52}, group).textContent = String(i + 1);
+          numbered(group, visits.length > 1 ? x : x - radius * 0.72, y - radius * 0.72);
           // A small copy that cannot be had leaves the place its number.
           picture.addEventListener('error', () => { group.remove(); numbered(); });
         } else numbered();
-        spots[i] = spot;
       });
       return view;
     };
@@ -516,9 +550,22 @@
     trip.stops.forEach((stop, i) => {
       const place = make('li', 'place'), photos = stop.photos || [];
       place.id = 'place-' + (i + 1);
-      place.append(make('span', 'n', String(i + 1)), make('h2', '', stop.name));
+      const number = make('span', 'n', String(i + 1)), heading = make('h2');
       const when = [tripLink.stay(trip, stop), stop.first ? 'First time here' : ''].filter(Boolean).join(' · ');
-      if (when) place.append(make('p', 'stay', when));
+      if (photos.length) {
+        heading.textContent = stop.name;
+        place.append(number, heading);
+        if (when) place.append(make('p', 'stay', when));
+      } else {
+        place.classList.add('compact');
+        const row = make('button', 'stop-row');
+        row.type = 'button';
+        row.append(number, make('span', '', stop.name));
+        if (when) row.append(make('span', 'stay', when));
+        row.onclick = () => toMap(i);
+        heading.appendChild(row);
+        place.appendChild(heading);
+      }
       if (stop.line) place.append(make('p', 'said', stop.line));
       // Every photograph is a button that opens it whole, with its own caption under it. Its place on the page
       // is kept in its own shape. The photograph is asked for as the reader comes near, by the one way every
@@ -655,8 +702,7 @@
 
     // ---- The cards over the map, place by place.
     const cards = [];
-    // A place's card and its pin show the small copy of a photograph. A trip sent without small copies shows
-    // numbers there.
+    // Cards without a small copy show the visit number.
     const thumb = (photo, mark) => {
       const made = make('span', 'thumb');
       if (photo) {
@@ -712,20 +758,25 @@
       rail.hidden = false;
     }
 
-    // ---- The place in view: its card, its pin, the map moved to it. -1 is the whole trip.
-    let current = -1, apple = null;
+    // The selected visit has a card of its own. Its town is the current pin on both maps.
+    // -1 is the whole trip.
+    let selected = -1, current = -1, apple = null;
     // `strayed`: the reader has moved the full-screen map since a place was last chosen. `inSight`: the places
     // that stand in the part of the map that can be seen, as the pins were last placed.
     // `arrival`: Apple's map has drawn and waits for the reader to be done with the drawing they moved.
     let strayed = false, inSight = new Set(), arrival = null, drawnCentre = null;
     const focus = i => {
-      if (i === current && !strayed) return;
-      current = i;
+      if (i === selected && !strayed) return;
+      selected = i;
+      current = townOf[i] ?? -1;
       strayed = false;
       cards.forEach((item, k) => item.classList.toggle('on', k === i));
-      faces.forEach((face, k) => face.classList.toggle('on', k === i));
+      faces.forEach((face, k) => {
+        face.classList.toggle('on', k === current);
+        if (towns[k].visits.length > 1) describe(face, k, k === current ? trip.stops[i] : null);
+      });
       if (arrival) arrival();
-      if (apple) apple.go(i, false);
+      if (apple) apple.go(current, false);
       aimDrawn(true);
     };
     // Where a card comes to rest: at the rail's own edge, which is further in beside a screen's cut-out.
@@ -736,6 +787,11 @@
       picked = i;
       rail.scrollTo({left: cards[i].offsetLeft - edgeOf(), behavior: still() ? 'auto' : 'smooth'});
       focus(i);
+    };
+    // Each press on a shared pin brings the next visit to that town.
+    const chooseTown = i => {
+      const visits = towns[i].visits;
+      choose(visits[(visits.indexOf(selected) + 1) % visits.length]);
     };
     // The cards at their start show the whole trip, unless the first place was chosen by its pin.
     let settle = null, movingRail = false;
@@ -779,34 +835,41 @@
     // how high it stands as an ordinary pin, a smaller one, a numbered dot of a long trip and the chosen one.
     let figures = [];
     const ordinary = {plain: 44, small: 36, dense: 24, on: 52};
-    const faces = trip.stops.map((stop, i) => {
-      const photo = (stop.photos || [])[0], pin = make('button', 'pin'), lift = make('span', 'lift'), face = make('span', 'face');
+    const describe = (pin, i, visit) => {
+      const {stop, numbers} = towns[i], days = visit ? lengthOf(visit) : '';
+      pin.setAttribute('aria-label', numbers + '. ' + stop.name + days.replace(' · ', ', '));
+      pin.querySelector('.name i').textContent = days;
+    };
+    const faces = towns.map(({stop, photo, numbers, visits}, i) => {
+      const pin = make('button', 'pin'), lift = make('span', 'lift'), face = make('span', 'face');
       pin.type = 'button';
-      pin.setAttribute('aria-label', (i + 1) + '. ' + stop.name + (stop.length ? ', ' + stop.length + (stop.length === 1 ? ' day' : ' days') : ''));
+      pin.classList.toggle('dot', !photo);
+      pin.classList.toggle('shared', visits.length > 1);
       lift.append(face);
       if (photo) {
-        const order = make('span', 'order', String(i + 1));
+        const order = make('span', 'order', numbers);
         // A photograph that cannot be had leaves the place its number, until a fresh address brings it.
         little(photo, image => { face.classList.remove('figure'); face.replaceChildren(image); face.after(order); refit(); },
-          () => { order.remove(); face.classList.add('figure'); face.textContent = String(i + 1); refit(); });
+          () => { order.remove(); face.classList.add('figure'); face.textContent = numbers; refit(); }, true);
       } else {
         face.classList.add('figure');
-        face.textContent = String(i + 1);
+        face.textContent = numbers;
       }
       const name = make('span', 'name', stop.name);
       // The chosen place also says how long the stay was.
-      if (lengthOf(stop)) name.appendChild(make('i', '', lengthOf(stop)));
+      name.appendChild(make('i'));
       lift.append(name);
       pin.append(make('span', 'tie'), make('span', 'mark'), lift);
+      describe(pin, i, visits.length === 1 ? stop : null);
       // Among crowded dots a press means the nearest face, whichever button it landed on. A key, or an
       // assistive activation, means this place.
       // A drag of the map that began on a pin was not a press.
-      pin.onclick = event => { if (dragged) return; if (pin.classList.contains('dense') && event.detail > 0) near(event.pageX, event.pageY, i); else if (fresh()) choose(i); };
+      pin.onclick = event => { if (dragged) return; if (pin.classList.contains('dense') && event.detail > 0) near(event.pageX, event.pageY, i); else if (fresh()) chooseTown(i); };
       return pin;
     });
     // The room each name takes, as an ordinary pin and as the chosen one: measured on the page itself,
     // and again whenever the size of the text changes.
-    let sizes = [];
+    let visitSizes = [];
     // The journal's numbers have the room of the widest of them.
     const column = () => { $('journey').style.setProperty('--n', Math.max(34, ...places.map(place => place.querySelector('.n').offsetWidth)) + 'px'); };
     const measure = () => {
@@ -814,7 +877,7 @@
       const rule = make('span', 'pin'), lift = rule.appendChild(make('span', 'lift'));
       rule.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0';
       stage.appendChild(rule);
-      sizes = trip.stops.map(stop => {
+      visitSizes = trip.stops.map(stop => {
         const name = lift.appendChild(make('span', 'name', stop.name)), guess = Math.min(168, [...stop.name].length * 8 + 18);
         const days = lengthOf(stop) ? name.appendChild(make('i', '', lengthOf(stop))) : null;
         const plain = {w: name.offsetWidth || guess, h: name.offsetHeight || 22};
@@ -830,12 +893,13 @@
       const face = lift.appendChild(make('span', 'face figure')), order = lift.appendChild(make('span', 'order'));
       figures = faces.map((pin, i) => {
         const bare = pin.querySelector('.face').classList.contains('figure'), sized = {};
-        face.textContent = order.textContent = String(i + 1);
+        const {numbers, photo, visits} = towns[i];
+        face.textContent = order.textContent = numbers;
         for (const [key, least] of Object.entries(ordinary)) {
-          rule.className = 'pin' + (key === 'plain' ? '' : ' ' + key);
-          // A photograph keeps its own size; in a long trip its number stands there without it.
-          const one = bare ? face : key === 'dense' ? order : null, grown = key === 'on' ? 1.18 : 1;
-          sized[key] = one ? {w: Math.max(least, Math.ceil(one.offsetWidth * grown)), h: Math.max(least, Math.ceil(one.offsetHeight * grown))} : {w: least, h: least};
+          rule.className = 'pin' + (photo ? '' : ' dot') + (visits.length > 1 ? ' shared' : '') + (key === 'plain' ? '' : ' ' + key);
+          const one = bare ? face : order, grown = bare && key === 'on' ? 1.18 : 1;
+          const min = photo || key === 'on' ? least : 24;
+          sized[key] = {w: Math.max(min, Math.ceil(one.offsetWidth * grown)), h: Math.max(min, Math.ceil(one.offsetHeight * grown))};
         }
         pin.style.setProperty('--wide', (sized.on.w - 52) / 2 + 'px');
         pin.style.setProperty('--high', (sized.on.h - 52) / 2 + 'px');
@@ -850,6 +914,7 @@
     // the part of the map that nothing covers: under the heading, above the cards, clear of Apple's mark.
     let where = [];
     const arrange = (spots, logo) => {
+      const sizes = towns.map(({visits}, i) => visitSizes[i === current ? selected : visits[0]]);
       const box = stage.getBoundingClientRect(), {top, bottom, left, right} = covered();
       const safe = {left: box.left + scrollX + left + 6, right: box.right + scrollX - right - 6,
         top: box.top + scrollY + Math.max(top - 30, 8), bottom: box.bottom + scrollY - bottom - 4};
@@ -908,31 +973,10 @@
       let placed = place(all, false, false);
       const tight = placed.met;
       if (tight) placed = place(all, true, false);
-      // A long trip, or places that still cover each other at this scale: every place is a plain dot where it
-      // really is. The first and the last keep their numbers, and the chosen one its photograph and its name.
-      // The cards name them all.
-      const dense = trip.stops.length > 10 || (tight && placed.left > 0);
-      let kept = dense ? [...new Set([current, 0, faces.length - 1].filter(i => i >= 0))].filter(seen) : all;
-      if (dense) {
-        // Close to a chosen place, the one before it and the one after it say their numbers too, where a
-        // numbered dot fits at its own spot: clear of the other markers and of the plain dots.
-        if (current >= 0 && shown.has(current)) for (const n of [current - 1, current + 1]) {
-          if (n < 0 || n >= faces.length || kept.includes(n) || !shown.has(n)) continue;
-          if (all.some(k => k !== n && !kept.includes(k) && Math.abs(spots[k].x - spots[n].x) < (figures[n].dense.w - 24) / 2 + 22 && Math.hypot(Math.max(0, Math.abs(spots[k].x - spots[n].x) - (figures[n].dense.w - 24) / 2), spots[k].y - spots[n].y) < (figures[n].dense.h - 24) / 2 + 22)) continue;
-          const trial = place([...kept, n], true, true), stood = trial.moved.get(n);
-          if (trial.left === 0 && Math.hypot(stood.x - spots[n].x, stood.y - spots[n].y) < 10) kept = [...kept, n];
-        }
-        placed = place(kept, true, true);
-      }
-      // A plain dot keeps its own spot, unless the way back to the trip stands on it: then it steps out from under
-      // that button on its line, to the nearest side.
-      const beside = p => {
-        if (!knob || p.x + 9 < knob.left || p.x - 9 > knob.right || p.y + 9 < knob.top || p.y - 9 > knob.bottom) return {x: p.x, y: p.y};
-        const ways = [[p.x, knob.bottom + 9], [p.x, knob.top - 9], [knob.left - 9, p.y], [knob.right + 9, p.y]]
-          .filter(([x, y]) => x > safe.left && x < safe.right && y > safe.top && y < safe.bottom).sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.y) - Math.hypot(b[0] - p.x, b[1] - p.y));
-        return ways.length ? {x: ways[0][0], y: ways[0][1]} : {x: p.x, y: p.y};
-      };
-      where = spots.map((p, i) => !shown.has(i) ? {x: NaN, y: NaN} : placed.moved.get(i) || beside(p));
+      // Even at the smallest size every town keeps its numbers.
+      const dense = towns.length > 10 || (tight && placed.left > 0);
+      if (dense) placed = place(all, true, true);
+      where = spots.map((p, i) => placed.moved.get(i) || {x: NaN, y: NaN});
       inSight = shown;
       // The chosen place's name stands under it. Where the route, another place, its name, Apple's mark or the
       // edge is in the way there, it stands above it, or to its left, or to its right: the first of those that
@@ -955,8 +999,8 @@
         const others = [];
         where.forEach((p, k) => {
           if (k === current || !shown.has(k)) return;
-          const plain = dense && !kept.includes(k), size = figures[k][dense ? 'dense' : tight ? 'small' : 'plain'];
-          const half = plain ? 9 : size.w / 2 + (dense ? 4 : 2), high = plain ? 9 : size.h / 2 + (dense ? 4 : 2);
+          const size = figures[k][dense ? 'dense' : tight ? 'small' : 'plain'];
+          const half = size.w / 2 + (dense ? 4 : 2), high = size.h / 2 + (dense ? 4 : 2);
           others.push([p.x - half, p.y - high, p.x + half, p.y + high]);
           if (!dense) { const n = sizes[k].plain, from = p.y + (tight ? 20 : 27); others.push([p.x - n.w / 2, from, p.x + n.w / 2, from + n.h]); }
         });
@@ -973,7 +1017,7 @@
         const clear = ([l, t, r, b]) => {
           if (l < safe.left || r > safe.right || t < safe.top || b > safe.bottom) return false;
           if (hits(l, t, r, b, 3)) return false;
-          for (let k = 0; k + 1 < spots.length; k++) if (crossed(spots[k].x, spots[k].y, spots[k + 1].x, spots[k + 1].y, l - 2, t - 2, r + 2, b + 2)) return false;
+          for (const {from, to} of legs) if (crossed(spots[from].x, spots[from].y, spots[to].x, spots[to].y, l - 2, t - 2, r + 2, b + 2)) return false;
           return true;
         };
         const sides = ['', 'above', 'left', 'right'], home = where[current];
@@ -1000,7 +1044,6 @@
         const away = !shown.has(i);
         face.classList.toggle('away', away);
         face.classList.toggle('dense', dense);
-        face.classList.toggle('mini', dense && !kept.includes(i));
         for (const key of ['above', 'left', 'right']) face.classList.toggle('name-' + key, i === current && side === key);
         face.classList.toggle('brief', i === current && form === 'brief');
         face.classList.toggle('mute', i === current && form === 'mute');
@@ -1021,12 +1064,12 @@
         if (knob && p.x + half > knob.left && p.x - half < knob.right && p.y + 12 > knob.top && p.y - 12 < knob.bottom) return false;
         return !where.some((m, i) => {
           if (!shown.has(i)) return false;
-          const plain = dense && !kept.includes(i), on = i === current, size = on ? sizes[i].on : sizes[i].plain;
+          const on = i === current, size = on ? sizes[i].on : sizes[i].plain;
           // The chosen place's name is counted where it stands (above); under it is then only its face.
           const bare = on && (side || form === 'mute');
           const own = figures[i][on ? 'on' : dense ? 'dense' : 'plain'], more = on ? (own.h - 52) / 2 : 0;
-          const across = bare ? own.w / 2 + 4 : plain ? 10 : dense && !on ? own.w / 2 + 6 : Math.max(52, own.w, size.w) / 2;
-          const under = bare ? 34 + more : plain ? 12 : dense && !on ? own.h / 2 + 8 : 34 + more + size.h;
+          const across = bare ? own.w / 2 + 4 : dense && !on ? own.w / 2 + 6 : Math.max(52, own.w, size.w) / 2;
+          const under = bare ? 34 + more : dense && !on ? own.h / 2 + 8 : 34 + more + size.h;
           return Math.abs(m.x - p.x) < half + across && p.y > m.y - 38 - more && p.y < m.y + under;
         });
       };
@@ -1036,19 +1079,14 @@
     let pressed = 0;
     const fresh = () => { const now = performance.now(); if (now - pressed < 300) return false; pressed = now; return true; };
     // A finger between markers means the nearest one, when it is close.
-    // A press on one of the crowded pins (`own`) means that pin unless another face is nearer. Visits that
-    // stand on the very same spot are one target: each press there goes to the next of them, in their order,
-    // so a place come back to can be reached.
+    // A press on one of the crowded pins (`own`) means that pin unless another face is nearer.
     const near = (x, y, own = -1) => {
       if (!fresh()) return;
       const far = where.map(p => Math.hypot(p.x - x, p.y - y));
       let best = -1;
       far.forEach((d, i) => { if (d === d && (best < 0 || d < far[best])) best = i; });
-      if (best < 0 || !(far[best] < 34)) { if (own >= 0) choose(own); return; }
-      // Only visits to the very same spot, standing on each other, are one target.
-      const here_ = trip.stops[best], same = trip.stops.map((stop, i) => i).filter(i => far[i] === far[i] && trip.stops[i].lat === here_.lat &&
-        trip.stops[i].lon === here_.lon && Math.hypot(where[i].x - where[best].x, where[i].y - where[best].y) < 6);
-      choose(same.length > 1 && same.includes(current) ? same[(same.indexOf(current) + 1) % same.length] : best);
+      if (best >= 0 && far[best] < 34) chooseTown(best);
+      else if (own >= 0) chooseTown(own);
     };
     let dragged = false;
     stage.addEventListener('click', event => {
@@ -1149,9 +1187,9 @@
     const recall = () => {
       const knob = $('recall'), was = knob.hidden;
       const lost = strayed && stage.classList.contains('full') && !stage.classList.contains('mapless') && trip.stops.length > 0 &&
-        (current >= 0 ? !inSight.has(current) : inSight.size < trip.stops.length);
+        (current >= 0 ? !inSight.has(current) : inSight.size < towns.length);
       if (lost) {
-        knob.textContent = current >= 0 ? 'Show ' + trip.stops[current].name : 'Show whole trip';
+        knob.textContent = current >= 0 ? 'Show ' + towns[current].stop.name : 'Show whole trip';
         // It stands in the part of the map that nothing covers: under the heading, or beside it on a low screen.
         const part = covered(), clear = stage.clientWidth - part.left - part.right;
         knob.style.top = (part.top + 8) + 'px';
@@ -1250,10 +1288,10 @@
           if (far < least) { least = far; dx = ax; dy = ay; }
         };
         const grain = Math.max(0.01, Math.min(r - l, b - t) / 4);
-        for (let k = 0; k < points.length && least > 0; k++) {
-          test(points[k][0], points[k][1]);
-          if (k + 1 === points.length) break;
-          const [ax, ay] = points[k], [bx, by] = points[k + 1], parts = Math.min(400, Math.ceil(Math.hypot(bx - ax, by - ay) / grain));
+        for (const [x, y] of points) test(x, y);
+        for (const {path} of legs) for (let k = 1; k < path.length && least > 0; k++) {
+          const [ax, ay] = path[k - 1], [bx, by] = path[k], parts = Math.min(400, Math.ceil(Math.hypot(bx - ax, by - ay) / grain));
+          test(bx, by);
           for (let s = 1; s < parts && least > 0; s++) test(ax + (bx - ax) * s / parts, ay + (by - ay) * s / parts);
         }
         return least > 0 && least < Infinity ? {left: view.left - dx, top: view.top - dy, width: view.width, height: view.height} : view;
@@ -1342,6 +1380,61 @@
       isRotationEnabled: false, isScrollEnabled: false, isZoomEnabled: false});
     const stroke = (at, width, colour, opacity) => new mapkit.PolylineOverlay(at,
       {style: new mapkit.Style({lineWidth: width, strokeColor: colour, strokeOpacity: opacity, lineJoin: 'round', lineCap: 'round'})});
+    // The trip's displayed distance is rounded. Eligibility uses each leg's
+    // straight distance before rounding, between the shared town centres.
+    const drivable = ({from, to}) => {
+      const a = towns[from].stop, b = towns[to].stop, rad = Math.PI / 180;
+      const h = Math.sin((b.lat - a.lat) * rad / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin((b.lon - a.lon) * rad / 2) ** 2;
+      const km = 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+      return km >= 0.5 && km <= 500;
+    };
+    const requested = legs.filter(drivable).slice(0, 20);
+    const routeLeg = async (leg, directions, at, until) => {
+      const {from, to, start} = leg;
+      leg.pending = true;
+      trace(leg);
+      let ticket;
+      try {
+        const answer = new Promise((resolve, reject) => {
+          const transportType = mapkit.Directions.Transport?.Automobile ?? 'AUTOMOBILE';
+          ticket = directions.route({origin: at[from], destination: at[to], transportType},
+            (error, result) => error ? reject(error) : resolve(result));
+          if (ticket?.then) ticket.then(resolve, reject);
+        });
+        const result = await bounded(answer, until - performance.now());
+        const route = result?.routes?.[0], path = route?.polyline?.points || route?.path;
+        if (gone || performance.now() > until || !Array.isArray(path) || path.length < 2 ||
+            !path.every(p => Number.isFinite(p?.latitude) && Math.abs(p.latitude) <= 90 && Number.isFinite(p.longitude))) return;
+        if (atlas) {
+          // Keep the drawing on the same side of the date line as this leg.
+          leg.path = path.map(p => project(p.latitude, p.longitude + 360 * Math.round((start - p.longitude) / 360)));
+        }
+        for (const line of leg.overlays || []) line.points = path;
+      } catch (error) {
+        // A failed or late leg keeps its original straight piece.
+        if (error?.message === 'late' && ticket != null) directions.cancel?.(ticket);
+      } finally {
+        leg.pending = false;
+        trace(leg);
+        for (const line of leg.overlays || []) line.style.strokeOpacity = 1;
+      }
+    };
+    const routeLegs = async at => {
+      if (!requested.length) return;
+      let directions;
+      try { directions = new mapkit.Directions(); } catch { return; }
+      const until = performance.now() + 4000;
+      // A failure, even while cancelling, belongs to just that leg.
+      await Promise.allSettled(requested.map(leg => routeLeg(leg, directions, at, until)));
+      if (!atlas || gone) return;
+      // Only the outer limits of the roads are needed to frame the drawing.
+      let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
+      for (const {path} of requested) for (const [x, y] of path) {
+        west = Math.min(west, x); east = Math.max(east, x);
+        north = Math.min(north, y); south = Math.max(south, y);
+      }
+      bounds.push([west, north], [east, south]);
+    };
     const marker = (at, element, size) => new mapkit.Annotation(at, () => element,
       {anchorOffset: new DOMPoint(0, -size / 2), size: {width: size, height: size}, calloutEnabled: false, displayPriority: 1000});
     const aim = (map, marks, at, i, moving) => {
@@ -1353,7 +1446,7 @@
     let film = null;
     // The map full screen, while it is open.
     let fullLayer = null;
-    const startApple = () => {
+    const startApple = async () => {
       // Without Apple's map the drawing stays, under the same pins, and opens full screen too.
       const fail = () => {
         apple = null;
@@ -1383,14 +1476,27 @@
       };
       mapkit.addEventListener('error', fail);
       mapkit.init({authorizationCallback: done => done(tripMapToken)});
+      const at = towns.map(({stop}) => new mapkit.Coordinate(stop.lat, stop.lon));
+      const routing = routeLegs(at);
+      // Across the date line the drawing stays, with the same driving routes.
+      if (wraps) {
+        await routing;
+        if (!gone && !printing) drawStage();
+        return;
+      }
       $('apple').hidden = false;
-      const at = trip.stops.map(s => new mapkit.Coordinate(s.lat, s.lon));
       const map = new mapkit.Map($('apple'), calm());
-      // The map is framed by the places from the start; their pins come to it when it has drawn.
+      // Frame the whole path, including any bends beyond the towns.
       const anchors = at.map(spot => new mapkit.Annotation(spot, () => make('span', 'anchor'),
         {size: {width: 2, height: 2}, calloutEnabled: false, enabled: false, displayPriority: 1000}));
       const marks = faces.map((face, i) => marker(at[i], face, 52));
-      if (at.length > 1) map.addOverlays([stroke(at, 7, '#fffaf0', 1), stroke(at, 3.5, '#d55d45', 1)]);
+      for (const leg of legs) {
+        const path = [at[leg.from], at[leg.to]], opacity = leg.pending ? 0.35 : 1;
+        leg.overlays = [stroke(path, 7, '#fffaf0', opacity), stroke(path, 3.5, '#d55d45', opacity)];
+      }
+      const casings = legs.map(leg => leg.overlays[0]);
+      if (legs.length) map.addOverlays([...casings, ...legs.map(leg => leg.overlays[1])]);
+      const extent = [...anchors, ...casings];
       map.addAnnotations(anchors);
       // Each country's name is Apple's to carry, at whichever of its spots is clear.
       const named = lands.map(land => {
@@ -1443,12 +1549,12 @@
       // The drawing gives way only when the real map has drawn itself. Then the pins move to it.
       // A drawing the reader has moved, full screen, stays as they put it: Apple's map waits until another place is
       // chosen, the trip is shown whole again, or the full screen is closed.
-      let arrived = false;
-      map.addEventListener('complete', () => {
-        if (arrived || !apple) return;
-        arrived = true;
+      let complete = false, ready = false;
+      const reveal = () => {
+        if (!ready || !complete || !apple || live || gone) return;
         if (strayed && stage.classList.contains('full')) arrival = arrive; else arrive();
-      });
+      };
+      map.addEventListener('complete', () => { complete = true; reveal(); });
       const arrive = () => {
         arrival = null;
         if (!apple) return;
@@ -1463,15 +1569,21 @@
         // Apple's map can be opened full screen even where the drawing could not be made.
         if (!stage.classList.contains('full')) $('expand').hidden = false;
       };
+      let layout = '';
       const pad = () => {
         const {top, bottom, left, right} = covered();
+        const size = [stage.clientWidth, stage.clientHeight, top, bottom, left, right].join(' ');
+        if (layout === size) return false;
+        layout = size;
         // Under each pin stands its name: the map leaves room for it above the cards.
         map.padding = new mapkit.Padding(Math.max(0, top - 12), right + 12, bottom + 36, left + 12);
+        return true;
       };
       apple = {
         pad,
         go(i, quick) {
-          aim(map, anchors, at, i, !still() && !quick);
+          if (!ready) return;
+          aim(map, extent, at, i, !still() && !quick);
           // The chosen pin changes at once; the others follow when the map has settled.
           if (live) part();
         },
@@ -1479,20 +1591,30 @@
         // The pins and the names placed again where the map stands, as when something came to stand over it.
         lay() { if (live) part(true); }
       };
-      pad();
-      apple.go(current, true);
       // A map that arrives while the stage is already full screen can be moved at once.
       apple.free(stage.classList.contains('full'));
+      // The drawing shows each leg as it arrives. Only fit and reveal the
+      // satellite map once the last leg has answered or timed out.
+      await routing;
+      if (!apple || gone) return;
+      pad();
+      ready = true;
+      apple.go(current, true);
+      reveal();
     };
-    // Apple's map does not draw a route the short way across the date line: there the drawing stays.
-    if (typeof tripMapToken === 'string' && tripMapToken && trip.stops.length && !wraps) {
-      window.initMapKit = () => { try { startApple(); } catch { apple = null; $('apple').hidden = true; } };
+    if (typeof tripMapToken === 'string' && tripMapToken && trip.stops.length && (!wraps || requested.length)) {
+      let started = false;
+      window.initMapKit = () => {
+        if (started || gone) return;
+        started = true;
+        startApple().catch(() => { apple = null; $('apple').hidden = true; });
+      };
       const script = make('script');
       script.src = 'https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.core.js';
       script.async = true;
       script.crossOrigin = 'anonymous';
       script.dataset.callback = 'initMapKit';
-      script.dataset.libraries = 'map,annotations,overlays';
+      script.dataset.libraries = 'map,annotations,overlays' + (requested.length ? ',services' : '');
       document.head.appendChild(script);
     }
     // While the page is on its way to paper the map stays as it was drawn for paper.
@@ -1508,9 +1630,9 @@
         roomy();
         drawStage();
         if (apple) {
-          apple.pad();
-          if (keep && live) apple.lay();
-          else if (!keep) apple.go(current, true);
+          const resized = apple.pad();
+          if (!keep && resized) apple.go(current, true);
+          else if (live) apple.lay();
         }
         through();
         recall();
@@ -1614,13 +1736,14 @@
       addEventListener('resize', read);
       read();
     }
-    $('to-map').onclick = () => {
+    const toMap = i => {
       scrollTo({top: 0, behavior: still() ? 'auto' : 'smooth'});
-      if (reading >= 0) choose(reading);
+      if (i >= 0) choose(i);
       // The focus returns with the reader: to the card of the place that was being read, or to the first.
-      const card = cards[reading >= 0 ? reading : 0], main = reading < 0 ? $('play') : card && (card.querySelector('.main') || card);
+      const card = cards[i], main = i < 0 ? $('play') : card && (card.querySelector('.main') || card);
       if (main) main.focus({preventScroll: true});
     };
+    $('to-map').onclick = () => toMap(reading);
 
     // Paper needs every photograph, and the map as a drawing. A photograph that cannot be had is named.
     // Every photograph has its own result, also one that failed before the print was asked for.

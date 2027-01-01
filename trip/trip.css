@@ -178,22 +178,18 @@ h1 { margin: 0; font: 600 clamp(2rem, 8.6vw, 2.9rem)/1.05 var(--serif); letter-s
 .pin.small .face.figure { width: max-content; height: auto; min-width: 36px; min-height: 36px }
 .pin.small .order { left: 4px; top: 4px; min-width: 18px; min-height: 18px; padding: 1px 3px; font-size: .62rem }
 .pin.small .name { top: calc(100% - 7px) }
-/* A long trip at a small scale: every place is a plain dot where it is. The first and the last keep their numbers,
-   the chosen one its photograph and its name. A finger near a dot means that dot. */
+/* At a small scale the numbers stay, and only the chosen town has its name. */
 .pin.dense:not(.on) .face { width: 24px; height: 24px; border-width: 1.5px; font-size: .68rem }
-.pin.dense:not(.on) .face.figure { width: max-content; height: auto; min-width: 24px; min-height: 24px }
-.pin.dense:not(.on) .face img { display: none }
-.pin.dense:not(.on) .order { left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 24px; min-height: 24px; padding: 1px 4px; background: #fffaf0; color: var(--deep); border: 0; font-size: .68rem }
+.pin.dense:not(.on) .face.figure { width: max-content; height: auto; min-width: 24px; min-height: 24px; background: var(--deep); color: #fff }
+.pin.dense:not(.on) .order { left: 7px; top: 5px; min-width: 16px; min-height: 16px; padding: 1px 3px; font-size: .62rem }
 .pin.dense:not(.on) .name { display: none }
-.pin.dense.mini:not(.on) { pointer-events: none !important }
-.pin.dense.mini:not(.on) .face { width: 12px; height: 12px; min-width: 0; min-height: 0; padding: 0; border-width: 2px; border-color: #fffaf0; background: var(--route); font-size: 0; color: transparent; box-shadow: 0 1px 4px #000a }
-.pin.dense.mini:not(.on) .order { display: none }
-.pin.dense:not(.on):not(.mini) .face { background: var(--deep); color: #fff; border-color: #fffaf0 }
-.pin.dense:not(.on):not(.mini) .order { background: var(--deep); color: #fff }
 .pin.on { z-index: 2 }
 .pin.on .face.figure, .pin.small.on .face.figure { width: max-content; height: auto; min-width: 44px; min-height: 44px }
 .pin.on .face:not(.figure) { width: 44px; height: 44px }
 .pin.on .face, .pin.small.on .face { border-width: 3px; transform: scale(1.18); border-color: var(--route) }
+.pin.dot .face.figure, .pin.dot.small .face.figure { min-width: 24px; min-height: 24px; border-width: 1.5px; font-size: .72rem }
+.pin.shared .face.figure, .pin.shared .order { max-width: min(180px, 60vw); white-space: normal; text-align: center; border-radius: 16px }
+.pin.shared .lift .order { left: 50%; transform: translateX(-50%) }
 .pin.on .name, .pin.small.on .name { top: calc(100% + var(--high, 0px)); background: var(--coral-deep); font-size: .875rem; max-width: 220px }
 .pin.on .name i { display: inline }
 /* Where the whole of the chosen name has no room: the name alone, and then the marker alone. */
@@ -227,6 +223,13 @@ h1 { margin: 0; font: 600 clamp(2rem, 8.6vw, 2.9rem)/1.05 var(--serif); letter-s
 .place h2 { font-size: clamp(1.45rem, 5vw, 1.75rem); line-height: 1.2; letter-spacing: -.015em; margin: 0; padding-top: 2px }
 .place .stay { margin: .1rem 0 0; font: 600 .92rem/1.3 var(--sans); color: var(--ink-2) }
 .place .said { font-size: 1.12rem; margin: .7rem 0 0 }
+.place.compact { padding: 0; break-inside: avoid }
+.compact h2 { padding: 0; font-size: 1.12rem }
+.stop-row { all: unset; box-sizing: border-box; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; cursor: pointer;
+  width: 100%; min-height: 44px; padding: 0 0 10px calc(var(--n, 34px) + 12px) }
+.stop-row:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px }
+.stop-row .stay { margin: 0 }
+.compact .said { margin: 0 0 0 calc(var(--n, 34px) + 12px); padding-bottom: 10px }
 figure { margin: 0 }
 .shot { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: zoom-in; position: relative; overflow: hidden; background: #e9e1cf; border-radius: 14px }
 .shot img { width: 100%; height: 100%; object-fit: cover; display: block }
